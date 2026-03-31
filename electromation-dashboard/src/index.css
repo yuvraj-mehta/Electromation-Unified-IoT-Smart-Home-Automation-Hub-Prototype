@@ -1,0 +1,15 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-slate-50 min-h-screen text-gray-900 overflow-x-hidden;
+  }
+}
+
+@layer utilities {
+  .soft-shadow {
+    box-shadow: 0px 4px 24px rgba(0, 0, 0, 0.06);
+  }
+}
