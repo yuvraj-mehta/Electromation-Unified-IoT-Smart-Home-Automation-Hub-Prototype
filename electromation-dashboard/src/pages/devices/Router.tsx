@@ -54,7 +54,7 @@ export default function Router({ deviceId }: RouterProps) {
       <div className="mx-6 mt-4 bg-white rounded-[32px] soft-shadow p-6">
         <div className="flex items-center gap-3 mb-5">
           <Globe size={20} className="text-blue-600" />
-          <h3 className="text-gray-900 font-semibold text-[15px]">Network Info</h3>
+          <h3 className="text-gray-900 font-semibold text-[0.9375rem]">Network Info</h3>
         </div>
         <div className="flex flex-col gap-3">
           {[
@@ -64,8 +64,8 @@ export default function Router({ deviceId }: RouterProps) {
             { label: 'Connected Devices', value: `${connectedDevices.length} devices` },
           ].map(({ label, value }) => (
             <div key={label} className="flex items-center justify-between py-1 border-b border-gray-50 last:border-0">
-              <span className="text-gray-500 text-[14px] font-medium">{label}</span>
-              <span className="text-gray-900 text-[14px] font-semibold">{value}</span>
+              <span className="text-gray-500 text-sm font-medium">{label}</span>
+              <span className="text-gray-900 text-sm font-semibold">{value}</span>
             </div>
           ))}
         </div>
@@ -75,18 +75,18 @@ export default function Router({ deviceId }: RouterProps) {
       <div className="mx-6 mt-4 bg-white rounded-[32px] soft-shadow p-6">
         <div className="flex items-center gap-3 mb-5">
           <Signal size={20} className="text-blue-600" />
-          <h3 className="text-gray-900 font-semibold text-[15px]">Connected Devices</h3>
+          <h3 className="text-gray-900 font-semibold text-[0.9375rem]">Connected Devices</h3>
         </div>
         <div className="flex flex-col gap-4">
           {connectedDevices.map((dev) => (
             <div key={dev.name} className="flex items-center justify-between">
               <div>
-                <p className="text-gray-900 text-[14px] font-semibold">{dev.name}</p>
-                <p className="text-gray-400 text-[12px] font-medium mt-0.5">{dev.ip}</p>
+                <p className="text-gray-900 text-sm font-semibold">{dev.name}</p>
+                <p className="text-gray-400 text-[0.75rem] font-medium mt-0.5">{dev.ip}</p>
               </div>
               <div className="flex items-center gap-1.5">
                 <div className={`w-2 h-2 rounded-full ${dev.signal > 80 ? 'bg-green-400' : 'bg-yellow-400'}`} />
-                <span className="text-[13px] font-semibold text-gray-500">{dev.signal}%</span>
+                <span className="text-[0.8125rem] font-semibold text-gray-500">{dev.signal}%</span>
               </div>
             </div>
           ))}

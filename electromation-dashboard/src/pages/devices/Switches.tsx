@@ -41,9 +41,9 @@ export default function Switches({ deviceId }: SwitchesProps) {
               
               {/* Info Text */}
               <div>
-                <h3 className="text-[16px] font-medium text-gray-900">{s.name}</h3>
+                <h3 className="text-base font-medium text-gray-900">{s.name}</h3>
                 <div className="flex items-center gap-1.5 mt-0.5">
-                  <span className={`text-[12px] font-semibold tracking-wider ${
+                  <span className={`text-[0.75rem] font-semibold tracking-wider ${
                     s.isOn ? 'text-green-500' : 'text-gray-400'
                   }`}>
                     {s.isOn ? 'ON' : 'OFF'}
@@ -52,7 +52,7 @@ export default function Switches({ deviceId }: SwitchesProps) {
                   {s.isScheduled && (
                     <>
                       <Clock size={12} className="text-blue-500 ml-1" />
-                      <span className="text-[12px] text-blue-600">Scheduled</span>
+                      <span className="text-[0.75rem] text-blue-600">Scheduled</span>
                     </>
                   )}
                 </div>

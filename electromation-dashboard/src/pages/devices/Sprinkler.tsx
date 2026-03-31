@@ -28,14 +28,14 @@ export default function Sprinkler({ deviceId }: SprinklerProps) {
           </div>
           <div>
             <h2 className="text-xl font-semibold text-gray-900">Water Sprinkler</h2>
-            <p className="text-[15px] text-gray-500 mt-1">Garden Zone A</p>
+            <p className="text-[0.9375rem] text-gray-500 mt-1">Garden Zone A</p>
           </div>
         </div>
         
         <div className="h-[1px] bg-gray-100 w-full mb-6" />
         
         <div className="flex items-center justify-between">
-          <span className="text-[16px] font-medium text-gray-900">Status</span>
+          <span className="text-base font-medium text-gray-900">Status</span>
           <motion.button
             whileTap={{ scale: 0.95 }}
             onClick={() => dispatch(setDeviceTrait({ id: 'sprinkler', trait: 'isOn', val: !isOn }))}
@@ -52,8 +52,8 @@ export default function Sprinkler({ deviceId }: SprinklerProps) {
       <div className="mx-6 mt-4 bg-white rounded-3xl soft-shadow p-6 flex flex-col justify-center">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="text-[16px] font-medium text-gray-900">Manual Control</h3>
-            <p className="text-[14px] text-gray-500 mt-1">Turn sprinkler on or off manually</p>
+            <h3 className="text-base font-medium text-gray-900">Manual Control</h3>
+            <p className="text-sm text-gray-500 mt-1">Turn sprinkler on or off manually</p>
           </div>
           
           <button
@@ -75,8 +75,8 @@ export default function Sprinkler({ deviceId }: SprinklerProps) {
       <div className="mx-6 mt-4 bg-white rounded-3xl soft-shadow p-6 flex flex-col justify-center mb-8">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="text-[16px] font-medium text-gray-900">Automatic Mode</h3>
-            <p className="text-[14px] text-gray-500 mt-1">Enable scheduled watering</p>
+            <h3 className="text-base font-medium text-gray-900">Automatic Mode</h3>
+            <p className="text-sm text-gray-500 mt-1">Enable scheduled watering</p>
           </div>
           
           <button

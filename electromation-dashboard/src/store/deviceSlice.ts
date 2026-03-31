@@ -1,6 +1,18 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
 
+export interface NotificationItem {
+  id: string;
+  title: string;
+  desc: string;
+  time: string;
+  icon: 'camera' | 'lock' | 'download' | 'zap' | 'wifi' | 'fan' | 'lightbulb' | 'droplets';
+  color: string;
+  bg: string;
+  isRead: boolean;
+  category: 'security' | 'device' | 'system' | 'energy';
+}
+
 export interface DeviceData {
   id: string;
   type: 'light' | 'fan' | 'tv' | 'router' | 'curtains' | 'lock' | 'sprinkler' | 'cctv' | 'switches';
@@ -19,10 +31,102 @@ export interface DeviceData {
 
 export interface AppState {
   devices: Record<string, DeviceData>;
+  notifications: NotificationItem[];
   statistics: number[];
   mqttConnected: boolean;
   isAuthenticated: boolean;
 }
+
+const mockNotifications: NotificationItem[] = [
+  {
+    id: 'n1',
+    title: 'Motion Detected',
+    desc: 'Front Door Camera detected motion at the entrance. Tap to review the live feed.',
+    time: '6m ago',
+    icon: 'camera',
+    color: 'text-orange-500',
+    bg: 'bg-orange-100',
+    isRead: false,
+    category: 'security',
+  },
+  {
+    id: 'n2',
+    title: 'Front Door Unlocked',
+    desc: 'Front Door Lock was unlocked remotely by David at 11:42 PM.',
+    time: '16m ago',
+    icon: 'lock',
+    color: 'text-yellow-600',
+    bg: 'bg-yellow-100',
+    isRead: false,
+    category: 'security',
+  },
+  {
+    id: 'n3',
+    title: 'Firmware Update Available',
+    desc: 'Smart Thermostat has a new firmware version v2.4.1 ready to install.',
+    time: '1h ago',
+    icon: 'download',
+    color: 'text-blue-500',
+    bg: 'bg-blue-100',
+    isRead: false,
+    category: 'system',
+  },
+  {
+    id: 'n4',
+    title: 'High Energy Usage',
+    desc: 'Your home consumed 4.2 kWh in the last hour — 30% above your daily average.',
+    time: '2h ago',
+    icon: 'zap',
+    color: 'text-red-500',
+    bg: 'bg-red-100',
+    isRead: true,
+    category: 'energy',
+  },
+  {
+    id: 'n5',
+    title: 'Wi-Fi Router Offline',
+    desc: 'TP-Link Router went offline for 3 minutes and reconnected automatically.',
+    time: '3h ago',
+    icon: 'wifi',
+    color: 'text-purple-500',
+    bg: 'bg-purple-100',
+    isRead: true,
+    category: 'device',
+  },
+  {
+    id: 'n6',
+    title: 'Ceiling Fan Scheduled',
+    desc: 'Dining Room Ceiling Fan is scheduled to turn off at 11:00 PM tonight.',
+    time: '4h ago',
+    icon: 'fan',
+    color: 'text-teal-500',
+    bg: 'bg-teal-100',
+    isRead: true,
+    category: 'device',
+  },
+  {
+    id: 'n7',
+    title: 'Garden Sprinkler Active',
+    desc: 'Auto-schedule activated the garden sprinkler. Estimated 20 min run time.',
+    time: '5h ago',
+    icon: 'droplets',
+    color: 'text-cyan-500',
+    bg: 'bg-cyan-100',
+    isRead: true,
+    category: 'device',
+  },
+  {
+    id: 'n8',
+    title: 'Lights Turned Off',
+    desc: 'All Living Room lights were turned off automatically at midnight.',
+    time: 'Yesterday',
+    icon: 'lightbulb',
+    color: 'text-amber-500',
+    bg: 'bg-amber-100',
+    isRead: true,
+    category: 'device',
+  },
+];
 
 const initialState: AppState = {
   devices: {
@@ -96,9 +200,11 @@ const initialState: AppState = {
       room: 'Dining Room', brand: 'Havells', isOn: true, value: 60,
     },
   },
+  notifications: mockNotifications,
   statistics: [40, 60, 100, 45, 75, 30, 60, 40],
   mqttConnected: false,
-  isAuthenticated: false,
+  // ↓ Restored from localStorage so auth survives page refresh
+  isAuthenticated: localStorage.getItem('elec_auth') === 'true',
 };
 
 // Singleton guard — ensures only one MQTT simulation timer runs, ever.
@@ -140,6 +246,12 @@ export const appSlice = createSlice({
     },
     setAuthentication: (state, action: PayloadAction<boolean>) => {
       state.isAuthenticated = action.payload;
+      // Persist across page refresh
+      if (action.payload) {
+        localStorage.setItem('elec_auth', 'true');
+      } else {
+        localStorage.removeItem('elec_auth');
+      }
     },
     fluctuateStatistics: (state) => {
       state.statistics = state.statistics.map(val => {
@@ -147,11 +259,26 @@ export const appSlice = createSlice({
         return Math.max(10, Math.min(100, val + volatility));
       });
     },
+    markNotificationRead: (state, action: PayloadAction<string>) => {
+      const n = state.notifications.find(n => n.id === action.payload);
+      if (n) n.isRead = true;
+    },
+    markAllNotificationsRead: (state) => {
+      state.notifications.forEach(n => { n.isRead = true; });
+    },
+    deleteNotification: (state, action: PayloadAction<string>) => {
+      state.notifications = state.notifications.filter(n => n.id !== action.payload);
+    },
+    clearAllNotifications: (state) => {
+      state.notifications = [];
+    },
   },
 });
 
 export const {
   togglePower, setValue, setDeviceTrait,
   setMQTTStatus, setAuthentication, fluctuateStatistics,
+  markNotificationRead, markAllNotificationsRead,
+  deleteNotification, clearAllNotifications,
 } = appSlice.actions;
 export default appSlice.reducer;

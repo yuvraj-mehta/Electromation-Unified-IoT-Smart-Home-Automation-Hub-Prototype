@@ -45,8 +45,8 @@ export default function Curtains({ deviceId }: CurtainsProps) {
             </div>
           </div>
           <div>
-            <h3 className="text-[15px] font-medium text-gray-900">Current Status</h3>
-            <p className="text-[13px] text-blue-600 font-medium">{getStatusText()}</p>
+            <h3 className="text-[0.9375rem] font-medium text-gray-900">Current Status</h3>
+            <p className="text-[0.8125rem] text-blue-600 font-medium">{getStatusText()}</p>
           </div>
         </div>
         <span className="text-2xl font-semibold text-gray-900">{status}%</span>
@@ -54,7 +54,7 @@ export default function Curtains({ deviceId }: CurtainsProps) {
 
       {/* Manual Control D-Pad */}
       <div className="mx-6 mt-4 bg-white rounded-3xl soft-shadow p-6 flex flex-col items-center">
-        <h3 className="text-[15px] font-medium text-gray-900 mb-8 self-center">Manual Control</h3>
+        <h3 className="text-[0.9375rem] font-medium text-gray-900 mb-8 self-center">Manual Control</h3>
         
         <div className="relative w-48 h-48 flex items-center justify-center">
           <motion.button 
@@ -106,8 +106,8 @@ export default function Curtains({ deviceId }: CurtainsProps) {
              <div className="w-4 h-4 rounded-full border-2 border-gray-400" />
           </div>
           <div>
-            <h3 className="text-[15px] font-medium text-gray-900">Automatic Mode</h3>
-            <p className="text-[13px] text-gray-500 mt-0.5">Manual control only</p>
+            <h3 className="text-[0.9375rem] font-medium text-gray-900">Automatic Mode</h3>
+            <p className="text-[0.8125rem] text-gray-500 mt-0.5">Manual control only</p>
           </div>
         </div>
         

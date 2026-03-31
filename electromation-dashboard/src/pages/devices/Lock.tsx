@@ -57,7 +57,7 @@ export default function Lock({ deviceId }: LockProps) {
             {isLocked ? 'Locked' : 'Unlocked'}
           </h2>
           
-          <p className="text-[15px] text-gray-500">
+          <p className="text-[0.9375rem] text-gray-500">
             {isLocked ? 'Door is securely locked' : 'Door is open'}
           </p>
         </motion.div>
@@ -65,7 +65,7 @@ export default function Lock({ deviceId }: LockProps) {
 
       {/* Remote Control Actions */}
       <div className="mx-6 mt-6">
-        <h3 className="text-[15px] font-medium text-gray-900 mb-4 px-2">Remote Control</h3>
+        <h3 className="text-[0.9375rem] font-medium text-gray-900 mb-4 px-2">Remote Control</h3>
         
         <div className="bg-white rounded-[32px] soft-shadow p-6 flex gap-4">
           <motion.button
@@ -79,7 +79,7 @@ export default function Lock({ deviceId }: LockProps) {
             disabled={isLocked}
           >
             <LockIcon size={24} className="mb-3" />
-            <span className="text-[14px] font-medium">Lock Door</span>
+            <span className="text-sm font-medium">Lock Door</span>
           </motion.button>
 
           <motion.button
@@ -93,7 +93,7 @@ export default function Lock({ deviceId }: LockProps) {
             disabled={!isLocked}
           >
             <UnlockIcon size={24} className="mb-3" />
-            <span className="text-[14px] font-medium">Unlock Door</span>
+            <span className="text-sm font-medium">Unlock Door</span>
           </motion.button>
         </div>
       </div>
@@ -101,7 +101,7 @@ export default function Lock({ deviceId }: LockProps) {
       {/* PIN Management */}
       <div className="mx-6 mt-6 bg-white rounded-[24px] soft-shadow p-6 flex items-center gap-4">
         <KeyRound size={24} className="text-blue-600" />
-        <span className="text-[15px] font-medium text-gray-900">PIN Management</span>
+        <span className="text-[0.9375rem] font-medium text-gray-900">PIN Management</span>
       </div>
       
       </div>

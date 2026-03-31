@@ -21,36 +21,36 @@ export default function ProfileDetails() {
       
       {/* Personal Information Card */}
       <div className="bg-white rounded-[24px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
-        <h2 className="text-[18px] font-semibold text-gray-900 mb-6">Personal Information</h2>
+        <h2 className="app-section-title mb-6">Personal Information</h2>
         
         <div className="space-y-4">
           <div className="flex flex-col gap-1.5">
-            <label className="text-[14px] font-medium text-gray-500 ml-1">Full Name</label>
+            <label className="text-sm font-medium text-gray-500 ml-1">Full Name</label>
             <input 
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full bg-white border border-gray-200 rounded-[14px] px-4 py-3.5 text-gray-900 text-[15px] focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all font-medium"
+              className="w-full bg-white border border-gray-200 rounded-[14px] px-4 py-3.5 text-gray-900 text-[0.9375rem] focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all font-medium"
             />
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-[14px] font-medium text-gray-500 ml-1">Primary Email</label>
+            <label className="text-sm font-medium text-gray-500 ml-1">Primary Email</label>
             <input 
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full bg-white border border-gray-200 rounded-[14px] px-4 py-3.5 text-gray-900 text-[15px] focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all font-medium"
+              className="w-full bg-white border border-gray-200 rounded-[14px] px-4 py-3.5 text-gray-900 text-[0.9375rem] focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all font-medium"
             />
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-[14px] font-medium text-gray-500 ml-1">Phone Number</label>
+            <label className="text-sm font-medium text-gray-500 ml-1">Phone Number</label>
             <input 
               type="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="w-full bg-white border border-gray-200 rounded-[14px] px-4 py-3.5 text-gray-900 text-[15px] focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all font-medium"
+              className="w-full bg-white border border-gray-200 rounded-[14px] px-4 py-3.5 text-gray-900 text-[0.9375rem] focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all font-medium"
             />
           </div>
         </div>

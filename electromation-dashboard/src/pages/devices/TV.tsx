@@ -51,8 +51,8 @@ export default function TV({ deviceId }: TVProps) {
       <div className="mx-6 mt-4 bg-white rounded-[32px] soft-shadow p-6">
         <div className="flex items-center gap-3 mb-4">
           <Volume2 size={20} className="text-blue-600" />
-          <h3 className="text-gray-900 font-semibold text-[15px]">Volume</h3>
-          <span className="ml-auto text-blue-600 font-bold text-[18px]">{volume}</span>
+          <h3 className="text-gray-900 font-semibold text-[0.9375rem]">Volume</h3>
+          <span className="ml-auto text-blue-600 font-bold text-[1.125rem]">{volume}</span>
         </div>
         <input
           type="range" min={0} max={100} value={volume}
@@ -66,14 +66,14 @@ export default function TV({ deviceId }: TVProps) {
       <div className="mx-6 mt-4 bg-white rounded-[32px] soft-shadow p-6">
         <div className="flex items-center gap-3 mb-4">
           <SkipForward size={20} className="text-blue-600" />
-          <h3 className="text-gray-900 font-semibold text-[15px]">Input Source</h3>
+          <h3 className="text-gray-900 font-semibold text-[0.9375rem]">Input Source</h3>
         </div>
         <div className="grid grid-cols-2 gap-3">
           {inputs.map((src) => (
             <button
               key={src}
               disabled={!isOn}
-              className={`py-3 rounded-[14px] text-[14px] font-semibold border-2 transition-colors ${!isOn ? 'border-gray-100 text-gray-300 bg-gray-50' : 'border-gray-200 text-gray-700 hover:border-blue-400 hover:text-blue-600 hover:bg-blue-50'}`}
+              className={`py-3 rounded-[14px] text-sm font-semibold border-2 transition-colors ${!isOn ? 'border-gray-100 text-gray-300 bg-gray-50' : 'border-gray-200 text-gray-700 hover:border-blue-400 hover:text-blue-600 hover:bg-blue-50'}`}
             >
               {src}
             </button>

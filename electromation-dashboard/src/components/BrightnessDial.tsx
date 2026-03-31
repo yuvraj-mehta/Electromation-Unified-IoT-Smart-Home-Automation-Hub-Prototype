@@ -142,7 +142,7 @@ export default function BrightnessDial({ deviceId = 'light', label = 'Brightness
             >
               {value}%
             </span>
-            <span className="text-[13px] font-semibold text-gray-400 uppercase tracking-widest mt-1">
+            <span className="text-[0.8125rem] font-semibold text-gray-400 uppercase tracking-widest mt-1">
               {label}
             </span>
           </div>

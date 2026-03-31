@@ -34,7 +34,7 @@ export default function Light({ deviceId }: LightProps) {
 
           {/* Scene Modes */}
           <div className="bg-white rounded-[32px] soft-shadow p-6">
-            <h3 className="text-gray-900 font-semibold text-[15px] mb-4">Scene Modes</h3>
+            <h3 className="text-gray-900 font-semibold text-[0.9375rem] mb-4">Scene Modes</h3>
             <div className="grid grid-cols-4 gap-3">
               {scenes.map((scene) => (
                 <button
@@ -42,8 +42,8 @@ export default function Light({ deviceId }: LightProps) {
                   className="flex flex-col items-center gap-2 py-4 px-2 rounded-2xl border-2 border-gray-100 bg-gray-50 hover:border-[#2e5bf0]/40 hover:bg-blue-50 transition-all"
                 >
                   <span className="text-2xl">{scene.emoji}</span>
-                  <span className="text-gray-700 text-[12px] font-semibold">{scene.name}</span>
-                  <span className="text-gray-400 text-[11px]">{scene.value}%</span>
+                  <span className="text-gray-700 text-[0.75rem] font-semibold">{scene.name}</span>
+                  <span className="text-gray-400 text-[0.6875rem]">{scene.value}%</span>
                 </button>
               ))}
             </div>

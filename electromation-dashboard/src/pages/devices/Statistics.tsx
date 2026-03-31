@@ -58,7 +58,7 @@ export default function Statistics() {
 
       <div className="mx-6 mt-8 mb-6 flex items-center justify-between">
         <div>
-          <h2 className="text-[32px] font-bold text-gray-900 tracking-tight leading-none mb-1">{totalKwh} kWh</h2>
+          <h2 className="text-[2rem] font-bold text-gray-900 tracking-tight leading-none mb-1">{totalKwh} kWh</h2>
           <p className="text-gray-500 text-sm font-medium">Electricity Usage</p>
         </div>
         <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center text-orange-500">

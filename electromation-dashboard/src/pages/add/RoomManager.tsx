@@ -14,7 +14,7 @@ export default function RoomManager() {
   ];
 
   return (
-    <div className="flex flex-col min-h-screen animate-in fade-in duration-300 bg-[#f8f9fc] pb-32">
+    <div className="flex flex-col min-h-screen animate-in fade-in duration-300 bg-[#f8f9fc] pb-32 md:pb-10">
       <div className="bg-[#2563eb] pt-12 rounded-b-[32px] px-6 pb-6 text-white relative shadow-md z-10">
         <div className="flex justify-between items-center mb-6">
           <button onClick={() => navigate(-1)} className="p-2 -ml-2 rounded-full bg-blue-700/50 hover:bg-blue-700 transition tap-highlight-transparent">
@@ -22,8 +22,8 @@ export default function RoomManager() {
           </button>
           <div className="w-10" />
         </div>
-        <h1 className="text-[28px] font-bold tracking-tight mb-1">Welcome Home</h1>
-        <p className="text-blue-100 text-[15px] font-medium">Select a Room to Manage</p>
+        <h1 className="text-[1.75rem] font-bold tracking-tight mb-1">Welcome Home</h1>
+        <p className="text-blue-100 text-[0.9375rem] font-medium">Select a Room to Manage</p>
       </div>
 
       <div className="px-6 pt-8 grid grid-cols-2 gap-4">
@@ -47,7 +47,7 @@ export default function RoomManager() {
             </div>
             
             <div className="bg-white flex-1 w-full px-4 py-3 border-t border-gray-100 flex items-center justify-between">
-               <span className="text-[12px] font-medium text-gray-600">{room.count} Devices On</span>
+               <span className="text-[0.75rem] font-medium text-gray-600">{room.count} Devices On</span>
                <ChevronRight size={14} className="text-gray-400" />
             </div>
           </motion.button>
@@ -70,7 +70,7 @@ export default function RoomManager() {
           </div>
           
           <div className="bg-white flex-1 w-full px-4 py-3 border-t border-gray-100 flex items-center justify-start">
-             <span className="text-[13px] font-semibold text-gray-900">Add Room</span>
+             <span className="text-[0.8125rem] font-semibold text-gray-900">Add Room</span>
           </div>
         </motion.button>
       </div>

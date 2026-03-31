@@ -1,76 +1,173 @@
-import { ChevronLeft, Camera, Unlock, Download, Trash2 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Trash2, CheckCheck, BellOff, Camera, Lock, Download, Zap, Wifi, Wind, Lightbulb, Droplets } from 'lucide-react';
+import type { RootState } from '../store/store';
+import type { NotificationItem } from '../store/deviceSlice';
+import {
+  markNotificationRead,
+  markAllNotificationsRead,
+  deleteNotification,
+  clearAllNotifications,
+} from '../store/deviceSlice';
+import PageHeader from '../components/PageHeader';
+
+const IconMap: Record<NotificationItem['icon'], React.ElementType> = {
+  camera: Camera, lock: Lock, download: Download, zap: Zap,
+  wifi: Wifi, fan: Wind, lightbulb: Lightbulb, droplets: Droplets,
+};
+
+const FILTERS = ['All', 'Unread', 'Security', 'Device', 'System', 'Energy'] as const;
+type Filter = typeof FILTERS[number];
 
 export default function Notifications() {
-  const alerts = [
-    { id: 1, title: 'Motion Detected', desc: 'Front Door Camera detected motion at the entrance', time: '6m ago', icon: Camera, color: 'text-orange-500', bg: 'bg-orange-100', isNew: true },
-    { id: 2, title: 'Door Unlocked', desc: 'Front Door Lock was unlocked remotely', time: '16m ago', icon: Unlock, color: 'text-yellow-600', bg: 'bg-yellow-100', isNew: true },
-    { id: 3, title: 'Firmware Update Available', desc: 'Smart Thermostat has a new firmware version ready to install', time: '1h ago', icon: Download, color: 'text-blue-500', bg: 'bg-blue-100', isNew: true },
-  ];
+  const dispatch = useDispatch();
+  const notifications = useSelector((state: RootState) => state.app.notifications);
+  const [activeFilter, setActiveFilter] = useState<Filter>('All');
 
-  const totalCount = alerts.length;
-  const unreadCount = alerts.filter(a => a.isNew).length;
+  const unreadCount = notifications.filter(n => !n.isRead).length;
+
+  const filtered = notifications.filter(n => {
+    if (activeFilter === 'All')    return true;
+    if (activeFilter === 'Unread') return !n.isRead;
+    return n.category === activeFilter.toLowerCase();
+  });
+
+  /* ── Right slot for header: "mark all read" button ── */
+  const HeaderRight = unreadCount > 0 ? (
+    <button
+      onClick={() => dispatch(markAllNotificationsRead())}
+      className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-700/50 hover:bg-blue-700 transition font-medium"
+      style={{ fontSize: 'var(--fs-item-sub)' }}
+      title="Mark all as read"
+    >
+      <CheckCheck size={15} />
+      <span className="hidden sm:inline">Mark all read</span>
+    </button>
+  ) : <div className="w-10" />;
 
   return (
-    <div className="flex flex-col min-h-screen animate-in fade-in duration-300 pb-32 md:pb-10">
+    <div className="flex flex-col min-h-screen pb-32 md:pb-10">
 
-      {/* Header */}
-      <div className="bg-[#2e5bf0] pt-12 md:pt-8 rounded-b-[32px] px-6 md:px-10 pb-6 text-white shadow-md z-10">
-        <div className="max-w-3xl md:mx-auto">
-          <div className="flex items-center justify-between mb-6">
-            <Link to="/" className="p-2 -ml-2 rounded-full bg-blue-700/50 hover:bg-blue-700 transition">
-              <ChevronLeft size={24} />
-            </Link>
-            <h1 className="text-xl md:text-2xl font-semibold tracking-tight">Notifications</h1>
-            <button className="p-2 -mr-2 rounded-full bg-blue-700/50 hover:bg-blue-700 transition">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
-              </svg>
-            </button>
+      {/* ── Shared header — identical structure to Settings, device pages ── */}
+      <PageHeader title="Notifications" right={HeaderRight}>
+        {/* Stats bar inside blue strip */}
+        <div className="bg-blue-500/40 rounded-2xl p-4 flex justify-between items-center backdrop-blur-sm border border-blue-400/30">
+          <div className="flex items-center gap-2.5">
+            <div className={`w-2.5 h-2.5 rounded-full ${unreadCount > 0 ? 'bg-red-400 animate-pulse' : 'bg-green-400'}`} />
+            <span className="font-medium text-blue-50" style={{ fontSize: 'var(--fs-item-title)' }}>
+              {unreadCount > 0 ? `${unreadCount} unread notification${unreadCount !== 1 ? 's' : ''}` : 'All caught up!'}
+            </span>
           </div>
-          <div className="bg-blue-500/40 rounded-xl p-4 flex justify-between items-center backdrop-blur-sm border border-blue-400/30">
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 bg-red-400 rounded-full" />
-              <span className="text-[15px] font-medium text-blue-50">{unreadCount} unread notification{unreadCount !== 1 ? 's' : ''}</span>
-            </div>
-            <button className="text-[13px] text-blue-200 underline underline-offset-2 hover:text-white transition">Mark all read</button>
-          </div>
+          <span className="text-blue-200 font-medium" style={{ fontSize: 'var(--fs-item-sub)' }}>{notifications.length} total</span>
         </div>
-      </div>
+      </PageHeader>
 
-      {/* Content */}
+      {/* ── Content ── */}
       <div className="max-w-3xl md:mx-auto md:w-full px-6 md:px-10">
-        {/* Filter pills */}
-        <div className="pt-6 flex gap-3">
-          <button className="px-5 py-2 rounded-full bg-white text-gray-700 text-sm font-medium soft-shadow border border-gray-100">All ({totalCount})</button>
-          <button className="px-5 py-2 rounded-full bg-blue-600 text-white text-sm font-medium shadow-[0_4px_12px_rgba(37,99,235,0.3)]">Unread ({unreadCount})</button>
-        </div>
 
-        {/* Alert list — 2-col on xl */}
-        <div className="pt-6 grid grid-cols-1 xl:grid-cols-2 gap-4">
-          {alerts.map(alert => (
-            <div key={alert.id} className="bg-white rounded-[24px] p-5 border border-blue-100 soft-shadow flex gap-4 items-start relative overflow-hidden group">
-              <div className={`w-12 h-12 rounded-full flex items-center justify-center shrink-0 ${alert.bg} ${alert.color}`}>
-                <alert.icon size={22} strokeWidth={2.5} />
-              </div>
-              <div className="flex-1 pr-6">
-                <h3 className="text-gray-900 font-semibold mb-1 leading-tight">{alert.title}</h3>
-                <p className="text-gray-600 text-[13px] leading-snug mb-3 pr-2">{alert.desc}</p>
-                <div className="flex items-center justify-between text-gray-400 text-xs font-medium">
-                  <span>{alert.time}</span>
-                  <button className="text-gray-400 hover:text-red-500 transition-colors"><Trash2 size={16} /></button>
-                </div>
-              </div>
-              {alert.isNew && <div className="absolute top-6 right-5 w-2 h-2 bg-blue-600 rounded-full" />}
-            </div>
+        {/* Filter pills */}
+        <div className="flex gap-2.5 pt-5 pb-1 overflow-x-auto hide-scrollbar">
+          {FILTERS.map(f => (
+            <button
+              key={f}
+              onClick={() => setActiveFilter(f)}
+              className={activeFilter === f ? 'app-pill-active' : 'app-pill'}
+            >
+              {f}{f === 'Unread' && unreadCount > 0 ? ` (${unreadCount})` : ''}
+            </button>
           ))}
         </div>
 
-        <div className="mt-6">
-          <button className="w-full bg-white text-red-600 border border-red-100 rounded-[20px] py-4 flex items-center justify-center gap-2 font-medium hover:bg-red-50 transition-colors">
-            <Trash2 size={18} /> Clear All Notifications
-          </button>
+        {/* List */}
+        <div className="pt-4 grid grid-cols-1 xl:grid-cols-2 gap-3">
+          <AnimatePresence initial={false} mode="popLayout">
+            {filtered.length === 0 ? (
+              <motion.div
+                key="empty"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                className="col-span-2 flex flex-col items-center justify-center py-20 text-gray-400"
+              >
+                <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mb-4">
+                  <BellOff size={24} className="text-gray-300" />
+                </div>
+                <p className="font-semibold text-gray-500" style={{ fontSize: 'var(--fs-item-title)' }}>No notifications here</p>
+                <p className="mt-1" style={{ fontSize: 'var(--fs-item-sub)' }}>Try a different filter</p>
+              </motion.div>
+            ) : (
+              filtered.map(alert => {
+                const Icon = IconMap[alert.icon];
+                return (
+                  <motion.div
+                    key={alert.id}
+                    layout
+                    initial={{ opacity: 0, scale: 0.95, y: 10 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.92, x: 40, transition: { duration: 0.2 } }}
+                    transition={{ duration: 0.28, ease: 'easeOut' }}
+                    onClick={() => !alert.isRead && dispatch(markNotificationRead(alert.id))}
+                    className={`bg-white rounded-[24px] p-5 flex gap-4 items-start relative overflow-hidden cursor-pointer group transition-shadow hover:shadow-md ${
+                      !alert.isRead ? 'border-l-4 border-[#2e5bf0] shadow-sm' : 'border border-gray-100 soft-shadow'
+                    }`}
+                  >
+                    <div className={`app-icon-bubble ${alert.bg} ${alert.color}`}>
+                      <Icon size={20} strokeWidth={2.5} />
+                    </div>
+
+                    <div className="flex-1 min-w-0 pr-2">
+                      <div className="flex items-start justify-between gap-2 mb-0.5">
+                        <h3 className={`app-item-title ${alert.isRead ? 'text-gray-600' : 'text-gray-900'}`}>
+                          {alert.title}
+                        </h3>
+                        <span className="text-gray-400 whitespace-nowrap mt-0.5" style={{ fontSize: 'var(--fs-badge)' }}>{alert.time}</span>
+                      </div>
+                      <p className="app-item-subtitle mt-0.5 line-clamp-2">{alert.desc}</p>
+                      <div className="flex items-center gap-2 mt-2.5">
+                        <span className={`font-semibold px-2.5 py-0.5 rounded-full capitalize ${
+                          alert.category === 'security' ? 'bg-orange-50 text-orange-500' :
+                          alert.category === 'energy'   ? 'bg-red-50 text-red-500' :
+                          alert.category === 'system'   ? 'bg-blue-50 text-blue-500' :
+                                                          'bg-gray-100 text-gray-500'
+                        }`} style={{ fontSize: 'var(--fs-badge)' }}>
+                          {alert.category}
+                        </span>
+                        {!alert.isRead && (
+                          <span className="text-[#2e5bf0] font-semibold" style={{ fontSize: 'var(--fs-badge)' }}>Tap to mark read</span>
+                        )}
+                      </div>
+                    </div>
+
+                    <button
+                      onClick={e => { e.stopPropagation(); dispatch(deleteNotification(alert.id)); }}
+                      className="absolute top-4 right-4 p-1.5 rounded-full text-gray-300 hover:text-red-500 hover:bg-red-50 transition-colors opacity-0 group-hover:opacity-100"
+                      title="Delete"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+
+                    {!alert.isRead && (
+                      <div className="absolute bottom-5 right-5 w-2 h-2 bg-[#2e5bf0] rounded-full" />
+                    )}
+                  </motion.div>
+                );
+              })
+            )}
+          </AnimatePresence>
         </div>
+
+        {notifications.length > 0 && (
+          <motion.div layout className="mt-5 mb-2">
+            <button
+              onClick={() => dispatch(clearAllNotifications())}
+              className="w-full bg-white text-red-500 border border-red-100 rounded-[20px] py-4 flex items-center justify-center gap-2 font-semibold hover:bg-red-50 transition-colors"
+              style={{ fontSize: 'var(--fs-item-title)' }}
+            >
+              <Trash2 size={16} /> Clear All Notifications
+            </button>
+          </motion.div>
+        )}
       </div>
     </div>
   );

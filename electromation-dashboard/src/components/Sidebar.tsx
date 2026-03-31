@@ -29,8 +29,8 @@ export default function Sidebar() {
             </svg>
           </div>
           <div>
-            <p className="font-bold text-gray-900 text-[15px] leading-tight">Electromation</p>
-            <p className="text-[11px] text-gray-400 font-medium tracking-wide">Smart Home Hub</p>
+            <p className="font-bold text-gray-900 text-[0.9375rem] leading-tight">Electromation</p>
+            <p className="text-[0.6875rem] text-gray-400 font-medium tracking-wide">Smart Home Hub</p>
           </div>
         </div>
       </div>
@@ -55,7 +55,7 @@ export default function Sidebar() {
               />
             )}
             <Icon size={19} strokeWidth={isActive(path) ? 2.5 : 2} className="relative z-10 flex-shrink-0" />
-            <span className="text-[14px] font-semibold relative z-10">{label}</span>
+            <span className="text-sm font-semibold relative z-10">{label}</span>
           </Link>
         ))}
 
@@ -69,7 +69,7 @@ export default function Sidebar() {
           }`}
         >
           <Plus size={19} strokeWidth={2} className="flex-shrink-0" />
-          <span className="text-[14px] font-semibold">Add Device</span>
+          <span className="text-sm font-semibold">Add Device</span>
         </Link>
       </nav>
 
@@ -80,8 +80,8 @@ export default function Sidebar() {
             D
           </div>
           <div className="min-w-0">
-            <p className="text-[13px] font-semibold text-gray-900 truncate">David Johnson</p>
-            <p className="text-[11px] text-gray-400 font-medium">Premium Plan</p>
+            <p className="text-[0.8125rem] font-semibold text-gray-900 truncate">David Johnson</p>
+            <p className="text-[0.6875rem] text-gray-400 font-medium">Premium Plan</p>
           </div>
         </Link>
       </div>

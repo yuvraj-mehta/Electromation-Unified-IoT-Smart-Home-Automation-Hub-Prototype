@@ -10,11 +10,11 @@ export default function ProfileLayout() {
       <div className="bg-[#2e5bf0] pt-12 md:pt-8 pb-7 px-6 md:px-10 rounded-b-[32px] shadow-lg">
         <div className="flex items-center justify-between max-w-3xl md:mx-auto">
           <div>
-            <p className="text-blue-200 text-[13px] font-medium mb-0.5">{today}</p>
-            <h1 className="text-white text-[28px] md:text-[32px] font-bold leading-tight">Hi, David</h1>
+            <p className="text-blue-200 text-[0.8125rem] font-medium mb-0.5">{today}</p>
+            <h1 className="text-white text-[1.75rem] md:text-[2rem] font-bold leading-tight">Hi, David</h1>
             <div className="flex items-center gap-1.5 mt-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-green-400 inline-block" />
-              <p className="text-blue-100 text-[14px] font-medium">20 devices running</p>
+              <p className="text-blue-100 text-sm font-medium">20 devices running</p>
             </div>
           </div>
           <div className="relative">

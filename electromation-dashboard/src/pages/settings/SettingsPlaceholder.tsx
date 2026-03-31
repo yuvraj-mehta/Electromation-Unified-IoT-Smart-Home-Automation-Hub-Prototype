@@ -11,7 +11,7 @@ export default function SettingsPlaceholder() {
         <Link to="/settings" className="p-2 -ml-2 rounded-full bg-blue-700/50 hover:bg-blue-700 transition">
           <ChevronLeft size={24} />
         </Link>
-        <h1 className="text-xl font-medium tracking-tight capitalize">{title}</h1>
+        <h1 className="app-page-title capitalize">{title}</h1>
       </div>
 
       <div className="flex-1 flex flex-col items-center justify-center p-6 text-center">

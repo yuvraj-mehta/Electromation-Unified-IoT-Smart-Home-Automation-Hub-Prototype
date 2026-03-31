@@ -36,7 +36,7 @@ export default function DeviceCategories() {
               <cat.icon size={28} strokeWidth={isActive ? 2.5 : 2} />
             </motion.div>
             <span
-              className={`text-[13px] font-medium transition-colors ${
+              className={`text-[0.8125rem] font-medium transition-colors ${
                 isActive ? 'text-blue-600' : 'text-gray-500'
               }`}
             >

@@ -9,7 +9,7 @@ export default function SecuritySettings() {
     <div className="flex flex-col gap-4">
       {/* Security Options Card */}
       <div className="bg-white rounded-[20px] shadow-sm px-6 py-6 flex flex-col gap-5">
-        <h2 className="text-gray-900 font-bold text-[20px]">Security Options</h2>
+        <h2 className="app-section-title">Security Options</h2>
 
         {/* 2FA */}
         <div className="flex items-center gap-4 py-1">
@@ -17,8 +17,8 @@ export default function SecuritySettings() {
             <Shield size={20} className="text-blue-500" />
           </div>
           <div className="flex-1">
-            <p className="text-gray-900 font-semibold text-[15px]">Two-Factor Authentication</p>
-            <p className="text-gray-400 text-[13px] font-medium mt-0.5">Add an extra layer of security</p>
+            <p className="text-gray-900 font-semibold text-[0.9375rem]">Two-Factor Authentication</p>
+            <p className="text-gray-400 text-[0.8125rem] font-medium mt-0.5">Add an extra layer of security</p>
           </div>
           <button
             id="toggle-2fa"
@@ -37,8 +37,8 @@ export default function SecuritySettings() {
             <Fingerprint size={20} className="text-blue-500" />
           </div>
           <div className="flex-1">
-            <p className="text-gray-900 font-semibold text-[15px]">Biometric Login</p>
-            <p className="text-gray-400 text-[13px] font-medium mt-0.5">Use fingerprint or Face ID</p>
+            <p className="text-gray-900 font-semibold text-[0.9375rem]">Biometric Login</p>
+            <p className="text-gray-400 text-[0.8125rem] font-medium mt-0.5">Use fingerprint or Face ID</p>
           </div>
           <button
             id="toggle-biometric"
@@ -57,8 +57,8 @@ export default function SecuritySettings() {
             <rect x="3" y="11" width="18" height="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" />
           </svg>
           <div>
-            <p className="text-[#2e5bf0] font-bold text-[14px]">2FA Enabled</p>
-            <p className="text-gray-600 text-[13px] font-medium mt-0.5 leading-relaxed">
+            <p className="text-[#2e5bf0] font-bold text-sm">2FA Enabled</p>
+            <p className="text-gray-600 text-[0.8125rem] font-medium mt-0.5 leading-relaxed">
               Your account is protected with two-factor authentication. You'll receive a verification code via SMS when logging in.
             </p>
           </div>

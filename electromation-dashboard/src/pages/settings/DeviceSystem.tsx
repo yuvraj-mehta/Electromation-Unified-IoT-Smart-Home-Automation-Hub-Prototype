@@ -11,7 +11,7 @@ export default function DeviceSystem() {
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2e5bf0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
         </svg>
-        <h2 className="text-gray-900 font-bold text-[18px]">Device & System</h2>
+        <h2 className="app-section-title">Device & System</h2>
       </div>
 
       <div className="bg-white rounded-[20px] shadow-sm overflow-hidden">
@@ -21,14 +21,14 @@ export default function DeviceSystem() {
             <Cloud size={20} className="text-emerald-500" />
           </div>
           <div className="flex-1">
-            <p className="text-gray-900 font-semibold text-[15px]">Cloud Sync</p>
+            <p className="text-gray-900 font-semibold text-[0.9375rem]">Cloud Sync</p>
             {cloudSync ? (
               <div className="flex items-center gap-1.5 mt-0.5">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block" />
-                <p className="text-emerald-500 text-[13px] font-semibold">All devices synced</p>
+                <p className="text-emerald-500 text-[0.8125rem] font-semibold">All devices synced</p>
               </div>
             ) : (
-              <p className="text-gray-400 text-[13px] font-medium mt-0.5">Sync across all devices</p>
+              <p className="text-gray-400 text-[0.8125rem] font-medium mt-0.5">Sync across all devices</p>
             )}
           </div>
           <button
@@ -45,8 +45,8 @@ export default function DeviceSystem() {
             <Share2 size={20} className="text-blue-500" />
           </div>
           <div className="flex-1">
-            <p className="text-gray-900 font-semibold text-[15px]">Access & Sharing</p>
-            <p className="text-gray-400 text-[13px] font-medium mt-0.5">Manage device access</p>
+            <p className="text-gray-900 font-semibold text-[0.9375rem]">Access & Sharing</p>
+            <p className="text-gray-400 text-[0.8125rem] font-medium mt-0.5">Manage device access</p>
           </div>
           <svg className="text-gray-300" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M9 18l6-6-6-6" />
@@ -59,8 +59,8 @@ export default function DeviceSystem() {
             <Download size={20} className="text-blue-500" />
           </div>
           <div className="flex-1">
-            <p className="text-gray-900 font-semibold text-[15px]">Data Management</p>
-            <p className="text-gray-400 text-[13px] font-medium mt-0.5">Download or delete data</p>
+            <p className="text-gray-900 font-semibold text-[0.9375rem]">Data Management</p>
+            <p className="text-gray-400 text-[0.8125rem] font-medium mt-0.5">Download or delete data</p>
           </div>
           <svg className="text-gray-300" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M9 18l6-6-6-6" />

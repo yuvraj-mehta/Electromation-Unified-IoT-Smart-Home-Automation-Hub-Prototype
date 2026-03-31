@@ -38,7 +38,7 @@ export default function Fan({ deviceId }: FanProps) {
             </div>
             <div>
               <h2 className="text-gray-900 font-semibold mb-0.5">Mode</h2>
-              <p className="text-gray-500 text-[13px]">Auto mode active</p>
+              <p className="text-gray-500 text-[0.8125rem]">Auto mode active</p>
             </div>
           </div>
 
@@ -46,12 +46,12 @@ export default function Fan({ deviceId }: FanProps) {
 
           {/* Speed presets */}
           <div className="bg-white rounded-[32px] soft-shadow p-6">
-            <h3 className="text-gray-900 font-semibold text-[15px] mb-4">Speed Presets</h3>
+            <h3 className="text-gray-900 font-semibold text-[0.9375rem] mb-4">Speed Presets</h3>
             <div className="grid grid-cols-4 gap-3">
               {speedPresets.map(p => (
                 <button key={p.label} className="flex flex-col items-center gap-1.5 py-3 rounded-2xl border-2 border-gray-100 bg-gray-50 hover:border-[#2e5bf0]/40 hover:bg-blue-50 transition-all">
-                  <span className="text-gray-700 text-[13px] font-semibold">{p.label}</span>
-                  <span className="text-gray-400 text-[11px]">{p.value}%</span>
+                  <span className="text-gray-700 text-[0.8125rem] font-semibold">{p.label}</span>
+                  <span className="text-gray-400 text-[0.6875rem]">{p.value}%</span>
                 </button>
               ))}
             </div>

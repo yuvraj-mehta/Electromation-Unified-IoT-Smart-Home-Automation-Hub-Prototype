@@ -10,7 +10,7 @@ export default function SecuritySettings() {
       
       {/* Security Options Card */}
       <div className="bg-white rounded-[24px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
-        <h2 className="text-[18px] font-semibold text-gray-900 mb-6">Security Options</h2>
+        <h2 className="app-section-title mb-6">Security Options</h2>
         
         <div className="space-y-6">
           {/* 2FA Option */}
@@ -20,8 +20,8 @@ export default function SecuritySettings() {
                 <Shield size={22} className="text-[#2e5bf0]" strokeWidth={2} />
               </div>
               <div>
-                <h3 className="text-[15px] font-semibold text-gray-900 leading-tight mb-1">Two-Factor Authentication</h3>
-                <p className="text-[13px] text-gray-500 font-medium">Add an extra layer of security</p>
+                <h3 className="text-[0.9375rem] font-semibold text-gray-900 leading-tight mb-1">Two-Factor Authentication</h3>
+                <p className="text-[0.8125rem] text-gray-500 font-medium">Add an extra layer of security</p>
               </div>
             </div>
             
@@ -45,8 +45,8 @@ export default function SecuritySettings() {
                 <Fingerprint size={22} className="text-[#2e5bf0]" strokeWidth={2} />
               </div>
               <div>
-                <h3 className="text-[15px] font-semibold text-gray-900 leading-tight mb-1">Biometric Login</h3>
-                <p className="text-[13px] text-gray-500 font-medium">Use fingerprint or Face ID</p>
+                <h3 className="text-[0.9375rem] font-semibold text-gray-900 leading-tight mb-1">Biometric Login</h3>
+                <p className="text-[0.8125rem] text-gray-500 font-medium">Use fingerprint or Face ID</p>
               </div>
             </div>
             
@@ -72,8 +72,8 @@ export default function SecuritySettings() {
                <Smartphone size={18} className="text-[#2e5bf0]" />
             </div>
             <div className="flex-1">
-              <h3 className="text-[#2e5bf0] font-semibold text-[15px] mb-1.5 ">2FA Enabled</h3>
-              <p className="text-[14px] text-slate-600 font-medium leading-relaxed">
+              <h3 className="text-[#2e5bf0] font-semibold text-[0.9375rem] mb-1.5 ">2FA Enabled</h3>
+              <p className="text-sm text-slate-600 font-medium leading-relaxed">
                 Your account is protected with two-factor authentication. You'll receive a verification code via SMS when logging in.
               </p>
             </div>

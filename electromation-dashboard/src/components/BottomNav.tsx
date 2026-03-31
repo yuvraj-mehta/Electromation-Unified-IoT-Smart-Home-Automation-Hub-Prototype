@@ -45,7 +45,7 @@ export default function BottomNav() {
         })}
       </div>
       {/* Brand Footer */}
-      <div className="fixed bottom-0 left-0 w-full h-12 bg-[#2563eb] flex items-center justify-center z-50">
+      <div className="fixed bottom-0 left-0 w-full h-12 bg-[#2e5bf0] flex items-center justify-center z-50">
         <div className="flex items-center gap-2 text-white/90">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="text-white">
             <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />

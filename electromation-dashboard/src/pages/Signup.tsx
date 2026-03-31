@@ -26,18 +26,18 @@ export default function Signup() {
           <div className="w-10 h-10 border-2 border-[#ffdb4d] rounded-full flex items-center justify-center">
             <Zap size={18} fill="#ffdb4d" className="text-[#ffdb4d]" />
           </div>
-          <span className="font-bold tracking-wide text-white text-[18px]">Electromations</span>
+          <span className="font-bold tracking-wide text-white text-[1.125rem]">Electromations</span>
         </div>
         <div className="relative z-10">
-          <h2 className="text-white text-[42px] font-bold leading-tight mb-4">Join the smart<br />home revolution.</h2>
-          <p className="text-blue-200 text-[16px] leading-relaxed">Get started for free. No credit card required. Connect your first device in minutes.</p>
+          <h2 className="text-white text-[2.625rem] font-bold leading-tight mb-4">Join the smart<br />home revolution.</h2>
+          <p className="text-blue-200 text-base leading-relaxed">Get started for free. No credit card required. Connect your first device in minutes.</p>
           <div className="flex gap-4 mt-8">
             {['Free Plan', 'Easy Setup', 'Secure', 'Always On'].map(f => (
-              <span key={f} className="px-4 py-2 bg-white/15 rounded-full text-white text-[13px] font-medium backdrop-blur-sm">{f}</span>
+              <span key={f} className="px-4 py-2 bg-white/15 rounded-full text-white text-[0.8125rem] font-medium backdrop-blur-sm">{f}</span>
             ))}
           </div>
         </div>
-        <p className="text-blue-300 text-[13px] relative z-10">© 2026 Electromations. All rights reserved.</p>
+        <p className="text-blue-300 text-[0.8125rem] relative z-10">© 2026 Electromations. All rights reserved.</p>
       </div>
 
       {/* Form panel */}
@@ -48,15 +48,15 @@ export default function Signup() {
             <div className="w-8 h-8 border-2 border-[#ffdb4d] rounded-full flex items-center justify-center">
               <Zap size={16} fill="#ffdb4d" className="text-[#ffdb4d]" />
             </div>
-            <span className="font-semibold tracking-wide text-[16px]">Electromations</span>
+            <span className="font-semibold tracking-wide text-base">Electromations</span>
           </div>
-          <h1 className="text-[34px] font-bold mb-2 leading-tight tracking-tight">Create Account</h1>
-          <p className="text-blue-100/90 text-[15px]">Join thousands of smart home users</p>
+          <h1 className="text-[2.125rem] font-bold mb-2 leading-tight tracking-tight">Create Account</h1>
+          <p className="text-blue-100/90 text-[0.9375rem]">Join thousands of smart home users</p>
         </div>
         {/* Desktop header */}
         <div className="hidden md:block px-10 pt-10 pb-2">
-          <h1 className="text-[30px] font-bold text-gray-900 mb-1">Create your account</h1>
-          <p className="text-gray-500 text-[15px]">Start managing your smart home today</p>
+          <h1 className="text-[1.875rem] font-bold text-gray-900 mb-1">Create your account</h1>
+          <p className="text-gray-500 text-[0.9375rem]">Start managing your smart home today</p>
         </div>
         {/* Form sheet */}
         <div className="bg-[#f8f9fc] flex-1 rounded-t-[32px] md:rounded-none px-6 md:px-10 pt-6 pb-8 flex flex-col md:justify-start md:max-w-lg">
@@ -66,10 +66,10 @@ export default function Signup() {
           <div className="w-8 h-8 border-2 border-[#ffdb4d] rounded-full flex items-center justify-center relative">
              <Zap size={16} fill="#ffdb4d" className="text-[#ffdb4d] absolute" />
           </div>
-          <span className="font-semibold tracking-wide text-[16px]">Electromations</span>
+          <span className="font-semibold tracking-wide text-base">Electromations</span>
         </div>
-        <h1 className="text-[34px] font-bold mb-2 leading-tight tracking-tight">Get Started now</h1>
-        <p className="text-blue-100/90 text-[15px]">Manage your home from anywhere</p>
+        <h1 className="text-[2.125rem] font-bold mb-2 leading-tight tracking-tight">Get Started now</h1>
+        <p className="text-blue-100/90 text-[0.9375rem]">Manage your home from anywhere</p>
       </div>
 
       {/* Main Form Sheet */}
@@ -77,10 +77,10 @@ export default function Signup() {
         
         {/* Toggle Pill */}
         <div className="flex bg-[#eef2f9] rounded-full p-1 mb-6">
-          <Link to="/login" className="flex-1 py-3 text-center text-[15px] font-medium text-gray-500 rounded-full hover:text-gray-700 transition-all">
+          <Link to="/login" className="flex-1 py-3 text-center text-[0.9375rem] font-medium text-gray-500 rounded-full hover:text-gray-700 transition-all">
             Login
           </Link>
-          <button className="flex-1 py-3 bg-white shadow-sm rounded-full text-center text-[15px] font-medium text-gray-900 transition-all">
+          <button className="flex-1 py-3 bg-white shadow-sm rounded-full text-center text-[0.9375rem] font-medium text-gray-900 transition-all">
             Sign Up
           </button>
         </div>
@@ -91,7 +91,7 @@ export default function Signup() {
             
             {/* Full Name */}
             <div>
-              <label className="block text-[14px] font-medium text-gray-900 mb-1.5">Full Name</label>
+              <label className="block text-sm font-medium text-gray-900 mb-1.5">Full Name</label>
               <div className="relative">
                 <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
                   <User size={20} />
@@ -99,14 +99,14 @@ export default function Signup() {
                 <input 
                   type="text" 
                   placeholder="Enter your full name" 
-                  className="w-full bg-[#e6ebf4] border border-transparent rounded-[16px] py-4 pl-12 pr-4 text-[15px] text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#2e5bf0]/50 transition-all" 
+                  className="w-full bg-[#e6ebf4] border border-transparent rounded-[16px] py-4 pl-12 pr-4 text-[0.9375rem] text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#2e5bf0]/50 transition-all" 
                 />
               </div>
             </div>
 
             {/* Email Address */}
             <div>
-              <label className="block text-[14px] font-medium text-gray-900 mb-1.5">Email Address</label>
+              <label className="block text-sm font-medium text-gray-900 mb-1.5">Email Address</label>
               <div className="relative">
                 <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
                   <Mail size={20} />
@@ -114,14 +114,14 @@ export default function Signup() {
                 <input 
                   type="email" 
                   placeholder="Enter your email" 
-                  className="w-full bg-[#e6ebf4] border border-transparent rounded-[16px] py-4 pl-12 pr-4 text-[15px] text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#2e5bf0]/50 transition-all" 
+                  className="w-full bg-[#e6ebf4] border border-transparent rounded-[16px] py-4 pl-12 pr-4 text-[0.9375rem] text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#2e5bf0]/50 transition-all" 
                 />
               </div>
             </div>
 
             {/* Phone Number */}
             <div>
-              <label className="block text-[14px] font-medium text-gray-900 mb-1.5">Phone Number</label>
+              <label className="block text-sm font-medium text-gray-900 mb-1.5">Phone Number</label>
               <div className="relative">
                 <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
                   <Phone size={20} />
@@ -129,14 +129,14 @@ export default function Signup() {
                 <input 
                   type="tel" 
                   placeholder="Enter your phone number" 
-                  className="w-full bg-[#e6ebf4] border border-transparent rounded-[16px] py-4 pl-12 pr-4 text-[15px] text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#2e5bf0]/50 transition-all" 
+                  className="w-full bg-[#e6ebf4] border border-transparent rounded-[16px] py-4 pl-12 pr-4 text-[0.9375rem] text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#2e5bf0]/50 transition-all" 
                 />
               </div>
             </div>
 
             {/* Password */}
             <div>
-              <label className="block text-[14px] font-medium text-gray-900 mb-1.5">Password</label>
+              <label className="block text-sm font-medium text-gray-900 mb-1.5">Password</label>
               <div className="relative">
                 <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
                   <Lock size={20} />
@@ -144,7 +144,7 @@ export default function Signup() {
                 <input
                   type={showPassword ? 'text' : 'password'}
                   placeholder="Create a password"
-                  className="w-full bg-[#e6ebf4] border border-transparent rounded-[16px] py-4 pl-12 pr-12 text-[15px] text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#2e5bf0]/50 transition-all"
+                  className="w-full bg-[#e6ebf4] border border-transparent rounded-[16px] py-4 pl-12 pr-12 text-[0.9375rem] text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#2e5bf0]/50 transition-all"
                 />
                 <button
                   type="button"
@@ -158,7 +158,7 @@ export default function Signup() {
 
             {/* Confirm Password */}
             <div>
-              <label className="block text-[14px] font-medium text-gray-900 mb-1.5">Confirm Password</label>
+              <label className="block text-sm font-medium text-gray-900 mb-1.5">Confirm Password</label>
               <div className="relative">
                 <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
                   <Lock size={20} />
@@ -166,7 +166,7 @@ export default function Signup() {
                 <input
                   type={showConfirm ? 'text' : 'password'}
                   placeholder="Confirm your password"
-                  className="w-full bg-[#e6ebf4] border border-transparent rounded-[16px] py-4 pl-12 pr-12 text-[15px] text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#2e5bf0]/50 transition-all"
+                  className="w-full bg-[#e6ebf4] border border-transparent rounded-[16px] py-4 pl-12 pr-12 text-[0.9375rem] text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#2e5bf0]/50 transition-all"
                 />
                 <button
                   type="button"
@@ -178,12 +178,12 @@ export default function Signup() {
               </div>
             </div>
 
-            <button type="submit" className="w-full bg-[#2e5bf0] text-white rounded-[16px] py-4 flex items-center justify-center font-medium shadow-[0_8px_20px_rgba(46,91,240,0.25)] hover:bg-blue-700 transition-colors text-[16px] mt-8">
+            <button type="submit" className="w-full bg-[#2e5bf0] text-white rounded-[16px] py-4 flex items-center justify-center font-medium shadow-[0_8px_20px_rgba(46,91,240,0.25)] hover:bg-blue-700 transition-colors text-base mt-8">
               Sign Up
             </button>
           </form>
 
-          <p className="mt-8 text-center text-[13px] text-gray-500 pb-2">
+          <p className="mt-8 text-center text-[0.8125rem] text-gray-500 pb-2">
             By continuing, you agree to our <button className="text-[#2e5bf0] font-medium mx-1">Terms of Service</button> and <button className="text-[#2e5bf0] font-medium mx-1">Privacy Policy</button>
           </p>
         </div>

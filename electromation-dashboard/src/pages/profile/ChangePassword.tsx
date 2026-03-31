@@ -37,18 +37,18 @@ export default function ChangePassword() {
   return (
     <div>
       <div className="bg-white rounded-[20px] shadow-sm px-6 py-6 flex flex-col gap-5">
-        <h2 className="text-gray-900 font-bold text-[20px]">Change Password</h2>
+        <h2 className="app-section-title">Change Password</h2>
 
         {/* Current Password */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-gray-500 text-[14px] font-medium">Current Password</label>
+          <label className="text-gray-500 text-sm font-medium">Current Password</label>
           <div className="relative">
             <input
               id="current-password"
               type={showCurrent ? 'text' : 'password'}
               value={current}
               onChange={(e) => { setCurrent(e.target.value); setStatus('idle'); }}
-              className="w-full bg-gray-50 border border-gray-200 rounded-[14px] px-4 py-3 pr-12 text-gray-900 text-[15px] font-medium outline-none focus:border-[#2e5bf0] focus:bg-white transition-colors"
+              className="w-full bg-gray-50 border border-gray-200 rounded-[14px] px-4 py-3 pr-12 text-gray-900 text-[0.9375rem] font-medium outline-none focus:border-[#2e5bf0] focus:bg-white transition-colors"
             />
             <button
               type="button"
@@ -62,14 +62,14 @@ export default function ChangePassword() {
 
         {/* New Password */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-gray-500 text-[14px] font-medium">New Password</label>
+          <label className="text-gray-500 text-sm font-medium">New Password</label>
           <div className="relative">
             <input
               id="new-password"
               type={showNew ? 'text' : 'password'}
               value={newPwd}
               onChange={(e) => { setNewPwd(e.target.value); setStatus('idle'); }}
-              className="w-full bg-gray-50 border border-gray-200 rounded-[14px] px-4 py-3 pr-12 text-gray-900 text-[15px] font-medium outline-none focus:border-[#2e5bf0] focus:bg-white transition-colors"
+              className="w-full bg-gray-50 border border-gray-200 rounded-[14px] px-4 py-3 pr-12 text-gray-900 text-[0.9375rem] font-medium outline-none focus:border-[#2e5bf0] focus:bg-white transition-colors"
             />
             <button
               type="button"
@@ -83,14 +83,14 @@ export default function ChangePassword() {
 
         {/* Confirm New Password */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-gray-500 text-[14px] font-medium">Confirm New Password</label>
+          <label className="text-gray-500 text-sm font-medium">Confirm New Password</label>
           <div className="relative">
             <input
               id="confirm-password"
               type={showConfirm ? 'text' : 'password'}
               value={confirm}
               onChange={(e) => { setConfirm(e.target.value); setStatus('idle'); }}
-              className="w-full bg-gray-50 border border-gray-200 rounded-[14px] px-4 py-3 pr-12 text-gray-900 text-[15px] font-medium outline-none focus:border-[#2e5bf0] focus:bg-white transition-colors"
+              className="w-full bg-gray-50 border border-gray-200 rounded-[14px] px-4 py-3 pr-12 text-gray-900 text-[0.9375rem] font-medium outline-none focus:border-[#2e5bf0] focus:bg-white transition-colors"
             />
             <button
               type="button"
@@ -103,10 +103,10 @@ export default function ChangePassword() {
         </div>
 
         {status === 'error' && (
-          <p className="text-red-500 text-[13px] font-semibold">{errorMsg}</p>
+          <p className="text-red-500 text-[0.8125rem] font-semibold">{errorMsg}</p>
         )}
         {status === 'success' && (
-          <p className="text-emerald-500 text-[13px] font-semibold">✓ Password updated successfully!</p>
+          <p className="text-emerald-500 text-[0.8125rem] font-semibold">✓ Password updated successfully!</p>
         )}
       </div>
 
@@ -115,7 +115,7 @@ export default function ChangePassword() {
         id="update-password-btn"
         onClick={handleUpdate}
         disabled={!canSubmit}
-        className={`w-full mt-5 py-4 rounded-[16px] text-white text-[16px] font-bold shadow-lg transition-all duration-300 active:scale-[0.98] ${
+        className={`w-full mt-5 py-4 rounded-[16px] text-white text-base font-bold shadow-lg transition-all duration-300 active:scale-[0.98] ${
           canSubmit
             ? 'bg-[#2e5bf0] hover:bg-[#2348d8]'
             : 'bg-gray-300 cursor-not-allowed'
