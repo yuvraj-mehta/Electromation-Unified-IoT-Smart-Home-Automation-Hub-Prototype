@@ -86,11 +86,27 @@ export interface Device {
   features: DeviceFeature[];
 }
 
+// ─── Notifications ─────────────────────────────────────────────────────────
+
+export interface Notification {
+  id: string;
+  user_id: string;
+  title: string;
+  message: string;
+  category: 'security' | 'energy' | 'system' | 'device';
+  icon: string;
+  is_read: number;
+  device_id?: string;
+  endpoint_id?: number;
+  created_at: string;
+}
+
 // ─── WebSocket event payloads ───────────────────────────────────────────────
 
 export type WsEventType =
   | 'CONNECTED'
   | 'DEVICE_STATE_CHANGED'
+  | 'NEW_NOTIFICATION'
   | 'PING'
   | 'PONG'
   | 'ERROR';
@@ -100,6 +116,7 @@ export interface WsEvent {
   message?: string;
   deviceId?: string;
   features?: DeviceFeature[];
+  notification?: Notification;
 }
 
 // ─── Helper: get feature value by type ─────────────────────────────────────

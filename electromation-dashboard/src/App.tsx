@@ -4,6 +4,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import type { AppDispatch, RootState } from './store/store';
 import { wsClient } from './api/websocket';
 import { wsUpdateDevice } from './store/deviceApiSlice';
+import { addNotification } from './store/notificationSlice';
 import { fetchDevices } from './store/deviceApiSlice';
 import { fetchRooms } from './store/roomSlice';
 import type { WsEvent } from './api/types';
@@ -65,6 +66,8 @@ export default function App() {
     const unsub = wsClient.addListener((event: WsEvent) => {
       if (event.type === 'DEVICE_STATE_CHANGED' && event.deviceId && event.features) {
         dispatch(wsUpdateDevice({ deviceId: event.deviceId, features: event.features }));
+      } else if (event.type === 'NEW_NOTIFICATION' && event.notification) {
+        dispatch(addNotification(event.notification));
       }
     });
     return unsub;

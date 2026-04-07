@@ -12,10 +12,11 @@ import { useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import type { RootState } from '../../store/store';
 import Light from './Light';
+import Fan from './Fan';
+import Switches from './Switches';
 import DevicePlaceholder from './DevicePlaceholder';
 
-// Phase 1: only 'light' is implemented server-side
-const LIVE_TYPES = new Set(['light']);
+
 
 export default function DeviceRouter() {
   const { deviceId } = useParams<{ deviceId: string }>();
@@ -32,11 +33,20 @@ export default function DeviceRouter() {
     return <Light deviceId={device.id} />;
   }
 
+  if (device.type === 'fan') {
+    return <Fan deviceId={device.id} />;
+  }
+
+  if (device.type === 'switches') {
+    return <Switches deviceId={device.id} />;
+  }
+
   // All other device types → future work notice
   return (
     <DevicePlaceholder
       deviceType={device.type}
       deviceName={device.name}
+      deviceId={device.id}
     />
   );
 }

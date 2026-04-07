@@ -1,49 +1,76 @@
-import { ChevronRight, Plus, Sofa, ChefHat, Bed, Bath, Monitor } from 'lucide-react';
+import { ChevronRight, Plus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { useSelector } from 'react-redux';
+import type { RootState } from '../../store/store';
 import PageHeader from '../../components/PageHeader';
 
-export default function RoomManager() {
-  const navigate = useNavigate();
+// Icon map for common room types
+const roomIconMap: Record<string, string> = {
+  'Living Room': '🛋️', 'Kitchen': '🍳', 'Bedroom': '🛏️', 'Bathroom': '🚿',
+  'Home Office': '💻', 'Dining Room': '🍽️', 'Drawing Room': '🖼️',
+  "Children's Room": '🧸', 'Study Room': '📚', 'Other': '🏠',
+};
 
-  const rooms = [
-    { id: 'living',   name: 'Living Room',  count: 4, icon: Sofa,    bg: 'from-amber-50 to-orange-100',   color: 'text-orange-600' },
-    { id: 'kitchen',  name: 'Kitchen',       count: 3, icon: ChefHat, bg: 'from-emerald-50 to-green-100',  color: 'text-emerald-600' },
-    { id: 'bedroom',  name: 'Bedroom',       count: 2, icon: Bed,     bg: 'from-blue-50 to-indigo-100',    color: 'text-indigo-600' },
-    { id: 'bathroom', name: 'Bathroom',      count: 1, icon: Bath,    bg: 'from-cyan-50 to-sky-100',       color: 'text-sky-600' },
-    { id: 'office',   name: 'Home Office',   count: 3, icon: Monitor, bg: 'from-purple-50 to-fuchsia-100', color: 'text-purple-600' },
-  ];
+// BG gradient map
+const bgMap = [
+  'from-amber-50 to-orange-100',
+  'from-emerald-50 to-green-100',
+  'from-blue-50 to-indigo-100',
+  'from-cyan-50 to-sky-100',
+  'from-purple-50 to-fuchsia-100',
+  'from-rose-50 to-pink-100',
+];
+
+export default function RoomManager() {
+  const navigate   = useNavigate();
+  const rooms      = useSelector((s: RootState) => s.rooms.rooms);
+  const devices    = useSelector((s: RootState) => Object.values(s.deviceApi.devices));
+
+  // Count devices per room
+  const countFor = (roomId: string) => devices.filter(d => d.room_id === roomId).length;
 
   return (
     <div className="flex flex-col min-h-screen animate-in fade-in duration-300 bg-[#EEF0F8] pb-32 md:pb-10">
       <PageHeader title="Manage Rooms" onBack={() => navigate(-1)} />
 
       <div className="px-6 pt-8 grid grid-cols-2 gap-4 max-w-3xl md:mx-auto md:w-full">
-        {rooms.map((room, i) => (
-          <motion.button
-            key={room.id}
-            onClick={() => navigate('/', { state: { targetRoom: room.name } })}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.05, duration: 0.3 }}
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.97 }}
-            className="flex flex-col bg-white rounded-3xl overflow-hidden soft-shadow border border-gray-100 text-left outline-none tap-highlight-transparent h-[160px]"
-          >
-            <div className={`w-full h-[110px] bg-gradient-to-br ${room.bg} p-4 relative overflow-hidden flex flex-col justify-between`}>
-              <h3 className="font-semibold text-gray-900 z-10" style={{ fontSize: 'var(--fs-item-title)' }}>{room.name}</h3>
-              <room.icon size={48} strokeWidth={1.5} className={`absolute -bottom-2 -right-2 opacity-30 ${room.color}`} />
-              <div className="w-8 h-8 rounded-full bg-white/40 backdrop-blur-sm self-end flex items-center justify-center z-10 shadow-sm border border-white/50">
-                <room.icon size={16} className={room.color} />
-              </div>
-            </div>
-            <div className="bg-white flex-1 w-full px-4 py-3 border-t border-gray-100 flex items-center justify-between">
-              <span className="font-medium text-gray-600" style={{ fontSize: 'var(--fs-badge)' }}>{room.count} Devices On</span>
-              <ChevronRight size={14} className="text-gray-400" />
-            </div>
-          </motion.button>
-        ))}
+        {rooms.map((room, i) => {
+          const emoji = roomIconMap[room.name] ?? '🏠';
+          const bg    = bgMap[i % bgMap.length];
+          const count = countFor(room.id);
 
+          return (
+            <motion.button
+              key={room.id}
+              onClick={() => navigate('/', { state: { targetRoom: room.name } })}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: i * 0.05, duration: 0.3 }}
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
+              className="flex flex-col bg-white rounded-3xl overflow-hidden soft-shadow border border-gray-100 text-left outline-none tap-highlight-transparent h-[160px]"
+            >
+              <div className={`w-full h-[110px] bg-gradient-to-br ${bg} p-4 relative overflow-hidden flex flex-col justify-between`}>
+                <h3 className="font-semibold text-gray-900 z-10 leading-tight" style={{ fontSize: 'var(--fs-item-title)' }}>
+                  {room.name}
+                </h3>
+                <span className="text-3xl opacity-25 absolute -bottom-1 -right-1 select-none">{emoji}</span>
+                <div className="w-8 h-8 rounded-full bg-white/40 backdrop-blur-sm self-end flex items-center justify-center z-10 shadow-sm border border-white/50">
+                  <span className="text-base leading-none">{emoji}</span>
+                </div>
+              </div>
+              <div className="bg-white flex-1 w-full px-4 py-3 border-t border-gray-100 flex items-center justify-between">
+                <span className="font-medium text-gray-600" style={{ fontSize: 'var(--fs-badge)' }}>
+                  {count} device{count !== 1 ? 's' : ''}
+                </span>
+                <ChevronRight size={14} className="text-gray-400" />
+              </div>
+            </motion.button>
+          );
+        })}
+
+        {/* Add New Room */}
         <motion.button
           onClick={() => navigate('/add/room-new')}
           initial={{ opacity: 0, y: 20 }}

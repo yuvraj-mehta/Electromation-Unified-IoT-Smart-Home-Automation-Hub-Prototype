@@ -3,6 +3,17 @@ import { Crown, Calendar, BarChart3 } from 'lucide-react';
 export default function SubscriptionSettings() {
   return (
     <div className="flex flex-col gap-4">
+      {/* ── Future Update Banner ─────────────────────────────────────────── */}
+      <div className="flex items-start gap-3 bg-amber-50 border border-amber-200 rounded-[18px] px-4 py-3.5">
+        <span className="text-amber-500 mt-0.5 text-lg leading-none">🚧</span>
+        <div>
+          <p className="text-amber-700 font-bold text-[0.875rem]">Backend Not Yet Implemented</p>
+          <p className="text-amber-600 text-[0.8125rem] font-medium mt-0.5 leading-relaxed">
+            Subscription and billing management are planned for a future release. Information shown is for preview only.
+          </p>
+        </div>
+      </div>
+
       {/* Section Header */}
       <div className="flex items-center gap-2 mb-2">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2e5bf0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

@@ -1,24 +1,38 @@
 import { useState } from 'react';
-import { X } from 'lucide-react';
+import { X, Loader2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { useDispatch } from 'react-redux';
+import { createRoom } from '../../store/roomSlice';
+import type { AppDispatch } from '../../store/store';
 import PageHeader from '../../components/PageHeader';
 
 export default function AddRoom() {
-  const navigate = useNavigate();
-  const [roomName, setRoomName] = useState('');
-  const [roomType, setRoomType] = useState('Bedroom');
+  const navigate  = useNavigate();
+  const dispatch  = useDispatch<AppDispatch>();
+  const [roomName, setRoomName]   = useState('');
+  const [roomType, setRoomType]   = useState('Bedroom');
+  const [saving,   setSaving]     = useState(false);
+  const [error,    setError]      = useState('');
 
   const roomTypes = [
     'Bedroom', 'Kitchen', 'Study Room', 'Home Office',
-    "Children's Room", 'Dining Room', 'Drawing Room', 'Bathroom', 'Other'
+    "Children's Room", 'Dining Room', 'Drawing Room', 'Bathroom', 'Other',
   ];
 
-  const handleCreate = () => {
-    navigate('/', { state: { targetRoom: roomName || roomType } });
+  const handleCreate = async () => {
+    const name = roomName.trim() || roomType;
+    setSaving(true);
+    setError('');
+    try {
+      await dispatch(createRoom({ name })).unwrap();
+      navigate('/add/room', { replace: true });
+    } catch (e: any) {
+      setError(e.message ?? 'Failed to create room.');
+      setSaving(false);
+    }
   };
 
-  /* X icon in the right slot to dismiss / cancel */
   const CloseBtn = (
     <button onClick={() => navigate(-1)} className="app-header-icon-btn" aria-label="Cancel">
       <X size={20} />
@@ -42,11 +56,12 @@ export default function AddRoom() {
           <input
             type="text"
             value={roomName}
-            onChange={(e) => setRoomName(e.target.value)}
+            onChange={e => { setRoomName(e.target.value); setError(''); }}
             placeholder="e.g., Master Bedroom"
             className="w-full bg-transparent border border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 rounded-[14px] px-4 py-3 text-gray-900 placeholder-gray-400 outline-none transition-all"
             style={{ fontSize: 'var(--fs-item-title)' }}
           />
+          {error && <p className="text-red-500 text-[0.8125rem] mt-2">{error}</p>}
         </motion.div>
 
         {/* Room Type */}
@@ -54,7 +69,7 @@ export default function AddRoom() {
           initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
           className="bg-white rounded-[24px] p-6 soft-shadow border border-gray-100 flex flex-col"
         >
-          <h2 className="app-section-title mb-6">Main Activity / Room Type</h2>
+          <h2 className="app-section-title mb-6">Room Type</h2>
 
           <div className="grid grid-cols-2 gap-3 mb-8">
             {roomTypes.map(type => (
@@ -63,7 +78,7 @@ export default function AddRoom() {
                 onClick={() => setRoomType(type)}
                 className={`py-[14px] px-2 rounded-[14px] font-medium border transition-all tap-highlight-transparent ${
                   roomType === type
-                    ? 'border-blue-600 bg-white text-blue-600 shadow-[0_2px_8px_rgba(37,99,235,0.1)]'
+                    ? 'border-[#2e5bf0] bg-white text-[#2e5bf0] shadow-[0_2px_8px_rgba(46,91,240,0.1)]'
                     : 'border-gray-200 text-gray-600 hover:bg-gray-50/50'
                 }`}
                 style={{ fontSize: 'var(--fs-item-sub)' }}
@@ -74,15 +89,16 @@ export default function AddRoom() {
           </div>
 
           <button
-            disabled={!roomName}
+            disabled={!roomName || saving}
             onClick={handleCreate}
-            className="w-full mt-auto text-white font-medium py-[15px] rounded-[18px] transition-all tap-highlight-transparent"
+            className="w-full mt-auto text-white font-medium py-[15px] rounded-[18px] transition-all tap-highlight-transparent flex items-center justify-center gap-2 disabled:opacity-60"
             style={{
               fontSize: 'var(--fs-item-title)',
-              backgroundColor: roomName ? '#2e5bf0' : '#a5b4fc',
+              backgroundColor: roomName && !saving ? '#2e5bf0' : '#a5b4fc',
             }}
           >
-            Create Room
+            {saving && <Loader2 size={18} className="animate-spin" />}
+            {saving ? 'Creating...' : 'Create Room'}
           </button>
         </motion.div>
       </div>

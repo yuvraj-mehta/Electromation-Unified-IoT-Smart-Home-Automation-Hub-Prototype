@@ -1,50 +1,49 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { signupThunk, clearError } from '../store/authSlice';
 import type { AppDispatch, RootState } from '../store/store';
-import { Mail, Lock, Zap, User, Eye, EyeOff, AlertCircle, Loader2 } from 'lucide-react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { fetchDevices } from '../store/deviceApiSlice';
-import { fetchRooms } from '../store/roomSlice';
+import { Mail, Lock, Zap, User, Eye, EyeOff, AlertCircle } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 export default function Signup() {
-  const navigate  = useNavigate();
-  const dispatch  = useDispatch<AppDispatch>();
-  const { loading, error } = useSelector((s: RootState) => s.auth);
+  const navigate    = useNavigate();
+  const dispatch    = useDispatch<AppDispatch>();
+  const loading     = useSelector((s: RootState) => s.auth.loading);
+  const serverError = useSelector((s: RootState) => s.auth.error);
+  const isAuth      = useSelector((s: RootState) => s.auth.isAuthenticated);
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm,  setShowConfirm]  = useState(false);
-  const [firstname, setFirstname] = useState('');
-  const [lastname,  setLastname]  = useState('');
-  const [email,     setEmail]     = useState('');
-  const [password,  setPassword]  = useState('');
-  const [confirm,   setConfirm]   = useState('');
-  const [localErr,  setLocalErr]  = useState('');
+  const [firstname,    setFirstname]    = useState('');
+  const [lastname,     setLastname]     = useState('');
+  const [email,        setEmail]        = useState('');
+  const [password,     setPassword]     = useState('');
+  const [confirm,      setConfirm]      = useState('');
+  const [localError,   setLocalError]   = useState('');
+
+  // Redirect once authenticated
+  useEffect(() => { if (isAuth) navigate('/'); }, [isAuth, navigate]);
+
+  const error = localError || serverError || '';
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLocalErr('');
+    setLocalError('');
     dispatch(clearError());
 
-    if (password !== confirm) {
-      setLocalErr('Passwords do not match');
-      return;
-    }
-    if (password.length < 6) {
-      setLocalErr('Password must be at least 6 characters');
-      return;
-    }
+    if (!firstname.trim()) { setLocalError('Please enter your first name.'); return; }
+    if (!email.trim())     { setLocalError('Please enter your email address.'); return; }
+    if (password.length < 6) { setLocalError('Password must be at least 6 characters.'); return; }
+    if (password !== confirm) { setLocalError("Passwords don't match."); return; }
 
-    const result = await dispatch(signupThunk({ firstname, lastname, email: email.trim(), password }));
-    if (signupThunk.fulfilled.match(result)) {
-      dispatch(fetchDevices());
-      dispatch(fetchRooms());
-      navigate('/');
-    }
+    await dispatch(signupThunk({
+      firstname: firstname.trim(),
+      lastname:  lastname.trim() || undefined,
+      email:     email.trim().toLowerCase(),
+      password,
+    }));
   };
-
-  const displayError = localErr || error;
 
   return (
     <div className="min-h-screen flex">
@@ -83,150 +82,123 @@ export default function Signup() {
           <h1 className="text-[2.125rem] font-bold mb-2 leading-tight tracking-tight">Create Account</h1>
           <p className="text-blue-100/90 text-[0.9375rem]">Join thousands of smart home users</p>
         </div>
+
         {/* Desktop header */}
         <div className="hidden md:block px-10 pt-10 pb-2">
           <h1 className="text-[1.875rem] font-bold text-gray-900 mb-1">Create your account</h1>
           <p className="text-gray-500 text-[0.9375rem]">Start managing your smart home today</p>
         </div>
+
         {/* Form sheet */}
         <div className="bg-[#EEF0F8] flex-1 rounded-t-[32px] md:rounded-none px-6 md:px-10 pt-6 pb-8 flex flex-col md:justify-start md:max-w-lg">
-
-        {/* Toggle Pill */}
-        <div className="flex bg-[#eef2f9] rounded-full p-1 mb-6">
-          <Link to="/login" className="flex-1 py-3 text-center text-[0.9375rem] font-medium text-gray-500 rounded-full hover:text-gray-700 transition-all">
-            Login
-          </Link>
-          <button className="flex-1 py-3 bg-white shadow-sm rounded-full text-center text-[0.9375rem] font-medium text-gray-900 transition-all">
-            Sign Up
-          </button>
-        </div>
-
-        {/* Scrollable Form Area */}
-        <div className="overflow-y-auto pb-8 flex-1 scrollbar-hide">
-          <form onSubmit={handleSignup} className="space-y-4">
-
-            {/* Error banner */}
-            <AnimatePresence>
-              {displayError && (
-                <motion.div
-                  initial={{ opacity: 0, y: -6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  className="flex items-start gap-2.5 bg-red-50 border border-red-200 text-red-600 rounded-2xl px-4 py-3 text-[0.8125rem] font-medium"
-                >
-                  <AlertCircle size={16} className="flex-shrink-0 mt-0.5" />
-                  {displayError}
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            {/* First Name */}
-            <div>
-              <label className="block text-sm font-medium text-gray-900 mb-1.5">First Name</label>
-              <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
-                  <User size={20} />
-                </span>
-                <input
-                  type="text"
-                  value={firstname}
-                  onChange={e => setFirstname(e.target.value)}
-                  placeholder="Your first name"
-                  required
-                  className="w-full bg-[#e6ebf4] border border-transparent rounded-[16px] py-4 pl-12 pr-4 text-[0.9375rem] text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#2e5bf0]/50 transition-all"
-                />
-              </div>
-            </div>
-
-            {/* Last Name */}
-            <div>
-              <label className="block text-sm font-medium text-gray-900 mb-1.5">Last Name <span className="text-gray-400 font-normal">(optional)</span></label>
-              <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
-                  <User size={20} />
-                </span>
-                <input
-                  type="text"
-                  value={lastname}
-                  onChange={e => setLastname(e.target.value)}
-                  placeholder="Your last name"
-                  className="w-full bg-[#e6ebf4] border border-transparent rounded-[16px] py-4 pl-12 pr-4 text-[0.9375rem] text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#2e5bf0]/50 transition-all"
-                />
-              </div>
-            </div>
-
-            {/* Email Address */}
-            <div>
-              <label className="block text-sm font-medium text-gray-900 mb-1.5">Email Address</label>
-              <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
-                  <Mail size={20} />
-                </span>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={e => setEmail(e.target.value)}
-                  placeholder="Enter your email"
-                  required
-                  className="w-full bg-[#e6ebf4] border border-transparent rounded-[16px] py-4 pl-12 pr-4 text-[0.9375rem] text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#2e5bf0]/50 transition-all"
-                />
-              </div>
-            </div>
-
-            {/* Password */}
-            <div>
-              <label className="block text-sm font-medium text-gray-900 mb-1.5">Password</label>
-              <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
-                  <Lock size={20} />
-                </span>
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={e => setPassword(e.target.value)}
-                  placeholder="Create a password (min 6 chars)"
-                  required
-                  className="w-full bg-[#e6ebf4] border border-transparent rounded-[16px] py-4 pl-12 pr-12 text-[0.9375rem] text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#2e5bf0]/50 transition-all"
-                />
-                <button type="button" onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors">
-                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                </button>
-              </div>
-            </div>
-
-            {/* Confirm Password */}
-            <div>
-              <label className="block text-sm font-medium text-gray-900 mb-1.5">Confirm Password</label>
-              <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
-                  <Lock size={20} />
-                </span>
-                <input
-                  type={showConfirm ? 'text' : 'password'}
-                  value={confirm}
-                  onChange={e => setConfirm(e.target.value)}
-                  placeholder="Confirm your password"
-                  required
-                  className="w-full bg-[#e6ebf4] border border-transparent rounded-[16px] py-4 pl-12 pr-12 text-[0.9375rem] text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#2e5bf0]/50 transition-all"
-                />
-                <button type="button" onClick={() => setShowConfirm(!showConfirm)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors">
-                  {showConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
-                </button>
-              </div>
-            </div>
-
-            <button type="submit" disabled={loading}
-              className="w-full bg-[#2e5bf0] text-white rounded-[16px] py-4 flex items-center justify-center gap-2 font-medium shadow-[0_8px_20px_rgba(46,91,240,0.25)] hover:bg-blue-700 transition-colors text-base mt-8 disabled:opacity-70 disabled:cursor-not-allowed">
-              {loading ? <><Loader2 size={20} className="animate-spin" /> Creating account...</> : 'Sign Up'}
+          {/* Toggle Pill */}
+          <div className="flex bg-[#eef2f9] rounded-full p-1 mb-6">
+            <Link to="/login" className="flex-1 py-3 text-center text-[0.9375rem] font-medium text-gray-500 rounded-full hover:text-gray-700 transition-all">
+              Login
+            </Link>
+            <button className="flex-1 py-3 bg-white shadow-sm rounded-full text-center text-[0.9375rem] font-medium text-gray-900 transition-all">
+              Sign Up
             </button>
-          </form>
+          </div>
 
-          <p className="mt-8 text-center text-[0.8125rem] text-gray-500 pb-2">
-            By continuing, you agree to our <button className="text-[#2e5bf0] font-medium mx-1">Terms of Service</button> and <button className="text-[#2e5bf0] font-medium mx-1">Privacy Policy</button>
-          </p>
-        </div>
+          {/* Scrollable form */}
+          <div className="overflow-y-auto pb-8 flex-1 scrollbar-hide">
+            <motion.form onSubmit={handleSignup} className="space-y-4">
+
+              {/* Error banner */}
+              <AnimatePresence>
+                {error && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}
+                    className="flex items-start gap-2.5 bg-red-50 border border-red-200 text-red-600 rounded-2xl px-4 py-3 text-[0.8125rem] font-medium"
+                  >
+                    <AlertCircle size={16} className="flex-shrink-0 mt-0.5" />
+                    {error}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* First Name */}
+              <div>
+                <label className="block text-sm font-medium text-gray-900 mb-1.5">First Name <span className="text-red-400">*</span></label>
+                <div className="relative">
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"><User size={20} /></span>
+                  <input type="text" value={firstname} onChange={e => { setFirstname(e.target.value); setLocalError(''); dispatch(clearError()); }}
+                    placeholder="First name"
+                    className="w-full bg-[#e6ebf4] border border-transparent rounded-[16px] py-4 pl-12 pr-4 text-[0.9375rem] text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#2e5bf0]/50 transition-all" />
+                </div>
+              </div>
+
+              {/* Last Name */}
+              <div>
+                <label className="block text-sm font-medium text-gray-900 mb-1.5">Last Name <span className="text-gray-400 text-xs">(optional)</span></label>
+                <div className="relative">
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"><User size={20} /></span>
+                  <input type="text" value={lastname} onChange={e => setLastname(e.target.value)}
+                    placeholder="Last name"
+                    className="w-full bg-[#e6ebf4] border border-transparent rounded-[16px] py-4 pl-12 pr-4 text-[0.9375rem] text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#2e5bf0]/50 transition-all" />
+                </div>
+              </div>
+
+              {/* Email */}
+              <div>
+                <label className="block text-sm font-medium text-gray-900 mb-1.5">Email Address <span className="text-red-400">*</span></label>
+                <div className="relative">
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"><Mail size={20} /></span>
+                  <input type="email" value={email} onChange={e => { setEmail(e.target.value); setLocalError(''); dispatch(clearError()); }}
+                    placeholder="you@example.com"
+                    className="w-full bg-[#e6ebf4] border border-transparent rounded-[16px] py-4 pl-12 pr-4 text-[0.9375rem] text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#2e5bf0]/50 transition-all" />
+                </div>
+              </div>
+
+              {/* Password */}
+              <div>
+                <label className="block text-sm font-medium text-gray-900 mb-1.5">Password <span className="text-red-400">*</span></label>
+                <div className="relative">
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"><Lock size={20} /></span>
+                  <input type={showPassword ? 'text' : 'password'} value={password}
+                    onChange={e => { setPassword(e.target.value); setLocalError(''); dispatch(clearError()); }}
+                    placeholder="Min. 6 characters"
+                    className="w-full bg-[#e6ebf4] border border-transparent rounded-[16px] py-4 pl-12 pr-12 text-[0.9375rem] text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#2e5bf0]/50 transition-all" />
+                  <button type="button" onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors">
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
+              </div>
+
+              {/* Confirm Password */}
+              <div>
+                <label className="block text-sm font-medium text-gray-900 mb-1.5">Confirm Password <span className="text-red-400">*</span></label>
+                <div className="relative">
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"><Lock size={20} /></span>
+                  <input type={showConfirm ? 'text' : 'password'} value={confirm}
+                    onChange={e => { setConfirm(e.target.value); setLocalError(''); dispatch(clearError()); }}
+                    placeholder="Repeat your password"
+                    className="w-full bg-[#e6ebf4] border border-transparent rounded-[16px] py-4 pl-12 pr-12 text-[0.9375rem] text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#2e5bf0]/50 transition-all" />
+                  <button type="button" onClick={() => setShowConfirm(!showConfirm)}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors">
+                    {showConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
+              </div>
+
+              <button type="submit" disabled={loading}
+                className="w-full bg-[#2e5bf0] disabled:opacity-70 text-white rounded-[16px] py-4 flex items-center justify-center gap-2 font-medium shadow-[0_8px_20px_rgba(46,91,240,0.25)] hover:bg-blue-700 transition-colors text-base mt-8">
+                {loading ? (
+                  <svg className="animate-spin h-5 w-5 text-white" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
+                  </svg>
+                ) : null}
+                {loading ? 'Creating account...' : 'Sign Up'}
+              </button>
+            </motion.form>
+
+            <p className="mt-8 text-center text-[0.8125rem] text-gray-500 pb-2">
+              By continuing, you agree to our <button className="text-[#2e5bf0] font-medium mx-1">Terms of Service</button> and <button className="text-[#2e5bf0] font-medium mx-1">Privacy Policy</button>
+            </p>
+          </div>
         </div>
       </div>
     </div>

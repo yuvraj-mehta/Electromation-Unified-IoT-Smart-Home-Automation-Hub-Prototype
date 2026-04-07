@@ -1,24 +1,45 @@
-import { useState } from 'react';
-import { Eye, EyeOff, Check } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Eye, EyeOff, Check, Loader2 } from 'lucide-react';
+import { useDispatch, useSelector } from 'react-redux';
+import type { AppDispatch, RootState } from '../../store/store';
+import { updatePasswordThunk, clearError } from '../../store/authSlice';
 
 export default function ChangePassword() {
+  const dispatch = useDispatch<AppDispatch>();
+  const { loading, error } = useSelector((s: RootState) => s.auth);
+
   const [current, setCurrent] = useState('');
   const [newPass, setNewPass] = useState('');
   const [confirm, setConfirm] = useState('');
   
   const [showCurrent, setShowCurrent] = useState(false);
-  const [showNew, setShowNew] = useState(false);
+  const [showNew,     setShowNew]     = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  const [success,     setSuccess]     = useState(false);
 
-  const isMatch = newPass.length > 0 && newPass === confirm;
-  const canSubmit = current.length > 0 && isMatch;
+  useEffect(() => {
+    dispatch(clearError());
+  }, [dispatch]);
 
-  const handleSubmit = () => {
-    if (canSubmit) {
-      // Mock submit
+  const isMatch   = newPass.length > 0 && newPass === confirm;
+  const canSubmit = current.length > 0 && isMatch && !loading;
+
+  const handleSubmit = async () => {
+    if (!canSubmit) return;
+    setSuccess(false);
+
+    const result = await dispatch(updatePasswordThunk({
+      current_password: current,
+      new_password:     newPass,
+    }));
+
+    if (updatePasswordThunk.fulfilled.match(result)) {
+      setSuccess(true);
       setCurrent('');
       setNewPass('');
       setConfirm('');
+      // Hide success message after 3s
+      setTimeout(() => setSuccess(false), 3000);
     }
   };
 
@@ -29,6 +50,16 @@ export default function ChangePassword() {
         <h2 className="app-section-title mb-6">Change Password</h2>
         
         <div className="space-y-4">
+          {error && (
+            <div className="p-3 rounded-xl bg-red-50 text-red-500 text-sm font-medium border border-red-100">
+              {error}
+            </div>
+          )}
+          {success && (
+            <div className="p-3 rounded-xl bg-green-50 text-green-600 text-sm font-medium border border-green-100 flex items-center gap-2">
+              <Check size={16} /> Password updated successfully!
+            </div>
+          )}
           
           <div className="flex flex-col gap-1.5 relative">
             <label className="text-sm font-medium text-gray-500 ml-1">Current Password</label>
@@ -100,13 +131,14 @@ export default function ChangePassword() {
       <button 
         onClick={handleSubmit}
         disabled={!canSubmit}
-        className={`w-full font-semibold py-4 rounded-[16px] shadow-sm transition-all text-white ${
+        className={`w-full font-semibold py-4 rounded-[16px] shadow-sm transition-all text-white flex items-center justify-center gap-2 ${
           canSubmit 
             ? "bg-[#2e5bf0] hover:bg-blue-700" 
             : "bg-[#A4B2CE] cursor-not-allowed"
         }`}
       >
-        Update Password
+        {loading && <Loader2 size={18} className="animate-spin" />}
+        {loading ? 'Updating...' : 'Update Password'}
       </button>
 
     </div>

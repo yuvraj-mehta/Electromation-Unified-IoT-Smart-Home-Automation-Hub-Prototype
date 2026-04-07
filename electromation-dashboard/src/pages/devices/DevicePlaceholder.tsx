@@ -6,28 +6,23 @@
  *   require server-side device type support before full wiring.
  */
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, FlaskConical } from 'lucide-react';
+import { FlaskConical } from 'lucide-react';
+import Header from '../../components/Header';
 
 interface Props {
   /** Name of the device type for display */
   deviceType?: string;
   deviceName?: string;
+  deviceId?: string;
 }
 
-export default function DevicePlaceholder({ deviceType, deviceName }: Props) {
+export default function DevicePlaceholder({ deviceType, deviceName, deviceId }: Props) {
   const navigate = useNavigate();
 
   return (
     <div className="flex flex-col min-h-screen bg-[#EEF0F8] animate-in fade-in duration-300">
-      {/* Back header */}
-      <div className="bg-[#2e5bf0] pt-14 md:pt-8 rounded-b-[32px] px-6 pb-8 text-white shadow-md">
-        <div className="flex items-center gap-3 mb-2">
-          <button onClick={() => navigate(-1)} className="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center">
-            <ArrowLeft size={18} />
-          </button>
-          <h1 className="text-xl font-bold">{deviceName ?? 'Device'}</h1>
-        </div>
-      </div>
+      {/* Unified header handles back button and decommission logic if deviceId provided */}
+      <Header title={deviceName ?? 'Device'} deviceId={deviceId} />
 
       {/* Future work notice */}
       <div className="flex flex-col items-center justify-center flex-1 px-8 text-center">

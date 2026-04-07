@@ -1,20 +1,21 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Trash2, CheckCheck, BellOff, Camera, Lock, Download, Zap, Wifi, Wind, Lightbulb, Droplets } from 'lucide-react';
 import type { RootState } from '../store/store';
-import type { NotificationItem } from '../store/deviceSlice';
 import {
-  markNotificationRead,
-  markAllNotificationsRead,
-  deleteNotification,
-  clearAllNotifications,
-} from '../store/deviceSlice';
+  fetchNotifications,
+  markReadThunk,
+  markAllReadThunk,
+  deleteNotificationThunk,
+  clearAllNotificationsThunk,
+} from '../store/notificationSlice';
 import PageHeader from '../components/PageHeader';
 
-const IconMap: Record<NotificationItem['icon'], React.ElementType> = {
+const IconMap: Record<string, React.ElementType> = {
   camera: Camera, lock: Lock, download: Download, zap: Zap,
   wifi: Wifi, fan: Wind, lightbulb: Lightbulb, droplets: Droplets,
+  bell: CheckCheck,
 };
 
 const FILTERS = ['All', 'Unread', 'Security', 'Device', 'System', 'Energy'] as const;
@@ -22,21 +23,25 @@ type Filter = typeof FILTERS[number];
 
 export default function Notifications() {
   const dispatch = useDispatch();
-  const notifications = useSelector((state: RootState) => state.app.notifications);
+  const { items: notifications, loading } = useSelector((state: RootState) => state.notifications);
   const [activeFilter, setActiveFilter] = useState<Filter>('All');
 
-  const unreadCount = notifications.filter(n => !n.isRead).length;
+  useEffect(() => {
+    dispatch(fetchNotifications() as any);
+  }, [dispatch]);
+
+  const unreadCount = notifications.filter(n => !n.is_read).length;
 
   const filtered = notifications.filter(n => {
     if (activeFilter === 'All')    return true;
-    if (activeFilter === 'Unread') return !n.isRead;
+    if (activeFilter === 'Unread') return !n.is_read;
     return n.category === activeFilter.toLowerCase();
   });
 
   /* ── Right slot for header: "mark all read" button ── */
   const HeaderRight = unreadCount > 0 ? (
     <button
-      onClick={() => dispatch(markAllNotificationsRead())}
+      onClick={() => dispatch(markAllReadThunk() as any)}
       className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-700/50 hover:bg-blue-700 transition font-medium"
       style={{ fontSize: 'var(--fs-item-sub)' }}
       title="Mark all as read"
@@ -82,7 +87,11 @@ export default function Notifications() {
         {/* List */}
         <div className="pt-4 grid grid-cols-1 xl:grid-cols-2 gap-3">
           <AnimatePresence initial={false} mode="popLayout">
-            {filtered.length === 0 ? (
+            {loading && notifications.length === 0 ? (
+              <div className="col-span-2 flex justify-center py-20">
+                <div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
+              </div>
+            ) : filtered.length === 0 ? (
               <motion.div
                 key="empty"
                 initial={{ opacity: 0, y: 12 }}
@@ -98,7 +107,14 @@ export default function Notifications() {
               </motion.div>
             ) : (
               filtered.map(alert => {
-                const Icon = IconMap[alert.icon];
+                const Icon = IconMap[alert.icon] || IconMap.bell;
+                const categoryStyles = {
+                  security: { bg: 'bg-orange-100', color: 'text-orange-500' },
+                  energy:   { bg: 'bg-red-100',    color: 'text-red-500' },
+                  system:   { bg: 'bg-blue-100',   color: 'text-blue-500' },
+                  device:   { bg: 'bg-gray-100',   color: 'text-gray-500' },
+                }[alert.category] || { bg: 'bg-gray-100', color: 'text-gray-500' };
+
                 return (
                   <motion.div
                     key={alert.id}
@@ -107,23 +123,23 @@ export default function Notifications() {
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.92, x: 40, transition: { duration: 0.2 } }}
                     transition={{ duration: 0.28, ease: 'easeOut' }}
-                    onClick={() => !alert.isRead && dispatch(markNotificationRead(alert.id))}
+                    onClick={() => !alert.is_read && dispatch(markReadThunk(alert.id) as any)}
                     className={`bg-white rounded-[24px] p-5 flex gap-4 items-start relative overflow-hidden cursor-pointer group transition-shadow hover:shadow-md ${
-                      !alert.isRead ? 'border-l-4 border-[#2e5bf0] shadow-sm' : 'border border-gray-100 soft-shadow'
+                      !alert.is_read ? 'border-l-4 border-[#2e5bf0] shadow-sm' : 'border border-gray-100 soft-shadow'
                     }`}
                   >
-                    <div className={`app-icon-bubble ${alert.bg} ${alert.color}`}>
+                    <div className={`app-icon-bubble ${categoryStyles.bg} ${categoryStyles.color}`}>
                       <Icon size={20} strokeWidth={2.5} />
                     </div>
 
                     <div className="flex-1 min-w-0 pr-2">
                       <div className="flex items-start justify-between gap-2 mb-0.5">
-                        <h3 className={`app-item-title ${alert.isRead ? 'text-gray-600' : 'text-gray-900'}`}>
+                        <h3 className={`app-item-title ${alert.is_read ? 'text-gray-600' : 'text-gray-900'}`}>
                           {alert.title}
                         </h3>
-                        <span className="text-gray-400 whitespace-nowrap mt-0.5" style={{ fontSize: 'var(--fs-badge)' }}>{alert.time}</span>
+                        <span className="text-gray-400 whitespace-nowrap mt-0.5" style={{ fontSize: 'var(--fs-badge)' }}>{new Date(alert.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                       </div>
-                      <p className="app-item-subtitle mt-0.5 line-clamp-2">{alert.desc}</p>
+                      <p className="app-item-subtitle mt-0.5 line-clamp-2">{alert.message}</p>
                       <div className="flex items-center gap-2 mt-2.5">
                         <span className={`font-semibold px-2.5 py-0.5 rounded-full capitalize ${
                           alert.category === 'security' ? 'bg-orange-50 text-orange-500' :
@@ -133,21 +149,21 @@ export default function Notifications() {
                         }`} style={{ fontSize: 'var(--fs-badge)' }}>
                           {alert.category}
                         </span>
-                        {!alert.isRead && (
+                        {!alert.is_read && (
                           <span className="text-[#2e5bf0] font-semibold" style={{ fontSize: 'var(--fs-badge)' }}>Tap to mark read</span>
                         )}
                       </div>
                     </div>
 
                     <button
-                      onClick={e => { e.stopPropagation(); dispatch(deleteNotification(alert.id)); }}
+                      onClick={e => { e.stopPropagation(); dispatch(deleteNotificationThunk(alert.id) as any); }}
                       className="absolute top-4 right-4 p-1.5 rounded-full text-gray-300 hover:text-red-500 hover:bg-red-50 transition-colors opacity-0 group-hover:opacity-100"
                       title="Delete"
                     >
                       <Trash2 size={14} />
                     </button>
 
-                    {!alert.isRead && (
+                    {!alert.is_read && (
                       <div className="absolute bottom-5 right-5 w-2 h-2 bg-[#2e5bf0] rounded-full" />
                     )}
                   </motion.div>
@@ -160,7 +176,7 @@ export default function Notifications() {
         {notifications.length > 0 && (
           <motion.div layout className="mt-5 mb-2">
             <button
-              onClick={() => dispatch(clearAllNotifications())}
+              onClick={() => dispatch(clearAllNotificationsThunk() as any)}
               className="w-full bg-white text-red-500 border border-red-100 rounded-[20px] py-4 flex items-center justify-center gap-2 font-semibold hover:bg-red-50 transition-colors"
               style={{ fontSize: 'var(--fs-item-title)' }}
             >

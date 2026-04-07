@@ -1,33 +1,60 @@
 import { User, Cloud, CreditCard, Activity, Bell, LogOut } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useDispatch } from 'react-redux';
-import { setAuthentication } from '../store/deviceSlice';
+import { useDispatch, useSelector } from 'react-redux';
+import { logoutThunk } from '../store/authSlice';
+import type { AppDispatch, RootState } from '../store/store';
 import PageHeader from '../components/PageHeader';
+import { API_BASE, tokenStore } from '../api/client';
+import { isPowerOn } from '../api/types';
 
 const settingsOptions = [
-  { id: 'account', icon: User, title: 'Account & Profile', subtitle: 'Manage your profile settings', iconBg: 'bg-blue-100', iconColor: 'text-blue-500' },
-  { id: 'cloud', icon: Cloud, title: 'Cloud Setting', subtitle: 'Cloud credentials & security', iconBg: 'bg-purple-100', iconColor: 'text-purple-500' },
-  { id: 'subscription', icon: CreditCard, title: 'Subscription & Plan', subtitle: 'Manage your subscription', iconBg: 'bg-emerald-100', iconColor: 'text-emerald-500' },
-  { id: 'device', icon: Activity, title: 'Device & System', subtitle: 'Device management & access', iconBg: 'bg-orange-100', iconColor: 'text-orange-500' },
-  { id: 'notifications', icon: Bell, title: 'Notification & Health', subtitle: 'Alerts and device status', iconBg: 'bg-yellow-100', iconColor: 'text-yellow-600' },
+  { id: 'account',       icon: User,       title: 'Account & Profile',    subtitle: 'Manage your profile settings',  iconBg: 'bg-blue-100',    iconColor: 'text-blue-500' },
+  { id: 'cloud',         icon: Cloud,      title: 'Cloud Setting',        subtitle: 'Cloud credentials & security',  iconBg: 'bg-purple-100',  iconColor: 'text-purple-500' },
+  { id: 'subscription',  icon: CreditCard, title: 'Subscription & Plan',  subtitle: 'Manage your subscription',      iconBg: 'bg-emerald-100', iconColor: 'text-emerald-500' },
+  { id: 'device',        icon: Activity,   title: 'Device & System',      subtitle: 'Device management & access',    iconBg: 'bg-orange-100',  iconColor: 'text-orange-500' },
+  { id: 'notifications', icon: Bell,       title: 'Notification & Health',subtitle: 'Alerts and device status',      iconBg: 'bg-yellow-100',  iconColor: 'text-yellow-600' },
 ];
 
-const AvatarRight = () => (
-  <div className="relative">
-    <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-white/30">
-      <img src="https://ui-avatars.com/api/?name=Yuvraj&background=4a6cf7&color=fff&size=96" alt="Avatar" className="w-full h-full object-cover" />
-    </div>
-    <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-400 rounded-full border-2 border-[#2e5bf0]" />
-  </div>
-);
-
 export default function Settings() {
-  const navigate = useNavigate();
-  const dispatch = useDispatch();
+  const navigate   = useNavigate();
+  const dispatch   = useDispatch<AppDispatch>();
+  const user       = useSelector((s: RootState) => s.auth.user);
+  const devices    = useSelector((s: RootState) => Object.values(s.deviceApi.devices));
+  const runningCount = devices.filter(d => isPowerOn(d)).length;
+
+  const initials   = user ? (user.firstname[0] + (user.lastname?.[0] ?? '')).toUpperCase() : '?';
+  const pictureUrl = tokenStore.getAccess()
+    ? `${API_BASE}/me/picture?token=${tokenStore.getAccess()}`
+    : null;
+
+  const handleLogout = () =>
+    dispatch(logoutThunk()).then(() => navigate('/login'));
+
+  const AvatarRight = () => (
+    <div className="relative">
+      <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-white/30 bg-[#93c5fd] flex items-center justify-center">
+        {pictureUrl ? (
+          <img src={pictureUrl} alt={user?.firstname ?? ''} className="w-full h-full object-cover"
+            onError={e => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
+        ) : (
+          <span className="text-blue-800 font-bold text-sm">{initials}</span>
+        )}
+      </div>
+      <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-400 rounded-full border-2 border-[#2e5bf0]" />
+    </div>
+  );
 
   return (
     <div className="min-h-screen bg-[#EEF0F8] flex flex-col pb-32 md:pb-10">
-      <PageHeader title="Settings" right={<AvatarRight />} />
+      <PageHeader title="Settings" right={<AvatarRight />}>
+        {/* Running device count strip */}
+        <div className="flex items-center gap-1.5 mt-1">
+          <span className="w-2 h-2 rounded-full bg-green-400 inline-block" />
+          <p className="text-blue-100 font-medium" style={{ fontSize: 'var(--fs-item-sub)' }}>
+            {runningCount} device{runningCount !== 1 ? 's' : ''} running
+          </p>
+        </div>
+      </PageHeader>
 
       {/* Menu grid */}
       <div className="flex-1 px-5 md:px-10 pt-6 pb-4 max-w-3xl md:mx-auto md:w-full">
@@ -51,7 +78,7 @@ export default function Settings() {
         </div>
 
         {/* Logout */}
-        <button onClick={() => { dispatch(setAuthentication(false)); navigate('/login'); }}
+        <button onClick={handleLogout}
           className="w-full mt-3 bg-red-50 border border-red-100 rounded-[20px] px-5 py-4 flex items-center gap-4 shadow-sm hover:bg-red-100/60 transition-colors group"
         >
           <div className="app-icon-bubble bg-red-100 text-red-500">

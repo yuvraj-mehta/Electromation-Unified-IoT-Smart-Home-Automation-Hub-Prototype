@@ -1,7 +1,8 @@
 import { User, Mail, Lock, Shield, LogOut } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
-import { setAuthentication } from '../../store/deviceSlice';
+import type { AppDispatch } from '../../store/store';
+import { logoutThunk } from '../../store/authSlice';
 
 const profileOptions = [
   {
@@ -40,8 +41,9 @@ const profileOptions = [
 
 export default function ProfileIndex() {
   const navigate = useNavigate();
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<AppDispatch>();
 
+  const handleLogout = () => dispatch(logoutThunk()).then(() => navigate('/login'));
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
       {profileOptions.map((opt) => (
@@ -65,10 +67,7 @@ export default function ProfileIndex() {
 
       {/* Logout */}
       <button
-        onClick={() => {
-          dispatch(setAuthentication(false));
-          navigate('/login');
-        }}
+      onClick={handleLogout}
         className="bg-red-50 border border-red-100 rounded-[20px] px-5 py-4 flex items-center gap-4 shadow-sm hover:bg-red-100/60 transition-colors group"
       >
         <div className="app-icon-bubble bg-red-100 text-red-500">

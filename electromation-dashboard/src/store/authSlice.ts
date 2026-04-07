@@ -8,6 +8,7 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
 import { authApi } from '../api/auth.api';
+import { userApi } from '../api/user.api';
 import { tokenStore } from '../api/client';
 import { wsClient } from '../api/websocket';
 import type { AuthUser } from '../api/types';
@@ -74,6 +75,30 @@ export const logoutThunk = createAsyncThunk('auth/logout', async () => {
   wsClient.disconnect();
 });
 
+export const updateProfileThunk = createAsyncThunk(
+  'auth/updateProfile',
+  async (data: Partial<AuthUser>, { rejectWithValue }) => {
+    try {
+      const res = await userApi.updateMe(data);
+      return res;
+    } catch (e: any) {
+      return rejectWithValue(e.message ?? 'Update failed');
+    }
+  },
+);
+
+export const updatePasswordThunk = createAsyncThunk(
+  'auth/updatePassword',
+  async (data: { current_password: string; new_password: string }, { rejectWithValue }) => {
+    try {
+      const res = await userApi.changePassword(data);
+      return res;
+    } catch (e: any) {
+      return rejectWithValue(e.message ?? 'Password update failed');
+    }
+  },
+);
+
 // ─── Slice ───────────────────────────────────────────────────────────────────
 
 const authSlice = createSlice({
@@ -134,6 +159,34 @@ const authSlice = createSlice({
     b.addCase(logoutThunk.fulfilled, (state) => {
       state.user = null;
       state.isAuthenticated = false;
+    });
+
+    // ── updateProfile
+    b.addCase(updateProfileThunk.pending, (state) => {
+      state.loading = true;
+      state.error = null;
+    });
+    b.addCase(updateProfileThunk.fulfilled, (state, a: PayloadAction<AuthUser>) => {
+      state.loading = false;
+      state.user = a.payload;
+      localStorage.setItem('elec_user', JSON.stringify(a.payload));
+    });
+    b.addCase(updateProfileThunk.rejected, (state, a) => {
+      state.loading = false;
+      state.error = a.payload as string;
+    });
+
+    // ── updatePassword
+    b.addCase(updatePasswordThunk.pending, (state) => {
+      state.loading = true;
+      state.error = null;
+    });
+    b.addCase(updatePasswordThunk.fulfilled, (state) => {
+      state.loading = false;
+    });
+    b.addCase(updatePasswordThunk.rejected, (state, a) => {
+      state.loading = false;
+      state.error = a.payload as string;
     });
   },
 });

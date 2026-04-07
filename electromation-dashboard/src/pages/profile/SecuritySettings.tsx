@@ -7,6 +7,17 @@ export default function SecuritySettings() {
 
   return (
     <div className="flex flex-col gap-4">
+      {/* ── Future Update Banner ─────────────────────────────────────────── */}
+      <div className="flex items-start gap-3 bg-amber-50 border border-amber-200 rounded-[18px] px-4 py-3.5">
+        <span className="text-amber-500 mt-0.5 text-lg leading-none">🚧</span>
+        <div>
+          <p className="text-amber-700 font-bold text-[0.875rem]">Backend Not Yet Implemented</p>
+          <p className="text-amber-600 text-[0.8125rem] font-medium mt-0.5 leading-relaxed">
+            Two-factor authentication and biometric login are planned for Phase 2. Toggles shown here are not yet functional.
+          </p>
+        </div>
+      </div>
+
       {/* Security Options Card */}
       <div className="bg-white rounded-[20px] shadow-sm px-6 py-6 flex flex-col gap-5">
         <h2 className="app-section-title">Security Options</h2>

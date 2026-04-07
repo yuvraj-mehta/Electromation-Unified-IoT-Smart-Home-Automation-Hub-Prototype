@@ -40,6 +40,23 @@ export const fetchDevices = createAsyncThunk(
   async (roomId?: string) => deviceApi.getAll(roomId),
 );
 
+export const createDevice = createAsyncThunk(
+  'deviceApi/create',
+  async (
+    data: {
+      name: string; type: string; brand?: string;
+      room_id?: string; matter_node_id?: string; nickname?: string; icon?: string;
+    },
+    { rejectWithValue },
+  ) => {
+    try {
+      return await deviceApi.create(data);
+    } catch (e: any) {
+      return rejectWithValue(e.message ?? 'Failed to create device');
+    }
+  },
+);
+
 export const setFeatureValue = createAsyncThunk(
   'deviceApi/setFeature',
   async (
@@ -50,6 +67,18 @@ export const setFeatureValue = createAsyncThunk(
       return await deviceApi.setFeature(deviceId, featureId, value);
     } catch (e: any) {
       return rejectWithValue(e.message ?? 'Failed to set feature value');
+    }
+  },
+);
+
+export const deleteDeviceRecord = createAsyncThunk(
+  'deviceApi/delete',
+  async (id: string, { rejectWithValue }) => {
+    try {
+      await deviceApi.delete(id);
+      return id;
+    } catch (e: any) {
+      return rejectWithValue(e.message ?? 'Failed to delete device');
     }
   },
 );
@@ -93,9 +122,19 @@ const deviceApiSlice = createSlice({
       state.error = a.error.message ?? 'Failed to load devices';
     });
 
+    // createDevice
+    b.addCase(createDevice.fulfilled, (state, a) => {
+      state.devices[a.payload.id] = a.payload;
+    });
+
     // setFeatureValue
     b.addCase(setFeatureValue.fulfilled, (state, a) => {
       state.devices[a.payload.id] = a.payload;
+    });
+
+    // deleteDeviceRecord
+    b.addCase(deleteDeviceRecord.fulfilled, (state, a) => {
+      delete state.devices[a.payload];
     });
   },
 });

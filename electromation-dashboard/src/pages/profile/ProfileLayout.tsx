@@ -2,19 +2,33 @@ import { Outlet } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import type { RootState } from '../../store/store';
 import PageHeader from '../../components/PageHeader';
-
-const AvatarRight = () => (
-  <div className="relative">
-    <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-white/40 shadow-lg">
-      <img src="https://ui-avatars.com/api/?name=Yuvraj&background=4a6cf7&color=fff&size=96" alt="Yuvraj" className="w-full h-full object-cover" />
-    </div>
-    <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-400 rounded-full border-2 border-[#2e5bf0]" />
-  </div>
-);
+import { isPowerOn } from '../../api/types';
+import { API_BASE, tokenStore } from '../../api/client';
 
 export default function ProfileLayout() {
-  const devices = useSelector((state: RootState) => state.app.devices);
-  const runningCount = Object.values(devices).filter(d => d.isOn).length;
+  const user    = useSelector((s: RootState) => s.auth.user);
+  const devices = useSelector((s: RootState) => Object.values(s.deviceApi.devices));
+  const runningCount = devices.filter(d => isPowerOn(d)).length;
+
+  const firstName   = user?.firstname ?? 'there';
+  const initials    = user ? (user.firstname[0] + (user.lastname?.[0] ?? '')).toUpperCase() : '?';
+  const pictureUrl  = tokenStore.getAccess()
+    ? `${API_BASE}/me/picture?token=${tokenStore.getAccess()}`
+    : null;
+
+  const AvatarRight = () => (
+    <div className="relative">
+      <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-white/40 shadow-lg bg-[#93c5fd] flex items-center justify-center">
+        {pictureUrl ? (
+          <img src={pictureUrl} alt={firstName} className="w-full h-full object-cover"
+            onError={e => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
+        ) : (
+          <span className="text-blue-800 font-bold text-sm">{initials}</span>
+        )}
+      </div>
+      <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-400 rounded-full border-2 border-[#2e5bf0]" />
+    </div>
+  );
 
   return (
     <div className="min-h-screen bg-[#EEF0F8] flex flex-col pb-32 md:pb-10">
@@ -23,7 +37,7 @@ export default function ProfileLayout() {
         <div className="flex items-center justify-between mt-1">
           <div>
             <h2 className="text-white font-bold leading-tight" style={{ fontSize: 'var(--fs-section)' }}>
-              Hi, Yuvraj 👋
+              Hi, {firstName} 👋
             </h2>
             <div className="flex items-center gap-1.5 mt-1">
               <span className="w-2 h-2 rounded-full bg-green-400 inline-block" />

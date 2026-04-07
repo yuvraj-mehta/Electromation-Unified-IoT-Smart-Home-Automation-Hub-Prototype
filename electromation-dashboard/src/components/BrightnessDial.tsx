@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useDrag } from '@use-gesture/react';
 import type { AppDispatch, RootState } from '../store/store';
@@ -8,6 +8,7 @@ import { getFeature } from '../api/types';
 interface BrightnessDialProps {
   deviceId: string;
   label?: string;
+  featureType?: 'brightness' | 'speed' | 'position' | 'color' | 'power' | 'locked' | 'temperature' | 'humidity';
 }
 
 // ─── Arc geometry ────────────────────────────────────────────────────────────
@@ -22,33 +23,61 @@ function arcPt(deg: number) {
   return { x: CX + R * Math.cos(rad), y: CY + R * Math.sin(rad) };
 }
 
-export default function BrightnessDial({ deviceId, label = 'Brightness' }: BrightnessDialProps) {
+export default function BrightnessDial({ deviceId, label = 'Brightness', featureType = 'brightness' }: BrightnessDialProps) {
   const dispatch      = useDispatch<AppDispatch>();
   const device        = useSelector((s: RootState) => s.deviceApi.devices[deviceId]);
   const containerRef  = useRef<HTMLDivElement>(null);
 
-  const brightnessFeature = device ? getFeature(device, 'brightness') : undefined;
-  const value = brightnessFeature ? Number(brightnessFeature.current_value ?? 75) : 75;
+  const dialFeature = device ? getFeature(device, featureType) : undefined;
+  const storeValue = dialFeature ? Number(dialFeature.current_value ?? 75) : 75;
+
+  // ── Local state for smooth drag + debouncing ───────────────────────────
+  const [localValue, setLocalValue] = useState(storeValue);
+  const [isDragging, setIsDragging] = useState(false);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Sync local state to store when NOT dragging
+  useEffect(() => {
+    if (!isDragging) setLocalValue(storeValue);
+  }, [storeValue, isDragging]);
 
   const bind = useDrag((state: any) => {
     const { xy: [x, y], active } = state;
-    if (!active || !containerRef.current || !brightnessFeature) return;
+    if (!containerRef.current || !dialFeature) return;
+
+    setIsDragging(active);
+
     const { left, top, width, height } = containerRef.current.getBoundingClientRect();
     let angle = (Math.atan2(y - top - height / 2, x - left - width / 2) * 180) / Math.PI;
     if (angle < 0) angle += 360;
     let mapped = angle - ROT;
     if (mapped < 0) mapped += 360;
+
     if (mapped <= SWEEP) {
       const newVal = Math.max(0, Math.min(100, Math.round((mapped / SWEEP) * 100)));
-      dispatch(setFeatureValue({ deviceId, featureId: brightnessFeature.id, value: newVal }));
+      setLocalValue(newVal);
+
+      // Debounce the API call
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+
+      if (!active) {
+        // Send immediately on release
+        dispatch(setFeatureValue({ deviceId, featureId: dialFeature.id, value: newVal }));
+      } else {
+        // Throttle while dragging (50ms)
+        debounceRef.current = setTimeout(() => {
+          dispatch(setFeatureValue({ deviceId, featureId: dialFeature.id, value: newVal }));
+        }, 50);
+      }
     }
   });
 
-  const filled   = (value / 100) * TRACK;
-  const knob     = arcPt(ROT + (value / 100) * SWEEP);
-  const gradId   = `d-grad-${deviceId}`;
-  const filterId = `d-glow-${deviceId}`;
-  const arcColor = value > 60 ? '#2e5bf0' : value > 30 ? '#3b82f6' : '#60a5fa';
+  const displayValue = isDragging ? localValue : storeValue;
+  const filled       = (displayValue / 100) * TRACK;
+  const knob         = arcPt(ROT + (displayValue / 100) * SWEEP);
+  const gradId       = `d-grad-${deviceId}`;
+  const filterId     = `d-glow-${deviceId}`;
+  const arcColor     = displayValue > 60 ? '#2e5bf0' : displayValue > 30 ? '#3b82f6' : '#60a5fa';
 
   return (
     <div className="mx-6 md:mx-0 mt-4">
@@ -103,7 +132,7 @@ export default function BrightnessDial({ deviceId, label = 'Brightness' }: Brigh
 
           <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none gap-1">
             <span className="font-bold leading-none tabular-nums tracking-tight" style={{ fontSize: '2.25rem', color: '#1e293b' }}>
-              {value}%
+              {displayValue}%
             </span>
             <span className="text-[0.8125rem] font-semibold text-gray-400 uppercase tracking-widest mt-1">{label}</span>
           </div>
