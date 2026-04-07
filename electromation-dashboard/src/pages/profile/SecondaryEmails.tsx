@@ -52,7 +52,7 @@ export default function SecondaryEmails() {
       {/* Current Secondary Emails Card */}
       {emails.length > 0 && (
         <div className="bg-white rounded-[20px] shadow-sm px-6 py-6 flex flex-col gap-4">
-          <h2 className="text-gray-900 font-bold text-[1.125rem]">Current Secondary Emails</h2>
+          <h2 className="app-section-title">Current Secondary Emails</h2>
 
           <div className="flex flex-col gap-3">
             {emails.map((email) => (

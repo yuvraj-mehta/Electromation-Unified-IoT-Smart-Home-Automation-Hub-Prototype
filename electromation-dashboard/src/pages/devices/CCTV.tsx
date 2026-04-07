@@ -15,7 +15,7 @@ export default function CCTV({ deviceId }: CCTVProps) {
   const isRecording = cctvData?.isRecording ?? true;
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 pb-32 md:pb-10">
+    <div className="min-h-screen animate-in fade-in slide-in-from-bottom-2 duration-300 pb-32 md:pb-10">
       <Header title={cctvData?.name ?? 'CCTV'} />
       <div className="max-w-3xl md:mx-auto md:px-10 md:py-4 md:w-full">
 

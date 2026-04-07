@@ -15,7 +15,7 @@ export default function BottomNav() {
 
   return (
     <>
-      <div className="fixed bottom-12 left-0 w-full bg-[#f6f7fa] px-6 py-4 flex justify-between items-center z-40 pb-6 pt-2">
+      <div className="fixed bottom-12 left-0 w-full bg-[#EEF0F8] px-6 py-4 flex justify-between items-center z-40 pb-6 pt-2">
         {tabs.map((tab) => {
           const isActive = tab.path === '/'
             ? currentPath === '/' || currentPath.startsWith('/device') || currentPath.startsWith('/profile')
@@ -30,7 +30,7 @@ export default function BottomNav() {
               {isActive && (
                 <motion.div
                   layoutId="bottom-nav-active"
-                  className="absolute inset-0 bg-blue-600 rounded-[20px] shadow-[0_4px_16px_rgba(37,99,235,0.3)] z-0"
+                  className="absolute inset-0 bg-[#2e5bf0] rounded-[20px] shadow-[0_4px_16px_rgba(46,91,240,0.3)] z-0"
                   initial={false}
                   transition={{ type: 'spring', stiffness: 300, damping: 30 }}
                 />

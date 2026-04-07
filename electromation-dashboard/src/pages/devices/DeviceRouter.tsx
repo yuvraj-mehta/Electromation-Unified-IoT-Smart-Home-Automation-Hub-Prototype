@@ -1,42 +1,42 @@
+/**
+ * DeviceRouter — routes to the correct device detail page based on device.type.
+ *
+ * Server-wired (Phase 1 - LIVE):
+ *   light  → Light.tsx (power + brightness + color)
+ *
+ * Future Work (Phase 2 — not yet implemented in server):
+ *   fan, tv, router, curtains, lock, sprinkler, cctv, switches
+ *   → DevicePlaceholder until Phase 2 server support lands
+ */
 import { useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import type { RootState } from '../../store/store';
-import type { DeviceData } from '../../store/deviceSlice';
 import Light from './Light';
-import Fan from './Fan';
-import TV from './TV';
-import RouterDevice from './Router';
-import Curtains from './Curtains';
-import Lock from './Lock';
-import Sprinkler from './Sprinkler';
-import CCTV from './CCTV';
-import Switches from './Switches';
 import DevicePlaceholder from './DevicePlaceholder';
 
-type DeviceType = DeviceData['type'];
-
-const typeComponentMap: Record<DeviceType, React.ComponentType<{ deviceId: string }>> = {
-  light: Light,
-  fan: Fan,
-  tv: TV,
-  router: RouterDevice,
-  curtains: Curtains,
-  lock: Lock,
-  sprinkler: Sprinkler,
-  cctv: CCTV,
-  switches: Switches,
-};
+// Phase 1: only 'light' is implemented server-side
+const LIVE_TYPES = new Set(['light']);
 
 export default function DeviceRouter() {
   const { deviceId } = useParams<{ deviceId: string }>();
-  const device = useSelector((state: RootState) =>
-    deviceId ? state.app.devices[deviceId] : null
+  const device = useSelector((s: RootState) =>
+    deviceId ? s.deviceApi.devices[deviceId] : null,
   );
 
-  if (!device) return <DevicePlaceholder />;
+  if (!device) {
+    return <DevicePlaceholder deviceName="Device not found" />;
+  }
 
-  const Component = typeComponentMap[device.type];
-  if (!Component) return <DevicePlaceholder />;
+  // Phase 1 — only lights are fully wired
+  if (device.type === 'light') {
+    return <Light deviceId={device.id} />;
+  }
 
-  return <Component deviceId={device.id} />;
+  // All other device types → future work notice
+  return (
+    <DevicePlaceholder
+      deviceType={device.type}
+      deviceName={device.name}
+    />
+  );
 }

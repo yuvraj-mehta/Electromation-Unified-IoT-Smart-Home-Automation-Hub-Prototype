@@ -3,8 +3,8 @@ import { useNavigate } from 'react-router-dom';
 
 export default function ProfileDetails() {
   const navigate = useNavigate();
-  const [name, setName] = useState('David');
-  const [email, setEmail] = useState('david@example.com');
+  const [name, setName] = useState('Yuvraj');
+  const [email, setEmail] = useState('yuvraj@example.com');
   const [phone, setPhone] = useState('+1 234 567 8900');
   const [isSaving, setIsSaving] = useState(false);
 
@@ -18,15 +18,15 @@ export default function ProfileDetails() {
 
   return (
     <div className="flex flex-col h-full animate-in fade-in slide-in-from-bottom-2 duration-300">
-      
+
       {/* Personal Information Card */}
       <div className="bg-white rounded-[24px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
         <h2 className="app-section-title mb-6">Personal Information</h2>
-        
+
         <div className="space-y-4">
           <div className="flex flex-col gap-1.5">
             <label className="text-sm font-medium text-gray-500 ml-1">Full Name</label>
-            <input 
+            <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -36,7 +36,7 @@ export default function ProfileDetails() {
 
           <div className="flex flex-col gap-1.5">
             <label className="text-sm font-medium text-gray-500 ml-1">Primary Email</label>
-            <input 
+            <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -46,7 +46,7 @@ export default function ProfileDetails() {
 
           <div className="flex flex-col gap-1.5">
             <label className="text-sm font-medium text-gray-500 ml-1">Phone Number</label>
-            <input 
+            <input
               type="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
@@ -58,7 +58,7 @@ export default function ProfileDetails() {
 
       {/* Save Button */}
       <div className="mt-8 mb-4">
-        <button 
+        <button
           onClick={handleSave}
           disabled={isSaving}
           className="w-full bg-[#2e5bf0] hover:bg-blue-700 text-white font-semibold py-4 rounded-[16px] shadow-sm transition-all flex items-center justify-center"
@@ -70,7 +70,7 @@ export default function ProfileDetails() {
           )}
         </button>
       </div>
-      
+
     </div>
   );
 }

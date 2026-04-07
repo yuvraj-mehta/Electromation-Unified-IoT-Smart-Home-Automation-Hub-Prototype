@@ -16,7 +16,7 @@ export default function TV({ deviceId }: TVProps) {
   const volume = tvData?.value ?? 50;
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 pb-32 md:pb-10">
+    <div className="min-h-screen animate-in fade-in slide-in-from-bottom-2 duration-300 pb-32 md:pb-10">
       <Header title={tvData?.name ?? 'Smart TV'} />
       <div className="max-w-3xl md:mx-auto md:px-10 md:py-6 md:grid md:grid-cols-2 md:gap-6 md:items-start md:w-full">
 
@@ -27,7 +27,7 @@ export default function TV({ deviceId }: TVProps) {
             <Tv size={24} strokeWidth={2.5} />
           </div>
           <div>
-            <h3 className="text-gray-900 font-semibold text-lg leading-tight mb-1">
+            <h3 className="app-section-title leading-tight mb-1">
               Power {isOn ? 'On' : 'Off'}
             </h3>
             <p className="text-gray-500 text-sm">Panasonic 55"</p>

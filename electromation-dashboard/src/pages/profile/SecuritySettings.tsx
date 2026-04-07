@@ -13,7 +13,7 @@ export default function SecuritySettings() {
 
         {/* 2FA */}
         <div className="flex items-center gap-4 py-1">
-          <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center shrink-0">
+          <div className="app-icon-bubble bg-blue-100 text-blue-500 shrink-0">
             <Shield size={20} className="text-blue-500" />
           </div>
           <div className="flex-1">
@@ -33,7 +33,7 @@ export default function SecuritySettings() {
 
         {/* Biometric */}
         <div className="flex items-center gap-4 py-1">
-          <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center shrink-0">
+          <div className="app-icon-bubble bg-blue-100 text-blue-500 shrink-0">
             <Fingerprint size={20} className="text-blue-500" />
           </div>
           <div className="flex-1">

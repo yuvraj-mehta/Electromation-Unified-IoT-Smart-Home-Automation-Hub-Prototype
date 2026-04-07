@@ -54,8 +54,8 @@ export default function ProfileIndex() {
             <opt.icon size={22} strokeWidth={2} />
           </div>
           <div className="flex-1">
-            <p className="text-gray-900 font-semibold text-[0.9375rem] leading-tight">{opt.title}</p>
-            <p className="text-gray-400 text-[0.8125rem] mt-0.5 font-medium">{opt.subtitle}</p>
+            <p className="app-item-title">{opt.title}</p>
+            <p className="app-item-subtitle mt-0.5">{opt.subtitle}</p>
           </div>
           <svg className="text-gray-300 group-hover:text-[#2e5bf0] transition-colors" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M9 18l6-6-6-6" />
@@ -75,8 +75,8 @@ export default function ProfileIndex() {
           <LogOut size={22} strokeWidth={2} />
         </div>
         <div className="flex-1 text-left">
-          <p className="text-red-500 font-semibold text-[0.9375rem] leading-tight">Logout</p>
-          <p className="text-red-400 text-[0.8125rem] mt-0.5 font-medium">Sign out of your account</p>
+          <p className="text-red-500 app-item-title leading-tight">Logout</p>
+          <p className="app-item-subtitle text-red-400 mt-0.5">Sign out of your account</p>
         </div>
         <svg className="text-red-300" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
           <path d="M9 18l6-6-6-6" />

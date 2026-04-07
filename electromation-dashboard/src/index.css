@@ -26,7 +26,7 @@
 @layer base {
   /* DO NOT override html font-size — let browser respect user preference */
   body {
-    @apply bg-slate-50 min-h-screen text-gray-900 overflow-x-hidden;
+    @apply bg-[#EEF0F8] min-h-screen text-gray-900 overflow-x-hidden;
   }
 }
 

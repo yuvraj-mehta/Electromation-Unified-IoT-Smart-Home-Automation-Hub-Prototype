@@ -3,10 +3,10 @@ import { Home, Bell, Settings, Plus, BarChart2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 const NAV = [
-  { icon: Home,     label: 'Home',          path: '/' },
-  { icon: Bell,     label: 'Notifications', path: '/notifications' },
-  { icon: Settings, label: 'Settings',      path: '/settings' },
-  { icon: BarChart2,label: 'Statistics',    path: '/device/statistics' },
+  { icon: Home, label: 'Home', path: '/' },
+  { icon: Bell, label: 'Notifications', path: '/notifications' },
+  { icon: Settings, label: 'Settings', path: '/settings' },
+  { icon: BarChart2, label: 'Statistics', path: '/device/statistics' },
 ];
 
 export default function Sidebar() {
@@ -41,11 +41,10 @@ export default function Sidebar() {
           <Link
             key={path}
             to={path}
-            className={`flex items-center gap-3 px-4 py-3 rounded-2xl transition-all duration-200 relative ${
-              isActive(path)
+            className={`flex items-center gap-3 px-4 py-3 rounded-2xl transition-all duration-200 relative ${isActive(path)
                 ? 'bg-[#2e5bf0] text-white shadow-[0_4px_14px_rgba(46,91,240,0.3)]'
                 : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900'
-            }`}
+              }`}
           >
             {isActive(path) && (
               <motion.div
@@ -62,11 +61,10 @@ export default function Sidebar() {
         {/* Add Device CTA */}
         <Link
           to="/add"
-          className={`flex items-center gap-3 px-4 py-3 rounded-2xl mt-2 border-2 border-dashed transition-all duration-200 ${
-            pathname.startsWith('/add')
+          className={`flex items-center gap-3 px-4 py-3 rounded-2xl mt-2 border-2 border-dashed transition-all duration-200 ${pathname.startsWith('/add')
               ? 'border-[#2e5bf0] bg-blue-50 text-[#2e5bf0]'
               : 'border-gray-200 text-gray-400 hover:border-[#2e5bf0] hover:text-[#2e5bf0] hover:bg-blue-50'
-          }`}
+            }`}
         >
           <Plus size={19} strokeWidth={2} className="flex-shrink-0" />
           <span className="text-sm font-semibold">Add Device</span>
@@ -80,7 +78,7 @@ export default function Sidebar() {
             D
           </div>
           <div className="min-w-0">
-            <p className="text-[0.8125rem] font-semibold text-gray-900 truncate">David Johnson</p>
+            <p className="text-[0.8125rem] font-semibold text-gray-900 truncate">Yuvraj Johnson</p>
             <p className="text-[0.6875rem] text-gray-400 font-medium">Premium Plan</p>
           </div>
         </Link>

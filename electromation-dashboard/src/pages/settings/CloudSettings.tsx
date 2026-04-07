@@ -18,7 +18,7 @@ export default function CloudSettings() {
       <div className="bg-white rounded-[20px] shadow-sm overflow-hidden">
         {/* Cloud Credentials */}
         <div className="flex items-center gap-4 px-5 py-4 border-b border-gray-100">
-          <div className="w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center shrink-0">
+          <div className="app-icon-bubble bg-purple-100 text-purple-500 shrink-0">
             <Key size={20} className="text-purple-500" />
           </div>
           <div className="flex-1">
@@ -32,7 +32,7 @@ export default function CloudSettings() {
 
         {/* Security Protocol */}
         <div className="flex items-center gap-4 px-5 py-4 border-b border-gray-100">
-          <div className="w-12 h-12 rounded-full bg-emerald-100 flex items-center justify-center shrink-0">
+          <div className="app-icon-bubble bg-emerald-100 text-emerald-500 shrink-0">
             <Shield size={20} className="text-emerald-500" />
           </div>
           <div className="flex-1">
@@ -46,7 +46,7 @@ export default function CloudSettings() {
 
         {/* Cloud Recording Toggle */}
         <div className="flex items-center gap-4 px-5 py-4 border-b border-gray-100">
-          <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center shrink-0">
+          <div className="app-icon-bubble bg-blue-100 text-blue-500 shrink-0">
             <Database size={20} className="text-blue-500" />
           </div>
           <div className="flex-1">

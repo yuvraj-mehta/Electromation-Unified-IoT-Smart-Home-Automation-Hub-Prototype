@@ -5,17 +5,17 @@ import { setAuthentication } from '../store/deviceSlice';
 import PageHeader from '../components/PageHeader';
 
 const settingsOptions = [
-  { id: 'account',      icon: User,       title: 'Account & Profile',    subtitle: 'Manage your profile settings',  iconBg: 'bg-blue-100',    iconColor: 'text-blue-500' },
-  { id: 'cloud',        icon: Cloud,      title: 'Cloud Setting',        subtitle: 'Cloud credentials & security',  iconBg: 'bg-purple-100',  iconColor: 'text-purple-500' },
-  { id: 'subscription', icon: CreditCard, title: 'Subscription & Plan',  subtitle: 'Manage your subscription',      iconBg: 'bg-emerald-100', iconColor: 'text-emerald-500' },
-  { id: 'device',       icon: Activity,   title: 'Device & System',      subtitle: 'Device management & access',    iconBg: 'bg-orange-100',  iconColor: 'text-orange-500' },
-  { id: 'notifications',icon: Bell,       title: 'Notification & Health',subtitle: 'Alerts and device status',      iconBg: 'bg-yellow-100',  iconColor: 'text-yellow-600' },
+  { id: 'account', icon: User, title: 'Account & Profile', subtitle: 'Manage your profile settings', iconBg: 'bg-blue-100', iconColor: 'text-blue-500' },
+  { id: 'cloud', icon: Cloud, title: 'Cloud Setting', subtitle: 'Cloud credentials & security', iconBg: 'bg-purple-100', iconColor: 'text-purple-500' },
+  { id: 'subscription', icon: CreditCard, title: 'Subscription & Plan', subtitle: 'Manage your subscription', iconBg: 'bg-emerald-100', iconColor: 'text-emerald-500' },
+  { id: 'device', icon: Activity, title: 'Device & System', subtitle: 'Device management & access', iconBg: 'bg-orange-100', iconColor: 'text-orange-500' },
+  { id: 'notifications', icon: Bell, title: 'Notification & Health', subtitle: 'Alerts and device status', iconBg: 'bg-yellow-100', iconColor: 'text-yellow-600' },
 ];
 
 const AvatarRight = () => (
   <div className="relative">
     <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-white/30">
-      <img src="https://ui-avatars.com/api/?name=David&background=4a6cf7&color=fff&size=96" alt="Avatar" className="w-full h-full object-cover" />
+      <img src="https://ui-avatars.com/api/?name=Yuvraj&background=4a6cf7&color=fff&size=96" alt="Avatar" className="w-full h-full object-cover" />
     </div>
     <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-400 rounded-full border-2 border-[#2e5bf0]" />
   </div>
@@ -58,8 +58,8 @@ export default function Settings() {
             <LogOut size={22} strokeWidth={2} />
           </div>
           <div className="flex-1 text-left">
-            <p className="text-red-500 font-semibold" style={{ fontSize: 'var(--fs-item-title)' }}>Logout</p>
-            <p className="text-red-400 font-medium" style={{ fontSize: 'var(--fs-item-sub)' }}>Sign out from your account</p>
+            <p className="text-red-500 app-item-title">Logout</p>
+            <p className="text-red-400 app-item-subtitle">Sign out from your account</p>
           </div>
           <svg className="text-red-300 flex-shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M9 18l6-6-6-6" />

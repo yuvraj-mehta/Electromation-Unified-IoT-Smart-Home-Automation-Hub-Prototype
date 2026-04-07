@@ -1,8 +1,8 @@
 import { useState } from 'react';
 
 export default function ProfileDetails() {
-  const [name, setName] = useState('David');
-  const [email, setEmail] = useState('david@example.com');
+  const [name, setName] = useState('Yuvraj');
+  const [email, setEmail] = useState('yuvraj@example.com');
   const [phone, setPhone] = useState('+1 234 567 8900');
   const [saved, setSaved] = useState(false);
 
@@ -57,9 +57,8 @@ export default function ProfileDetails() {
       <button
         id="profile-save-btn"
         onClick={handleSave}
-        className={`w-full mt-5 py-4 rounded-[16px] text-white text-base font-bold shadow-lg transition-all duration-300 ${
-          saved ? 'bg-emerald-500 scale-[0.98]' : 'bg-[#2e5bf0] hover:bg-[#2348d8] active:scale-[0.98]'
-        }`}
+        className={`w-full mt-5 py-4 rounded-[16px] text-white text-base font-bold shadow-lg transition-all duration-300 ${saved ? 'bg-emerald-500 scale-[0.98]' : 'bg-[#2e5bf0] hover:bg-[#2348d8] active:scale-[0.98]'
+          }`}
       >
         {saved ? '✓ Saved!' : 'Save Changes'}
       </button>

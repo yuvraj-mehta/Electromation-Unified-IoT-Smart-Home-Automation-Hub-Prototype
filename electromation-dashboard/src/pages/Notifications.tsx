@@ -47,7 +47,7 @@ export default function Notifications() {
   ) : <div className="w-10" />;
 
   return (
-    <div className="flex flex-col min-h-screen pb-32 md:pb-10">
+    <div className="flex flex-col min-h-screen animate-in fade-in duration-300 pb-32 md:pb-10 bg-[#EEF0F8]">
 
       {/* ── Shared header — identical structure to Settings, device pages ── */}
       <PageHeader title="Notifications" right={HeaderRight}>

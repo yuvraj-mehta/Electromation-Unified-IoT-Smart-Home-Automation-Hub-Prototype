@@ -16,7 +16,7 @@ export default function Sprinkler({ deviceId }: SprinklerProps) {
   const isAuto = spData?.isAuto ?? true;
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 pb-32 md:pb-10">
+    <div className="min-h-screen animate-in fade-in slide-in-from-bottom-2 duration-300 pb-32 md:pb-10">
       <Header title={spData?.name ?? 'Water Sprinkler'} />
       <div className="max-w-3xl md:mx-auto md:px-10 md:py-6 md:w-full">
 
@@ -38,7 +38,7 @@ export default function Sprinkler({ deviceId }: SprinklerProps) {
           <span className="text-base font-medium text-gray-900">Status</span>
           <motion.button
             whileTap={{ scale: 0.95 }}
-            onClick={() => dispatch(setDeviceTrait({ id: 'sprinkler', trait: 'isOn', val: !isOn }))}
+            onClick={() => dispatch(setDeviceTrait({ id: deviceId, trait: 'isOn', val: !isOn }))}
             className={`px-6 py-2 rounded-full font-medium transition-colors ${
               isOn ? 'bg-blue-600 text-white' : 'bg-[#7A8A9E] text-white opacity-80'
             }`}
@@ -57,7 +57,7 @@ export default function Sprinkler({ deviceId }: SprinklerProps) {
           </div>
           
           <button
-            onClick={() => dispatch(setDeviceTrait({ id: 'sprinkler', trait: 'isManual', val: !isManual }))}
+            onClick={() => dispatch(setDeviceTrait({ id: deviceId, trait: 'isManual', val: !isManual }))}
             className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
                isManual ? 'bg-blue-600' : 'bg-gray-200'
             }`}
@@ -80,7 +80,7 @@ export default function Sprinkler({ deviceId }: SprinklerProps) {
           </div>
           
           <button
-            onClick={() => dispatch(setDeviceTrait({ id: 'sprinkler', trait: 'isAuto', val: !isAuto }))}
+            onClick={() => dispatch(setDeviceTrait({ id: deviceId, trait: 'isAuto', val: !isAuto }))}
             className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
                isAuto ? 'bg-blue-600' : 'bg-gray-200'
             }`}

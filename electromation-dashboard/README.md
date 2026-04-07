@@ -44,7 +44,7 @@ electromation-dashboard/
 │       ├── Notifications.tsx          # Notification feed
 │       ├── Settings.tsx               # Settings main menu
 │       │
-│       ├── profile/                   # Profile flow (/profile/*) — "Hi, David" header
+│       ├── profile/                   # Profile flow (/profile/*) — "Hi, Yuvraj" header
 │       │   ├── ProfileLayout.tsx      # Shared layout for all profile pages
 │       │   ├── ProfileIndex.tsx       # Profile main menu (4 items + logout)
 │       │   ├── ProfileDetails.tsx     # Edit name / email / phone
@@ -134,55 +134,58 @@ All state lives in a single Redux slice — `deviceSlice.ts`.
 
 ### Device IDs in store
 
-| ID | Description |
-|---|---|
-| `light` | Light brightness (0–100) |
-| `fan` | Fan speed (0–100) |
-| `tv` | Smart TV on/off |
-| `router` | Wi-Fi Router on/off |
-| `curtains` | Curtain position (0–100) + isAuto |
-| `lock` | Smart Lock — isLocked boolean |
-| `sprinkler` | Water sprinkler — isManual, isAuto |
-| `cctv` | Camera — activeTab, isRecording |
-| `switches` | 6-child switch array with individual on/off + schedule |
+| ID          | Description                                            |
+| ----------- | ------------------------------------------------------ |
+| `light`     | Light brightness (0–100)                               |
+| `fan`       | Fan speed (0–100)                                      |
+| `tv`        | Smart TV on/off                                        |
+| `router`    | Wi-Fi Router on/off                                    |
+| `curtains`  | Curtain position (0–100) + isAuto                      |
+| `lock`      | Smart Lock — isLocked boolean                          |
+| `sprinkler` | Water sprinkler — isManual, isAuto                     |
+| `cctv`      | Camera — activeTab, isRecording                        |
+| `switches`  | 6-child switch array with individual on/off + schedule |
 
 ### Key Actions
 
-| Action | Effect |
-|---|---|
-| `togglePower(id)` | Flips `isOn` for any device |
-| `setValue({ id, val })` | Sets numeric value (brightness, speed, etc.) |
-| `setDeviceTrait({ id, trait, val })` | Sets any typed property on a device |
-| `setAuthentication(bool)` | Log in / log out |
-| `initiateMQTTSimulation()` | Starts an interval to simulate live data fluctuations |
+| Action                               | Effect                                                |
+| ------------------------------------ | ----------------------------------------------------- |
+| `togglePower(id)`                    | Flips `isOn` for any device                           |
+| `setValue({ id, val })`              | Sets numeric value (brightness, speed, etc.)          |
+| `setDeviceTrait({ id, trait, val })` | Sets any typed property on a device                   |
+| `setAuthentication(bool)`            | Log in / log out                                      |
+| `initiateMQTTSimulation()`           | Starts an interval to simulate live data fluctuations |
 
 ---
 
 ## 🎨 Design System
 
 ### Colors
-| Token | Value | Used for |
-|---|---|---|
-| Brand Blue | `#2e5bf0` | Headers, buttons, active states |
-| Background | `#EEF0F8` | Page background |
-| Surface | `#ffffff` | Cards, sheets |
-| Input bg | `#e6ebf4` | Form inputs |
-| Danger | `#ef4444` / red-500 | Logout, destructive actions |
 
+| Token      | Value               | Used for                        |
+| ---------- | ------------------- | ------------------------------- |
+| Brand Blue | `#2e5bf0`           | Headers, buttons, active states |
+| Background | `#EEF0F8`           | Page background                 |
+| Surface    | `#ffffff`           | Cards, sheets                   |
+| Input bg   | `#e6ebf4`           | Form inputs                     |
+| Danger     | `#ef4444` / red-500 | Logout, destructive actions     |
 
 ### Custom Utility Classes (defined in `App.css`)
-| Class | Effect |
-|---|---|
-| `.soft-shadow` | Subtle box shadow for cards |
-| `.hide-scrollbar` | Hides scrollbar while keeping scroll behaviour |
-| `.tap-highlight-transparent` | Disables mobile tap highlight flash |
-| `.custom-app-container` | Max-width centering container |
+
+| Class                        | Effect                                         |
+| ---------------------------- | ---------------------------------------------- |
+| `.soft-shadow`               | Subtle box shadow for cards                    |
+| `.hide-scrollbar`            | Hides scrollbar while keeping scroll behaviour |
+| `.tap-highlight-transparent` | Disables mobile tap highlight flash            |
+| `.custom-app-container`      | Max-width centering container                  |
 
 ### Typography
+
 - Font: **system-ui / sans-serif** (default — to be replaced with Inter or Outfit via Google Fonts)
 - Scale: 13px (captions) → 15px (body) → 18–28px (headings)
 
 ### Animation Library
+
 - **Framer Motion** — used for card entrance animations, tab indicators, toggle spring physics, and AnimatePresence transitions
 
 ---
@@ -193,21 +196,22 @@ All state lives in a single Redux slice — `deviceSlice.ts`.
 
 ### 🟢 Enhancements (backlog)
 
-| # | Enhancement |
-|---|---|
-| 22 | BottomNav: add text labels under icons |
-| 23 | Search bar on Home is non-functional — add client-side device filter |
-| 24 | Notification "Mark all read" + trash buttons have no effect |
-| 25 | Statistics: fix `x` label, add monthly/yearly period selector |
-| 26 | Profile form data doesn't persist to Redux — resets on navigation |
-| 27 | No empty/error state for missing device IDs |
-| 28 | Consolidate `App.css` utilities into documented `index.css` |
+| #   | Enhancement                                                          |
+| --- | -------------------------------------------------------------------- |
+| 22  | BottomNav: add text labels under icons                               |
+| 23  | Search bar on Home is non-functional — add client-side device filter |
+| 24  | Notification "Mark all read" + trash buttons have no effect          |
+| 25  | Statistics: fix `x` label, add monthly/yearly period selector        |
+| 26  | Profile form data doesn't persist to Redux — resets on navigation    |
+| 27  | No empty/error state for missing device IDs                          |
+| 28  | Consolidate `App.css` utilities into documented `index.css`          |
 
 ---
 
 ## 🚀 Getting Started
 
 ### Prerequisites
+
 - Node.js 18+
 - npm or pnpm
 
@@ -244,6 +248,7 @@ npm run lint
 ## 🔮 Roadmap
 
 ### Phase 1 — Dashboard UI (current)
+
 - [x] Login / Signup screens
 - [x] Home dashboard with room tabs + device grid
 - [x] All 9 device control pages (Light, Fan, TV, Router, Curtains, Lock, Sprinkler, CCTV, Switches)
@@ -256,12 +261,14 @@ npm run lint
 - [x] All 🟡 inconsistencies resolved
 
 ### Phase 2 — Backend Integration
+
 - [ ] Connect to Matter server via WebSocket/MQTT
 - [ ] Replace mock Redux state with real device telemetry
 - [ ] Authentication with real JWT tokens
 - [ ] Persist profile/settings to backend
 
 ### Phase 3 — Advanced Features
+
 - [ ] Push notifications
 - [ ] Automation/scene builder
 - [ ] Energy analytics with real historical data
@@ -271,18 +278,18 @@ npm run lint
 
 ## 🛠️ Tech Stack
 
-| Library | Version | Purpose |
-|---|---|---|
-| React | 19 | UI framework |
-| TypeScript | 5.9 | Type safety |
-| Vite | 8 | Build tool & dev server |
-| React Router DOM | 7 | Client-side routing |
-| Redux Toolkit | 2 | Global state management |
-| Framer Motion | 12 | Animations & transitions |
-| Tailwind CSS | 3 | Utility-first styling |
-| Lucide React | 1.7 | Icon library |
-| Chart.js + react-chartjs-2 | 4/5 | Statistics bar chart |
-| @use-gesture/react | 10 | Drag gesture for dials |
+| Library                    | Version | Purpose                  |
+| -------------------------- | ------- | ------------------------ |
+| React                      | 19      | UI framework             |
+| TypeScript                 | 5.9     | Type safety              |
+| Vite                       | 8       | Build tool & dev server  |
+| React Router DOM           | 7       | Client-side routing      |
+| Redux Toolkit              | 2       | Global state management  |
+| Framer Motion              | 12      | Animations & transitions |
+| Tailwind CSS               | 3       | Utility-first styling    |
+| Lucide React               | 1.7     | Icon library             |
+| Chart.js + react-chartjs-2 | 4/5     | Statistics bar chart     |
+| @use-gesture/react         | 10      | Drag gesture for dials   |
 
 ---
 

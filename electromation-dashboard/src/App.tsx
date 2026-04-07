@@ -1,8 +1,12 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { initiateMQTTSimulation } from './store/deviceSlice';
 import type { AppDispatch, RootState } from './store/store';
+import { wsClient } from './api/websocket';
+import { wsUpdateDevice } from './store/deviceApiSlice';
+import { fetchDevices } from './store/deviceApiSlice';
+import { fetchRooms } from './store/roomSlice';
+import type { WsEvent } from './api/types';
 
 // Layouts
 import MainLayout from './layouts/MainLayout';
@@ -21,7 +25,7 @@ import SubscriptionSettings from './pages/settings/SubscriptionSettings';
 import DeviceSystem from './pages/settings/DeviceSystem';
 import NotificationHealth from './pages/settings/NotificationHealth';
 
-// Profile (with "Hi, David" header — accessed from avatar click)
+// Profile (with "Hi, Yuvraj" header — accessed from avatar click)
 import ProfileLayout from './pages/profile/ProfileLayout';
 import ProfileIndex from './pages/profile/ProfileIndex';
 import ProfileDetails from './pages/profile/ProfileDetails';
@@ -39,19 +43,38 @@ import AddDevice from './pages/add/AddDevice';
 import RoomManager from './pages/add/RoomManager';
 import AddRoom from './pages/add/AddRoom';
 
-export default function App() {
-  const dispatch = useDispatch<AppDispatch>();
-  const isAuthenticated = useSelector((state: RootState) => state.app.isAuthenticated);
+// 404
+import NotFound from './pages/NotFound';
 
+export default function App() {
+  const dispatch       = useDispatch<AppDispatch>();
+  // Use the server-wired auth state
+  const isAuthenticated = useSelector((s: RootState) => s.auth.isAuthenticated);
+
+  // ── On mount: connect WS and load initial data if already logged in ──────
   useEffect(() => {
-    dispatch(initiateMQTTSimulation());
+    if (isAuthenticated) {
+      wsClient.connect();
+      dispatch(fetchDevices());
+      dispatch(fetchRooms());
+    }
+  }, [isAuthenticated, dispatch]);
+
+  // ── Forward WS DEVICE_STATE_CHANGED events into the Redux store ──────────
+  useEffect(() => {
+    const unsub = wsClient.addListener((event: WsEvent) => {
+      if (event.type === 'DEVICE_STATE_CHANGED' && event.deviceId && event.features) {
+        dispatch(wsUpdateDevice({ deviceId: event.deviceId, features: event.features }));
+      }
+    });
+    return unsub;
   }, [dispatch]);
 
   return (
     <BrowserRouter>
       <Routes>
         {/* Auth Routes */}
-        <Route path="/login" element={isAuthenticated ? <Navigate to="/" replace /> : <Login />} />
+        <Route path="/login"  element={isAuthenticated ? <Navigate to="/" replace /> : <Login />} />
         <Route path="/signup" element={isAuthenticated ? <Navigate to="/" replace /> : <Signup />} />
 
         {/* Dashboard Routes with Bottom Nav */}
@@ -60,41 +83,38 @@ export default function App() {
           <Route path="/notifications" element={<Notifications />} />
 
           {/* ── SETTINGS (blue "Settings" header) ─────────────────────── */}
-          {/* Main Settings list page */}
           <Route path="/settings" element={<Settings />} />
-
-          {/* Settings sub-pages share the "Settings" sub-layout */}
           <Route path="/settings" element={<SettingsSubLayout />}>
             <Route path="account" element={<Navigate to="/profile" replace />} />
-            <Route path="cloud" element={<CloudSettings />} />
+            <Route path="cloud"        element={<CloudSettings />} />
             <Route path="subscription" element={<SubscriptionSettings />} />
-            <Route path="device" element={<DeviceSystem />} />
+            <Route path="device"       element={<DeviceSystem />} />
             <Route path="notifications" element={<NotificationHealth />} />
           </Route>
 
-          {/* ── PROFILE (blue "Hi, David" header — avatar click) ──────── */}
+          {/* ── PROFILE (blue "Hi, [name]" header — avatar click) ──────── */}
           <Route path="/profile" element={<ProfileLayout />}>
-            <Route index element={<ProfileIndex />} />
-            <Route path="details" element={<ProfileDetails />} />
-            <Route path="emails" element={<SecondaryEmails />} />
+            <Route index         element={<ProfileIndex />} />
+            <Route path="details"  element={<ProfileDetails />} />
+            <Route path="emails"   element={<SecondaryEmails />} />
             <Route path="password" element={<ChangePassword />} />
             <Route path="security" element={<SecuritySettings />} />
           </Route>
 
           {/* Add Workflow */}
-          <Route path="/add" element={<AddIndex />} />
-          <Route path="/add/device" element={<AddDevice />} />
-          <Route path="/add/room" element={<RoomManager />} />
+          <Route path="/add"          element={<AddIndex />} />
+          <Route path="/add/device"   element={<AddDevice />} />
+          <Route path="/add/room"     element={<RoomManager />} />
           <Route path="/add/room-new" element={<AddRoom />} />
 
           {/* Device routes — instance-based via DeviceRouter */}
           <Route path="/device/statistics" element={<Statistics />} />
-          <Route path="/device/:deviceId" element={<DeviceRouter />} />
-          <Route path="/device" element={<Navigate to="/" replace />} />
+          <Route path="/device/:deviceId"  element={<DeviceRouter />} />
+          <Route path="/device"            element={<Navigate to="/" replace />} />
         </Route>
 
-        {/* Catch-all */}
-        <Route path="*" element={<Navigate to="/" replace />} />
+        {/* Catch-all — proper 404 */}
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
   );

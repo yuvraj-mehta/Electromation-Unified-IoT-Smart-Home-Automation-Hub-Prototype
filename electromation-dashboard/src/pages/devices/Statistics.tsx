@@ -19,7 +19,7 @@ export default function Statistics() {
   const totalKwh = Math.round(statistics.reduce((a, b) => a + b, 0) * 0.45);
 
   const chartData = {
-    labels: ['M', 'T', 'W', 'T', 'F', 'S', 'S', 'x'],
+    labels: ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
     datasets: [
       {
         data: statistics,
@@ -52,7 +52,7 @@ export default function Statistics() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen animate-in slide-in-from-right-2 duration-300 pb-32 bg-[#f6f7fa]">
+    <div className="flex flex-col min-h-screen animate-in slide-in-from-right-2 duration-300 pb-32 md:pb-10 bg-[#EEF0F8]">
       <Header title="Statistics" />
       <div className="max-w-3xl md:mx-auto md:px-10 md:w-full">
 

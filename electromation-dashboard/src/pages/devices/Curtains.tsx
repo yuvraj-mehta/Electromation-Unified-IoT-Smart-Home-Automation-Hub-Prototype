@@ -21,7 +21,7 @@ export default function Curtains({ deviceId }: CurtainsProps) {
     if (direction === 'down') newStatus = Math.max(0, status - 10);
     
     if (newStatus !== status) {
-      dispatch(setDeviceTrait({ id: 'curtains', trait: 'value', val: newStatus }));
+      dispatch(setDeviceTrait({ id: deviceId, trait: 'value', val: newStatus }));
     }
   };
 
@@ -32,7 +32,7 @@ export default function Curtains({ deviceId }: CurtainsProps) {
   };
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 pb-32 md:pb-10">
+    <div className="min-h-screen animate-in fade-in slide-in-from-bottom-2 duration-300 pb-32 md:pb-10">
       <Header title={curtainsData?.name ?? 'Curtains'} />
       <div className="max-w-3xl md:mx-auto md:px-10 md:py-6 md:w-full">
       
@@ -113,7 +113,7 @@ export default function Curtains({ deviceId }: CurtainsProps) {
         
         {/* iOS-style toggle */}
         <button
-          onClick={() => dispatch(setDeviceTrait({ id: 'curtains', trait: 'isAuto', val: !isAuto }))}
+          onClick={() => dispatch(setDeviceTrait({ id: deviceId, trait: 'isAuto', val: !isAuto }))}
           className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
             isAuto ? 'bg-blue-600' : 'bg-gray-200'
           }`}

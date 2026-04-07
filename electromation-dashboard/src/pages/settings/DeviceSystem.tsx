@@ -17,7 +17,7 @@ export default function DeviceSystem() {
       <div className="bg-white rounded-[20px] shadow-sm overflow-hidden">
         {/* Cloud Sync */}
         <div className="flex items-center gap-4 px-5 py-4 border-b border-gray-100">
-          <div className="w-12 h-12 rounded-full bg-emerald-100 flex items-center justify-center shrink-0">
+          <div className="app-icon-bubble bg-emerald-100 text-emerald-500 shrink-0">
             <Cloud size={20} className="text-emerald-500" />
           </div>
           <div className="flex-1">
@@ -41,7 +41,7 @@ export default function DeviceSystem() {
 
         {/* Access & Sharing */}
         <div className="flex items-center gap-4 px-5 py-4 border-b border-gray-100">
-          <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center shrink-0">
+          <div className="app-icon-bubble bg-blue-100 text-blue-500 shrink-0">
             <Share2 size={20} className="text-blue-500" />
           </div>
           <div className="flex-1">
@@ -55,7 +55,7 @@ export default function DeviceSystem() {
 
         {/* Data Management */}
         <div className="flex items-center gap-4 px-5 py-4">
-          <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center shrink-0">
+          <div className="app-icon-bubble bg-blue-100 text-blue-500 shrink-0">
             <Download size={20} className="text-blue-500" />
           </div>
           <div className="flex-1">

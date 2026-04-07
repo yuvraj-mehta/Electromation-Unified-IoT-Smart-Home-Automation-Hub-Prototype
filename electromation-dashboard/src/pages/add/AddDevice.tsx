@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { 
-  ChevronLeft, Bluetooth, Wifi, Network, QrCode, Keyboard, 
+import {
+  Bluetooth, Wifi, Network, QrCode, Keyboard,
   Lightbulb, Fan, Thermometer, Camera, Lock, Plug, Tv, Speaker, ChevronRight, CheckCircle2
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import PageHeader from '../../components/PageHeader';
 
 export default function AddDevice() {
   const navigate = useNavigate();
@@ -52,14 +53,8 @@ export default function AddDevice() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen animate-in fade-in duration-300 bg-[#f8f9fc] pb-32 md:pb-10 overflow-x-hidden">
-      <div className="bg-[#2563eb] pt-12 rounded-b-[32px] px-6 pb-6 text-white relative shadow-md z-10 flex items-center justify-between">
-        <button onClick={handleBack} className="p-2 -ml-2 rounded-full bg-blue-700/50 hover:bg-blue-700 transition tap-highlight-transparent">
-          <ChevronLeft size={24} />
-        </button>
-        <h1 className="app-page-title text-center">{getHeaderTitle()}</h1>
-        <div className="w-10" />
-      </div>
+    <div className="flex flex-col min-h-screen animate-in fade-in duration-300 bg-[#EEF0F8] pb-32 md:pb-10 overflow-x-hidden">
+      <PageHeader title={getHeaderTitle()} onBack={handleBack} />
 
       <AnimatePresence mode="wait">
         {step === 1 && (
@@ -79,7 +74,7 @@ export default function AddDevice() {
                   onClick={() => { setPairingMethod(opt.id); handleNext(); }}
                   className="w-full bg-white rounded-2xl p-4 soft-shadow border border-gray-100 flex items-center gap-4 hover:border-blue-300 transition-colors tap-highlight-transparent text-left"
                 >
-                  <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 shrink-0">
+                  <div className="app-icon-bubble bg-blue-100 text-blue-600">
                      <opt.icon size={24} strokeWidth={2} />
                   </div>
                   <div className="flex-1 pr-2">
@@ -129,10 +124,11 @@ export default function AddDevice() {
               </div>
             </div>
 
-            <button 
+            <button
               disabled={!deviceName}
-              onClick={handleNext} 
-              className="mt-6 w-full bg-blue-600 disabled:bg-blue-300 text-white font-medium py-[15px] rounded-[18px] text-base shadow-[0_8px_24px_rgba(37,99,235,0.3)] transition-all tap-highlight-transparent"
+              onClick={handleNext}
+              className="mt-6 w-full bg-[#2e5bf0] disabled:bg-blue-300 text-white font-medium py-[15px] rounded-[18px] shadow-[0_8px_24px_rgba(46,91,240,0.3)] transition-all tap-highlight-transparent"
+              style={{ fontSize: 'var(--fs-item-title)' }}
             >
               Continue to Network Setup
             </button>
@@ -150,9 +146,10 @@ export default function AddDevice() {
             <p className="text-gray-500 text-[0.9375rem] max-w-[260px] leading-relaxed mb-12">
               Negotiating secure Matter commissioning protocol with {deviceName}. Please keep your phone nearby.
             </p>
-            <button 
-              onClick={handleNext} 
-              className="w-full bg-blue-600 text-white font-medium py-[15px] rounded-[18px] text-base shadow-[0_8px_24px_rgba(37,99,235,0.3)] tap-highlight-transparent"
+            <button
+              onClick={handleNext}
+              className="w-full bg-[#2e5bf0] text-white font-medium py-[15px] rounded-[18px] shadow-[0_8px_24px_rgba(46,91,240,0.3)] tap-highlight-transparent"
+              style={{ fontSize: 'var(--fs-item-title)' }}
             >
               [Mock] Force Success
             </button>
@@ -208,9 +205,10 @@ export default function AddDevice() {
               </div>
             </div>
 
-            <button 
-              onClick={() => navigate('/')} 
-              className="mt-8 w-full bg-blue-600 text-white font-medium flex items-center justify-center gap-2 py-[15px] rounded-[18px] text-base shadow-[0_8px_24px_rgba(37,99,235,0.3)] transition-all tap-highlight-transparent"
+            <button
+              onClick={() => navigate('/')}
+              className="mt-8 w-full bg-[#2e5bf0] text-white font-medium flex items-center justify-center gap-2 py-[15px] rounded-[18px] shadow-[0_8px_24px_rgba(46,91,240,0.3)] transition-all tap-highlight-transparent"
+              style={{ fontSize: 'var(--fs-item-title)' }}
             >
               <CheckCircle2 size={20} /> Complete Setup
             </button>

@@ -13,7 +13,7 @@ export default function Lock({ deviceId }: LockProps) {
   const isLocked = lockData?.isLocked ?? true;
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 pb-32 md:pb-10">
+    <div className="min-h-screen animate-in fade-in slide-in-from-bottom-2 duration-300 pb-32 md:pb-10">
       <Header title={lockData?.name ?? 'Smart Lock'} />
       <div className="max-w-3xl md:mx-auto md:px-10 md:py-6">
 
@@ -70,7 +70,7 @@ export default function Lock({ deviceId }: LockProps) {
         <div className="bg-white rounded-[32px] soft-shadow p-6 flex gap-4">
           <motion.button
             whileTap={{ scale: 0.95 }}
-            onClick={() => dispatch(setDeviceTrait({ id: 'lock', trait: 'isLocked', val: true }))}
+            onClick={() => dispatch(setDeviceTrait({ id: deviceId, trait: 'isLocked', val: true }))}
             className={`flex-1 flex flex-col items-center justify-center py-6 rounded-2xl border-2 transition-all duration-300 ${
               isLocked
                 ? 'border-red-200 bg-red-50 text-red-400 opacity-60'
@@ -84,7 +84,7 @@ export default function Lock({ deviceId }: LockProps) {
 
           <motion.button
             whileTap={{ scale: 0.95 }}
-            onClick={() => dispatch(setDeviceTrait({ id: 'lock', trait: 'isLocked', val: false }))}
+            onClick={() => dispatch(setDeviceTrait({ id: deviceId, trait: 'isLocked', val: false }))}
             className={`flex-1 flex flex-col items-center justify-center py-6 rounded-2xl border-2 transition-all duration-300 ${
               !isLocked
                 ? 'border-[#34C759] bg-[#F0FFF4] text-[#34C759]'

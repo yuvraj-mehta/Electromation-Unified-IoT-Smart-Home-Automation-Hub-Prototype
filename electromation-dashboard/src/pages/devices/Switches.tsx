@@ -20,7 +20,7 @@ export default function Switches({ deviceId }: SwitchesProps) {
   };
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 pb-32 md:pb-10">
+    <div className="min-h-screen animate-in fade-in slide-in-from-bottom-2 duration-300 pb-32 md:pb-10">
       <Header title={switchesData?.name ?? 'Switches'} />
       <div className="max-w-3xl md:mx-auto md:px-10 md:py-6 md:w-full">
 
@@ -35,7 +35,7 @@ export default function Switches({ deviceId }: SwitchesProps) {
           >
             <div className="flex items-center gap-4">
               {/* Icon Bubble */}
-              <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center">
+              <div className="app-icon-bubble bg-blue-50 text-blue-600">
                 <Zap size={20} className={s.isOn ? "fill-blue-600" : ""} />
               </div>
               

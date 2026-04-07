@@ -4,7 +4,7 @@ import Sidebar from '../components/Sidebar';
 
 export default function MainLayout() {
   return (
-    <div className="flex min-h-screen bg-[#f6f7fa]">
+    <div className="flex min-h-screen bg-[#EEF0F8]">
       {/* Desktop sidebar — hidden on mobile */}
       <Sidebar />
 
