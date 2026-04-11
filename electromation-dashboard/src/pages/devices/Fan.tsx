@@ -4,7 +4,7 @@ import { getFeature } from '../../api/types';
 import type { RootState } from '../../store/store';
 import PowerSwitchCard from '../../components/PowerSwitchCard';
 import Header from '../../components/Header';
-import BrightnessDial from '../../components/BrightnessDial';
+import SpeedDial from '../../components/SpeedDial';
 
 interface FanProps { deviceId: string }
 
@@ -30,7 +30,7 @@ export default function Fan({ deviceId }: FanProps) {
 
         {/* Left — Speed Dial */}
         <div className="md:pt-0">
-          {speedFeature && <BrightnessDial deviceId={deviceId} label="Fan Speed" featureType="speed" />}
+          {speedFeature && <SpeedDial deviceId={deviceId} label="Fan Speed" featureType="speed" />}
         </div>
 
         {/* Right — Power + Mode + Presets */}

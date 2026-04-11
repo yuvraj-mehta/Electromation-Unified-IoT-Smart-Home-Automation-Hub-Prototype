@@ -1,0 +1,30 @@
+menu "Example Configuration"
+
+    config ENABLE_MEMORY_PROFILING
+        bool "Enable Memory Profiling"
+        default n
+        help
+            Enable this option to include memory profiling features in the example.
+            This will allow you to monitor memory usage during runtime.
+
+    config FAN_PWM_GPIO
+        int "Fan PWM GPIO"
+        range 0 48
+        default 2
+        help
+            GPIO used to drive the external fan transistor or motor controller PWM input.
+
+    config FAN_PWM_FREQUENCY_HZ
+        int "Fan PWM frequency (Hz)"
+        range 100 50000
+        default 25000
+        help
+            PWM carrier frequency for the fan output stage.
+
+    config FAN_PWM_ACTIVE_HIGH
+        bool "Fan output is active high"
+        default y
+        help
+            Disable this if your external driver expects an active-low enable signal.
+
+endmenu
