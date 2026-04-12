@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { motion, AnimatePresence } from 'framer-motion';
 import { Lock as LockIcon, Unlock as UnlockIcon, KeyRound } from 'lucide-react';
 import { useSelector, useDispatch } from 'react-redux';

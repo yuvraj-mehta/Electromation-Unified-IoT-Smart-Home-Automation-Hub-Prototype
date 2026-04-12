@@ -12,7 +12,7 @@ interface SpeedDialProps {
 }
 
 // ── Discrete speed presets ────────────────────────────────────────────────────
-const PRESETS = [
+export const PRESETS = [
   { label: 'OFF',  value: 0,   color: '#94a3b8' },
   { label: 'LOW',  value: 25,  color: '#60a5fa' },
   { label: 'MED',  value: 55,  color: '#3b82f6' },
@@ -63,25 +63,22 @@ export default function SpeedDial({ deviceId, label = 'Fan Speed', featureType =
   const dialFeature = device ? getFeature(device, featureType) : undefined;
   const storeValue  = snapToPreset(dialFeature ? Number(dialFeature.current_value ?? 0) : 0);
 
+  // ── Local state for smooth drag + Optimistic UI ───────────────────────
   const [localValue, setLocalValue] = useState(storeValue);
   const [isDragging, setIsDragging] = useState(false);
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastSentValue = useRef<number | null>(null);
 
-  // Sync from store when idle
+  // Sync from store ONLY when not dragging and not waiting for an update
   useEffect(() => {
-    if (!isDragging) setLocalValue(storeValue);
-  }, [storeValue, isDragging]);
-
-  const dispatchValue = (raw: number) => {
-    const snapped = snapToPreset(raw);
-    setLocalValue(snapped);
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(() => {
-      if (dialFeature) {
-        dispatch(setFeatureValue({ deviceId, featureId: dialFeature.id, value: snapped }));
+    if (!isDragging) {
+      if (lastSentValue.current !== null && storeValue === lastSentValue.current) {
+        lastSentValue.current = null;
       }
-    }, 50);
-  };
+      if (lastSentValue.current === null) {
+        setLocalValue(storeValue);
+      }
+    }
+  }, [storeValue, isDragging]);
 
   const bind = useDrag((state: any) => {
     const { xy: [x, y], active } = state;
@@ -96,17 +93,25 @@ export default function SpeedDial({ deviceId, label = 'Fan Speed', featureType =
 
     if (mapped <= SWEEP) {
       const raw = Math.max(0, Math.min(100, Math.round((mapped / SWEEP) * 100)));
-      dispatchValue(raw);
-    }
+      const snapped = snapToPreset(raw);
+      setLocalValue(snapped);
 
-    if (!active && dialFeature) {
-      // On release: force-dispatch the snapped value immediately
-      if (debounceRef.current) clearTimeout(debounceRef.current);
-      dispatch(setFeatureValue({ deviceId, featureId: dialFeature.id, value: snapToPreset(localValue) }));
+      if (!active) {
+        // Send ONLY on release to reduce server pressure
+        lastSentValue.current = snapped;
+        dispatch(setFeatureValue({ deviceId, featureId: dialFeature.id, value: snapped }) as any);
+      }
     }
   });
 
-  const displayValue = isDragging ? localValue : storeValue;
+  const handlePresetClick = (value: number) => {
+    if (!dialFeature) return;
+    setLocalValue(value);
+    lastSentValue.current = value;
+    dispatch(setFeatureValue({ deviceId, featureId: dialFeature.id, value }) as any);
+  };
+
+  const displayValue = localValue; // Always show local state for zero latency
   const activePreset = presetFromValue(displayValue);
   const filled        = (displayValue / 100) * TRACK;
   const knob          = arcPt(ROT + (displayValue / 100) * SWEEP);
@@ -148,29 +153,45 @@ export default function SpeedDial({ deviceId, label = 'Fan Speed', featureType =
               strokeDasharray={`${filled} ${CIRC - filled}`}
               transform={`rotate(${ROT},${CX},${CY})`}
               opacity={0.18} filter={`url(#${filterId})`}
-              className="transition-all duration-150" />
+              className={!isDragging ? "transition-all duration-150" : ""} />
 
             {/* Progress arc */}
             <circle cx={CX} cy={CY} r={R} fill="none" stroke={`url(#${gradId})`} strokeWidth={7}
               strokeLinecap="round"
               strokeDasharray={`${filled} ${CIRC - filled}`}
               transform={`rotate(${ROT},${CX},${CY})`}
-              className="transition-all duration-150 ease-out" />
+              className={!isDragging ? "transition-all duration-150 ease-out" : ""} />
 
             {/* Preset dots */}
-            {PRESETS.map(p => (
-              <PresetDot key={p.label} preset={p} active={p.value === displayValue} />
-            ))}
+            {PRESETS.map(p => {
+              const pct = p.value / 100;
+              const pt  = arcPt(ROT + pct * SWEEP);
+              const isActive = p.value === displayValue;
+              return (
+                <circle
+                  key={p.label}
+                  cx={pt.x} cy={pt.y} r={isActive ? 5 : 3.5}
+                  fill={isActive ? p.color : '#cbd5e1'}
+                  className="transition-all duration-200 cursor-pointer pointer-events-auto"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handlePresetClick(p.value);
+                  }}
+                />
+              );
+            })}
 
             {/* Knob halo */}
             <circle cx={knob.x} cy={knob.y} r={14} fill={arcColor}
-              opacity={0.15} filter={`url(#${filterId})`} className="transition-all duration-150" />
+              opacity={0.15} filter={`url(#${filterId})`} 
+              className={!isDragging ? "transition-all duration-150" : ""} />
 
             {/* Knob */}
             <circle cx={knob.x} cy={knob.y} r={9} fill="white" stroke={arcColor} strokeWidth={2.5}
               style={{ filter: 'drop-shadow(0 2px 6px rgba(46,91,240,0.35))' }}
-              className="transition-all duration-150" />
-            <circle cx={knob.x} cy={knob.y} r={3.5} fill={arcColor} className="transition-all duration-150" />
+              className={!isDragging ? "transition-all duration-150" : ""} />
+            <circle cx={knob.x} cy={knob.y} r={3.5} fill={arcColor} 
+              className={!isDragging ? "transition-all duration-150" : ""} />
           </svg>
 
           {/* Center readout aligned with BrightnessDial style */}

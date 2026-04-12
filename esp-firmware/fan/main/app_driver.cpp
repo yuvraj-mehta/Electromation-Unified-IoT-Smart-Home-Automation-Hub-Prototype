@@ -77,10 +77,6 @@ esp_err_t app_driver_fan_set_power(app_driver_fan_t *handle, esp_matter_attr_val
 esp_err_t app_driver_fan_set_speed(app_driver_fan_t *handle, esp_matter_attr_val_t *val)
 {
     handle->speed_percent = val->val.u8;
-    // Automatically turn on power when speed is set > 0
-    if (handle->speed_percent > 0) {
-        handle->power_on = true;
-    }
     return app_driver_fan_apply_output(handle);
 }
 
@@ -129,17 +125,28 @@ esp_err_t app_driver_fan_set_defaults(uint16_t endpoint_id)
     app_driver_fan_t *handle = static_cast<app_driver_fan_t *>(priv_data);
     esp_matter_attr_val_t val = esp_matter_invalid(NULL);
 
-    attribute_t *attribute = attribute::get(endpoint_id, FanControl::Id, FanControl::Attributes::PercentSetting::Id);
-    if (attribute) {
-        attribute::get_val(attribute, &val);
-        err |= app_driver_fan_set_speed(handle, &val);
+    /* Get power state first */
+    attribute_t *on_off_attribute = attribute::get(endpoint_id, OnOff::Id, OnOff::Attributes::OnOff::Id);
+    esp_matter_attr_val_t on_off_val = esp_matter_invalid(NULL);
+    if (on_off_attribute) {
+        attribute::get_val(on_off_attribute, &on_off_val);
     }
 
-    attribute = attribute::get(endpoint_id, OnOff::Id, OnOff::Attributes::OnOff::Id);
-    if (attribute) {
-        attribute::get_val(attribute, &val);
-        err |= app_driver_fan_set_power(handle, &val);
+    /* Get speed level */
+    attribute_t *speed_attribute = attribute::get(endpoint_id, FanControl::Id, FanControl::Attributes::PercentSetting::Id);
+    esp_matter_attr_val_t speed_val = esp_matter_invalid(NULL);
+    if (speed_attribute) {
+        attribute::get_val(speed_attribute, &speed_val);
     }
+
+    /* 1. Apply power state internally */
+    handle->power_on = on_off_val.val.b;
+    
+    /* 2. Apply speed internally */
+    handle->speed_percent = speed_val.val.u8;
+
+    /* 3. Apply to hardware ONLY if power is ON */
+    err |= app_driver_fan_apply_output(handle);
 
     return err;
 }
@@ -158,7 +165,7 @@ app_driver_handle_t app_driver_fan_init()
     handle->pwm_gpio = static_cast<gpio_num_t>(CONFIG_FAN_PWM_GPIO);
     handle->max_duty = (1U << k_pwm_resolution) - 1U;
     handle->active_high = CONFIG_FAN_PWM_ACTIVE_HIGH;
-    handle->power_on = true; // Default to ON to avoid initial control confusion
+    handle->power_on = false; // Default to OFF for safety during boot
     handle->speed_percent = DEFAULT_SPEED_PERCENT;
 
     ledc_timer_config_t timer_config = {};

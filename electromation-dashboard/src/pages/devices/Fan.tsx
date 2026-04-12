@@ -1,25 +1,34 @@
 import { AlignJustify } from 'lucide-react';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { getFeature } from '../../api/types';
 import type { RootState } from '../../store/store';
+import { setFeatureValue } from '../../store/deviceApiSlice';
 import PowerSwitchCard from '../../components/PowerSwitchCard';
 import Header from '../../components/Header';
 import SpeedDial from '../../components/SpeedDial';
 
 interface FanProps { deviceId: string }
 
-const speedPresets = [
-  { label: 'Low',    value: 25 },
-  { label: 'Medium', value: 55 },
-  { label: 'High',   value: 80 },
-  { label: 'Max',    value: 100 },
-];
+import { PRESETS as speedPresets } from '../../components/SpeedDial';
 
 export default function Fan({ deviceId }: FanProps) {
+  const dispatch = useDispatch();
   const device = useSelector((state: RootState) => state.deviceApi.devices[deviceId]);
 
   const powerFeature = device ? getFeature(device, 'power') : undefined;
   const speedFeature = device ? getFeature(device, 'speed') : undefined;
+
+  const currentSpeed = speedFeature ? Number(speedFeature.current_value ?? 0) : 0;
+
+  const handlePresetClick = (value: number) => {
+    if (speedFeature) {
+      dispatch(setFeatureValue({ 
+        deviceId, 
+        featureId: speedFeature.id, 
+        value 
+      }) as any);
+    }
+  };
 
   return (
     <div className="flex flex-col min-h-screen animate-in slide-in-from-right-2 duration-300 pb-32 md:pb-10">
@@ -55,12 +64,27 @@ export default function Fan({ deviceId }: FanProps) {
             <div className="bg-white rounded-[32px] soft-shadow p-6">
               <h3 className="text-gray-900 font-semibold text-[0.9375rem] mb-4">Speed Presets</h3>
               <div className="grid grid-cols-4 gap-3">
-                {speedPresets.map(p => (
-                  <button key={p.label} className="flex flex-col items-center gap-1.5 py-3 rounded-2xl border-2 border-gray-100 bg-gray-50 hover:border-[#2e5bf0]/40 hover:bg-blue-50 transition-all">
-                    <span className="text-gray-700 text-[0.8125rem] font-semibold">{p.label}</span>
-                    <span className="text-gray-400 text-[0.6875rem]">{p.value}%</span>
-                  </button>
-                ))}
+                {speedPresets.filter(p => p.value > 0).map(p => {
+                  const isActive = Math.abs(currentSpeed - p.value) < 5;
+                  return (
+                    <button 
+                      key={p.label} 
+                      onClick={() => handlePresetClick(p.value)}
+                      className={`flex flex-col items-center gap-1.5 py-3 rounded-2xl border-2 transition-all ${
+                        isActive 
+                          ? 'border-[#2e5bf0] bg-blue-50/50 shadow-sm' 
+                          : 'border-gray-100 bg-gray-50 hover:border-[#2e5bf0]/40 hover:bg-blue-50'
+                      }`}
+                    >
+                      <span className={`text-[0.8125rem] font-semibold ${isActive ? 'text-[#2e5bf0]' : 'text-gray-700'}`}>
+                        {p.label}
+                      </span>
+                      <span className={`text-[0.6875rem] ${isActive ? 'text-blue-400' : 'text-gray-400'}`}>
+                        {p.value}%
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           )}

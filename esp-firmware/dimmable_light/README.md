@@ -1,40 +1,57 @@
-# Light
+# Matter Dimmable Light Firmware
 
-This example creates a Color Temperature Light device using the ESP
-Matter data model.
+Professional firmware for an ESP32-based light controller with native Matter support. This device implements the standard Matter Dimmable Light device type with power and brightness control.
 
-See the [docs](https://docs.espressif.com/projects/esp-matter/en/latest/esp32/developing.html) for more information about building and flashing the firmware.
+## 🛠 Technical Specifications
 
-## 1. Additional Environment Setup
+### Hardware Mapping
+| Component | GPIO | Details |
+|-----------|------|---------|
+| PWM Output| Pin 2 | Drives the LED for dimming demonstration |
+| Button    | Boot | Configured for factory reset / local toggle |
 
-No additional setup is required.
+### PWM Configuration
+- **Frequency**: 5000Hz (Configurable via Kconfig)
+- **Resolution**: 8-bit (0-255)
+- **Active Level**: High
 
-## 2. Post Commissioning Setup
+### Matter Data Model
+- **Device Type**: Dimmable Light (0x0101)
+- **Endpoint ID**: 1
+- **Supported Clusters**:
+    - **OnOff (0x0006)**: Global power control.
+    - **LevelControl (0x0008)**: Brightness control.
+- **Key Attributes**:
+    - `OnOff` (0x0000): Boolean (ON/OFF).
+    - `CurrentLevel` (0x0000): 0-254 scaled to PWM duty cycle.
 
-No additional setup is required.
+## 🚀 Getting Started
 
-## 3. Device Performance
+### Prerequisites
+- ESP-IDF v5.1.x
+- ESP-Matter SDK
 
-### 3.1 Memory usage
+### Build and Flash
+```bash
+# Export environments
+. $HOME/esp-idf/export.sh
+. $HOME/esp-matter/export.sh
 
-The following is the Memory and Flash Usage.
+# Build, Erase, Flash, and Monitor
+idf.py build erase-flash flash monitor
+```
 
--   `Bootup` == Device just finished booting up. Device is not
-    commissionined or connected to wifi yet.
--   `After Commissioning` == Device is conneted to wifi and is also
-    commissioned and is rebooted.
--   device used: esp32c3_devkit_m
--   tested on:
-    [6a244a7](https://github.com/espressif/esp-matter/commit/6a244a7b1e5c70b0aa1bf57254f19718b0755d95)
-    (2022-06-16)
+## 🔋 Commissioning
+Use the Electromation Hub or any Matter-enabled controller to commission the device.
 
-|                         | Bootup | After Commissioning |
-|:-                       |:-:     |:-:                  |
-|**Free Internal Memory** |108KB   |105KB                |
+- **Setup Passcode**: `20202021`
+- **Discriminator**: `3840` (0xF00)
+- **Pairing Code**: `06491170201` (Manual)
 
-**Flash Usage**: Firmware binary size: 1.26MB
+## 🔄 Operation
+- **Power**: Toggling the dashboard button will enable/disable the PWM output.
+- **Brightness**: Adjusting the dial (0-100%) will change the PWM duty cycle accordingly (remapped from Matter's 0-254 range).
+- **Auto-Power**: Like standard smart bulbs, setting a brightness > 0% while the light is "Off" will automatically turn the light "On."
 
-This should give you a good idea about the amount of free memory that is
-available for you to run your application's code.
-
-Applications that do not require BLE post commissioning, can disable it using app_ble_disable() once commissioning is complete. It is not done explicitly because of a known issue with esp32c3 and will be fixed with the next IDF release (v4.4.2).
+---
+**Main Documentation**: [Firmware Guide](file:///Users/yuvrajmehta/Desktop/home-automation-matter/docs/operations/firmware-guide.md)

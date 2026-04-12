@@ -7,7 +7,7 @@ This audit provides a comprehensive breakdown of the integration state between t
 | Category | Status | Count | Notes |
 | :--- | :--- | :--- | :--- |
 | **Fully Wired** | ✅ Green | 7 | Core Platform, Auth, Matter (Lights), Notifications. |
-| **Partially Wired** | 🟠 Orange | 1 | Fans/Switches (Templates exist, UI needs refinement). |
+| **Partially Wired** | 🟠 Orange | 1 | Fans (Templates exist, UI needs refinement). |
 | **Future Phases** | 🔴 Red | 5 | Deep Insights (Stats) and Advanced Security. |
 
 ---

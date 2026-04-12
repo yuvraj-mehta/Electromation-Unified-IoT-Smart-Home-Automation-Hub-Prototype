@@ -31,6 +31,10 @@ Operational guides for hardware and setup.
 Historical records of development.
 - **[Commit History](file:///Users/yuvrajmehta/Desktop/home-automation-matter/docs/dev-logs/commit-history.md)**: Consolidated development log.
 
+### 🎓 [Study Material](file:///Users/yuvrajmehta/Desktop/home-automation-matter/docs/study-material/)
+Educational guides for secondary learning.
+- **[Matter Protocol Course](file:///Users/yuvrajmehta/Desktop/home-automation-matter/docs/study-material/01-matter-fundamentals.md)**: A comprehensive 9-part guide covering everything from fundamentals to advanced networking and **Firmware Architecture**.
+
 ---
 
 ## 🛠️ Documentation Standards

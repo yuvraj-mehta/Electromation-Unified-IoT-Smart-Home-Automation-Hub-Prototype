@@ -19,14 +19,15 @@ import { getFeature } from '../../api/types';
 import Header from '../../components/Header';
 import BrightnessDial from '../../components/BrightnessDial';
 import PowerSwitchCard from '../../components/PowerSwitchCard';
+import ColorPickerCard from '../../components/ColorPickerCard';
 
 interface LightProps { deviceId: string }
 
 const scenes = [
-  { name: 'Reading', emoji: '📖', value: 85 },
-  { name: 'Relax',   emoji: '🌅', value: 40 },
-  { name: 'Movie',   emoji: '🎬', value: 15 },
-  { name: 'Bright',  emoji: '☀️', value: 100 },
+  { name: 'Reading', emoji: '📖', value: 85, color: '#fde047' }, // warm yellow
+  { name: 'Relax',   emoji: '🌅', value: 40, color: '#ffedd5' }, // sunset orange
+  { name: 'Movie',   emoji: '🎬', value: 15, color: '#818cf8' }, // theater blue
+  { name: 'Bright',  emoji: '☀️', value: 100, color: '#ffffff' }, // pure white
 ];
 
 export default function Light({ deviceId }: LightProps) {
@@ -36,9 +37,13 @@ export default function Light({ deviceId }: LightProps) {
   const powerFeature = device ? getFeature(device, 'power') : undefined;
   const colorFeature = device ? getFeature(device, 'color') : undefined;
 
-  const applyScene = (value: number) => {
-    if (!brightnessFeature) return;
-    dispatch(setFeatureValue({ deviceId, featureId: brightnessFeature.id, value }));
+  const applyScene = (value: number, color: string) => {
+    if (brightnessFeature) {
+      dispatch(setFeatureValue({ deviceId, featureId: brightnessFeature.id, value }));
+    }
+    if (colorFeature) {
+      dispatch(setFeatureValue({ deviceId, featureId: colorFeature.id, value: color }));
+    }
   };
 
   return (
@@ -66,7 +71,7 @@ export default function Light({ deviceId }: LightProps) {
                 {scenes.map((scene) => (
                   <button
                     key={scene.name}
-                    onClick={() => applyScene(scene.value)}
+                    onClick={() => applyScene(scene.value, scene.color)}
                     className="flex flex-col items-center gap-2 py-4 px-2 rounded-2xl border-2 border-gray-100 bg-gray-50 hover:border-[#2e5bf0]/40 hover:bg-blue-50 transition-all active:scale-95"
                   >
                     <span className="text-2xl">{scene.emoji}</span>
@@ -78,22 +83,8 @@ export default function Light({ deviceId }: LightProps) {
             </div>
           )}
 
-          {/* Color Picker — Phase 2 future work */}
-          {colorFeature && (
-            <div className="bg-white rounded-[32px] soft-shadow p-6 opacity-60 relative overflow-hidden">
-              <div className="absolute top-3 right-3 px-2 py-0.5 bg-amber-100 text-amber-700 text-[0.625rem] font-bold rounded-full uppercase tracking-wide">
-                Phase 2
-              </div>
-              <h3 className="text-gray-400 font-semibold text-[0.9375rem] mb-3">Color</h3>
-              <div className="flex gap-3">
-                {['#ffffff', '#ffd700', '#ff6b6b', '#4ecdc4', '#2e5bf0', '#a78bfa'].map(c => (
-                  <div key={c} className="w-8 h-8 rounded-full border-2 border-gray-200 cursor-not-allowed"
-                    style={{ background: c }} title="Color picker coming in Phase 2" />
-                ))}
-              </div>
-              <p className="text-gray-400 text-[0.75rem] mt-2">Color control coming in Phase 2</p>
-            </div>
-          )}
+          {/* Color Picker (wired ✅) */}
+          {colorFeature && <ColorPickerCard deviceId={deviceId} />}
         </div>
       </div>
     </div>

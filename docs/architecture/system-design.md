@@ -57,16 +57,32 @@ The Electromation Hub is a local-first, Matter-protocol focused smart home platf
 
 ---
 
+## 🔌 Matter Device Ecosystem (Primary)
+
+The Electromation Hub currently provides first-class support for the following Matter device types. These are fully tested and integrated with the dashboard's circular control systems.
+
+| Device Type | Features (Traits) | Matter Cluster | Dashboard UI |
+| :--- | :--- | :--- | :--- |
+| **Light** | `power`, `brightness`, `color` | `OnOff`, `LevelControl`, `ColorControl` | `BrightnessDial` |
+| **Fan** | `power`, `speed` | `OnOff`, `LevelControl` (Mapped) | `SpeedDial` |
+
+---
+
 ## 💾 The "Feature" Model (Hardware Abstraction)
 
 Rather than flat device objects, Electromation uses a **Trait-Based Model**. A physical device in the `devices` table is linked to multiple entries in the `device_features` table.
 
-| Device Type | Features (Traits) | Matter Cluster |
-| :--- | :--- | :--- |
-| **Light** | `power`, `brightness`, `color` | `OnOff`, `LevelControl`, `ColorControl` |
-| **Fan** | `power`, `speed` | `OnOff`, `LevelControl` (Mapped) |
-| **Lock** | `locked` | `DoorLock` |
-| **Curtain** | `position` | `WindowCovering` |
+---
+
+## 🛡️ Extended Hardware Support (Future/Legacy)
+
+The following integrations are part of the extended roadmap and may be moved to the primary ecosystem as hardware availability increases.
+
+| Device Type | Features (Traits) | Matter Cluster | Status |
+| :--- | :--- | :--- | :--- |
+| **Switch** | `power` | `OnOff` | Roadmap (Ph 5) |
+| **Lock** | `locked` | `DoorLock` | Roadmap (Ph 5) |
+| **Curtain** | `position` | `WindowCovering` | Roadmap (Ph 5) |
 
 ---
 

@@ -52,7 +52,16 @@ esp_err_t app_driver_attribute_update(app_driver_handle_t driver_handle, uint16_
         {
             if (attribute_id == LevelControl::Attributes::CurrentLevel::Id)
             {
-                err = app_driver_light_set_brightness(handle, val);
+                /* Check Power state before applying brightness to hardware */
+                attribute_t *on_off_attr = attribute::get(endpoint_id, OnOff::Id, OnOff::Attributes::OnOff::Id);
+                esp_matter_attr_val_t on_off_val = esp_matter_invalid(NULL);
+                attribute::get_val(on_off_attr, &on_off_val);
+
+                if (on_off_val.val.b) {
+                    err = app_driver_light_set_brightness(handle, val);
+                } else {
+                    ESP_LOGI(TAG, "Bulb is OFF. Level cached in Matter but hardware not updated.");
+                }
             }
         }
     }
@@ -66,15 +75,23 @@ esp_err_t app_driver_light_set_defaults(uint16_t endpoint_id)
     led_driver_handle_t handle = (led_driver_handle_t)priv_data;
     esp_matter_attr_val_t val = esp_matter_invalid(NULL);
 
-    /* Setting brightness */
-    attribute_t *attribute = attribute::get(endpoint_id, LevelControl::Id, LevelControl::Attributes::CurrentLevel::Id);
-    attribute::get_val(attribute, &val);
-    err |= app_driver_light_set_brightness(handle, &val);
+    /* Get power state first */
+    attribute_t *on_off_attribute = attribute::get(endpoint_id, OnOff::Id, OnOff::Attributes::OnOff::Id);
+    esp_matter_attr_val_t on_off_val = esp_matter_invalid(NULL);
+    attribute::get_val(on_off_attribute, &on_off_val);
 
-    /* Setting power */
-    attribute = attribute::get(endpoint_id, OnOff::Id, OnOff::Attributes::OnOff::Id);
-    attribute::get_val(attribute, &val);
-    err |= app_driver_light_set_power(handle, &val);
+    /* Get brightness level */
+    attribute_t *level_attribute = attribute::get(endpoint_id, LevelControl::Id, LevelControl::Attributes::CurrentLevel::Id);
+    esp_matter_attr_val_t level_val = esp_matter_invalid(NULL);
+    attribute::get_val(level_attribute, &level_val);
+
+    /* 1. Apply power state to hardware */
+    err |= app_driver_light_set_power(handle, &on_off_val);
+
+    /* 2. Apply brightness to hardware ONLY if power is ON */
+    if (on_off_val.val.b) {
+        err |= app_driver_light_set_brightness(handle, &level_val);
+    }
 
     return err;
 }

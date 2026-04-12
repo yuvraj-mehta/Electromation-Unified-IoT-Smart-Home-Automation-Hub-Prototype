@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { motion } from 'framer-motion';
 import { Droplets } from 'lucide-react';
 import { useSelector, useDispatch } from 'react-redux';

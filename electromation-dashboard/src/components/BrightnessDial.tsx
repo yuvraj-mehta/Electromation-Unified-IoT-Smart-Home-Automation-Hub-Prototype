@@ -31,14 +31,24 @@ export default function BrightnessDial({ deviceId, label = 'Brightness', feature
   const dialFeature = device ? getFeature(device, featureType) : undefined;
   const storeValue = dialFeature ? Number(dialFeature.current_value ?? 75) : 75;
 
-  // ── Local state for smooth drag + debouncing ───────────────────────────
+  // ── Local state for smooth drag + Optimistic UI ───────────────────────
   const [localValue, setLocalValue] = useState(storeValue);
   const [isDragging, setIsDragging] = useState(false);
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastSentValue = useRef<number | null>(null);
 
-  // Sync local state to store when NOT dragging
+  // Sync local state to store ONLY when not dragging and not waiting for an update
   useEffect(() => {
-    if (!isDragging) setLocalValue(storeValue);
+    if (!isDragging) {
+      // If the store value matches what we just sent, the server has "caught up"
+      if (lastSentValue.current !== null && storeValue === lastSentValue.current) {
+        lastSentValue.current = null;
+      }
+      
+      // Only overwrite local value if we aren't waiting for a pending server update
+      if (lastSentValue.current === null) {
+        setLocalValue(storeValue);
+      }
+    }
   }, [storeValue, isDragging]);
 
   const bind = useDrag((state: any) => {
@@ -57,22 +67,15 @@ export default function BrightnessDial({ deviceId, label = 'Brightness', feature
       const newVal = Math.max(0, Math.min(100, Math.round((mapped / SWEEP) * 100)));
       setLocalValue(newVal);
 
-      // Debounce the API call
-      if (debounceRef.current) clearTimeout(debounceRef.current);
-
       if (!active) {
-        // Send immediately on release
+        // Mark this value as "pending" so we don't snap back to old store values
+        lastSentValue.current = newVal;
         dispatch(setFeatureValue({ deviceId, featureId: dialFeature.id, value: newVal }));
-      } else {
-        // Throttle while dragging (50ms)
-        debounceRef.current = setTimeout(() => {
-          dispatch(setFeatureValue({ deviceId, featureId: dialFeature.id, value: newVal }));
-        }, 50);
       }
     }
   });
 
-  const displayValue = isDragging ? localValue : storeValue;
+  const displayValue = localValue; // Always show local state for zero latency
   const filled       = (displayValue / 100) * TRACK;
   const knob         = arcPt(ROT + (displayValue / 100) * SWEEP);
   const gradId       = `d-grad-${deviceId}`;
@@ -110,24 +113,26 @@ export default function BrightnessDial({ deviceId, label = 'Brightness', feature
               strokeDasharray={`${filled} ${CIRC - filled}`}
               transform={`rotate(${ROT},${CX},${CY})`}
               opacity={0.18} filter={`url(#${filterId})`}
-              className="transition-all duration-75" />
+              className={!isDragging ? "transition-all duration-75" : ""} />
 
             {/* Progress arc */}
             <circle cx={CX} cy={CY} r={R} fill="none" stroke={`url(#${gradId})`} strokeWidth={7}
               strokeLinecap="round"
               strokeDasharray={`${filled} ${CIRC - filled}`}
               transform={`rotate(${ROT},${CX},${CY})`}
-              className="transition-all duration-75 ease-out" />
+              className={!isDragging ? "transition-all duration-75 ease-out" : ""} />
 
             {/* Knob halo */}
             <circle cx={knob.x} cy={knob.y} r={14} fill={arcColor}
-              opacity={0.15} filter={`url(#${filterId})`} className="transition-all duration-75" />
+              opacity={0.15} filter={`url(#${filterId})`} 
+              className={!isDragging ? "transition-all duration-75" : ""} />
 
             {/* Knob */}
             <circle cx={knob.x} cy={knob.y} r={9} fill="white" stroke={arcColor} strokeWidth={2.5}
               style={{ filter: 'drop-shadow(0 2px 6px rgba(46,91,240,0.35))' }}
-              className="transition-all duration-75" />
-            <circle cx={knob.x} cy={knob.y} r={3.5} fill={arcColor} className="transition-all duration-75" />
+              className={!isDragging ? "transition-all duration-75" : ""} />
+            <circle cx={knob.x} cy={knob.y} r={3.5} fill={arcColor} 
+              className={!isDragging ? "transition-all duration-75" : ""} />
           </svg>
 
           <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none gap-1">

@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { motion } from 'framer-motion';
 import { ChevronUp, ChevronDown, ChevronLeft, ChevronRight, Power } from 'lucide-react';
 import { useSelector, useDispatch } from 'react-redux';

@@ -27,6 +27,7 @@ class ElecWsClient {
 
     this.ws.onopen = () => {
       console.log('[WS] Connected to Electromation Hub');
+      this.listeners.forEach(fn => fn({ type: 'CONNECTED' }));
     };
 
     this.ws.onmessage = (ev) => {
@@ -42,6 +43,7 @@ class ElecWsClient {
 
     this.ws.onclose = () => {
       console.log('[WS] Disconnected');
+      this.listeners.forEach(fn => fn({ type: 'ERROR', message: 'Disconnected' }));
       if (this.shouldReconnect) {
         this.reconnectTimer = setTimeout(() => this.connect(), 3000);
       }

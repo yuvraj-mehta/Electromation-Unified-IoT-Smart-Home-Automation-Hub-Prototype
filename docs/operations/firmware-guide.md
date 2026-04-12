@@ -48,11 +48,26 @@ idf.py build erase-flash flash monitor
 
 ---
 
-## ⚙️ Customizing the GPIO
-If your LED or fan driver is connected to a different pin, you can change it in project configuration. For the fan firmware, use the Kconfig options in **`main/Kconfig.projbuild`**:
+## ⚙️ Technical Internal Logic
 
-```cpp
-CONFIG_FAN_PWM_GPIO
-CONFIG_FAN_PWM_FREQUENCY_HZ
-CONFIG_FAN_PWM_ACTIVE_HIGH
-```
+### Driver Scaling (Matter to Hardware)
+Matter uses a **0-254** range for brightness/speed. Most ESP32 drivers (PWM) use a bit-depth (e.g., 8-bit = 0-255).
+The Electromation firmware uses a `REMAP_TO_RANGE` macro to ensure exact precision:
+- **0% Matter** (0) -> **0% PWM** (0)
+- **100% Matter** (254) -> **100% PWM** (255)
+
+### Safe-Boot Defaults
+For safety (especially with Fans), the firmware defaults to **OFF** upon boot, regardless of the last saved state in NVS. This prevents high-current devices from starting unexpectedly after a power outage.
+
+## 🛠️ Kconfig Customization
+Use `idf.py menuconfig` to customize the behavior without modifying code. Key options are under **"Electromation Configuration"**:
+
+| Option | Default | Description |
+|:---|:---|:---|
+| `CONFIG_FAN_PWM_GPIO` | 2 | The GPIO pin for PWM output. |
+| `CONFIG_FAN_PWM_FREQ` | 5000 | PWM frequency in Hz. |
+| `CONFIG_FAN_ACTIVE_HIGH`| True | Set to false for active-low drivers. |
+| `CONFIG_RESET_BTN_GPIO`| 0 | GPIO for the factory reset button. |
+
+---
+**Next Step**: Learn how the firmware bridges Matter to hardware in the **[Firmware Architecture Deep-Dive](file:///Users/yuvrajmehta/Desktop/home-automation-matter/docs/study-material/09-firmware-architecture.md)**.

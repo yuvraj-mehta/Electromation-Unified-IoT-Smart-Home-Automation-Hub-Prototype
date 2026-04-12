@@ -25,6 +25,7 @@
 
 #include <app/server/CommissioningWindowManager.h>
 #include <app/server/Server.h>
+#include <setup_payload/OnboardingCodesUtil.h>
 
 #ifdef CONFIG_ENABLE_SET_CERT_DECLARATION_API
 #include <esp_matter_providers.h>
@@ -162,6 +163,26 @@ static esp_err_t app_attribute_update_cb(attribute::callback_type_t type, uint16
     return err;
 }
 
+static void log_manual_pairing_code()
+{
+    chip::PayloadContents payload;
+    CHIP_ERROR err = GetPayloadContents(payload, chip::RendezvousInformationFlags(chip::RendezvousInformationFlag::kNone));
+    if (err != CHIP_NO_ERROR) {
+        ESP_LOGE(TAG, "Failed to read Matter setup payload, err:%" CHIP_ERROR_FORMAT, err.Format());
+        return;
+    }
+
+    char pairing_code_buffer[chip::kManualSetupLongCodeCharLength + 1] = {};
+    chip::MutableCharSpan pairing_code(pairing_code_buffer);
+    err = GetManualPairingCode(pairing_code, payload);
+    if (err != CHIP_NO_ERROR) {
+        ESP_LOGE(TAG, "Failed to generate manual pairing code, err:%" CHIP_ERROR_FORMAT, err.Format());
+        return;
+    }
+
+    ESP_LOGI(TAG, "Matter manual pairing code: %s", pairing_code.data());
+}
+
 extern "C" void app_main()
 {
     esp_err_t err = ESP_OK;
@@ -228,6 +249,7 @@ extern "C" void app_main()
     ABORT_APP_ON_FAILURE(err == ESP_OK, ESP_LOGE(TAG, "Failed to start Matter, err:%d", err));
 
     MEMORY_PROFILER_DUMP_HEAP_STAT("matter started");
+    log_manual_pairing_code();
 
     /* Starting driver with default values */
     app_driver_light_set_defaults(light_endpoint_id);

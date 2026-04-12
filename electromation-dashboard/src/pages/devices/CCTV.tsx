@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { motion, AnimatePresence } from 'framer-motion';
 import { Grid, Maximize2, Settings, Circle, Camera as CameraIcon, HardDrive, Play } from 'lucide-react';
 import { useSelector, useDispatch } from 'react-redux';

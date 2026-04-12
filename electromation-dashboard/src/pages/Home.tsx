@@ -217,8 +217,12 @@ export default function Home() {
                         >
                           <div className="flex justify-between items-start">
                             <Icon size={26} strokeWidth={2} className={isOn ? 'text-white' : 'text-gray-600'} />
-                            {/* Power toggle — only for devices with a power feature */}
-                            {getFeature(dev, 'power') && (
+                            {dev.is_online === 0 ? (
+                              <span className="flex items-center gap-1.5 text-[0.625rem] font-bold text-red-500 uppercase tracking-widest bg-red-50 px-2.5 py-1 rounded-full border border-red-100 shadow-sm">
+                                <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+                                Offline
+                              </span>
+                            ) : getFeature(dev, 'power') ? (
                               <motion.button
                                 onClick={e => handlePowerToggle(e, dev)}
                                 whileTap={{ scale: 0.9 }}
@@ -230,7 +234,7 @@ export default function Home() {
                                   className="w-4 h-4 rounded-full bg-white shadow-sm"
                                 />
                               </motion.button>
-                            )}
+                            ) : null}
                           </div>
                           <div className="mt-8">
                             <h3 className={`font-semibold text-base mb-0.5 ${isOn ? 'text-white' : 'text-gray-900'}`}>{dev.name}</h3>
