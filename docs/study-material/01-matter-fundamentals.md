@@ -5,7 +5,7 @@ To understand how the Electromation Hub communicates with hardware, you must fir
 ## 1. The Hierarchy
 Matter devices are structured in a tree-like hierarchy:
 
-- **Node**: A physical device (e.g., an ESP32 light bulb or this Hub). Each node has a unique `NodeID`.
+- **Node**: A physical device (e.g., an ESP32 light light or this Hub). Each node has a unique `NodeID`.
 - **Endpoint**: A logical component within a node. 
     - *Example*: A multi-gang switch is **one Node** with **multiple Endpoints** (EP1, EP2, etc.).
     - **Endpoint 0** is special: It is the "Root Node" used for diagnostics and networking. The Hub skips this for UI controls.

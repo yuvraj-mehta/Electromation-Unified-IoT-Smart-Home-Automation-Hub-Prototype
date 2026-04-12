@@ -1,0 +1,37 @@
+% ============================================================
+% diagrams/state.tex — Device Lifecycle State Diagram
+% ============================================================
+\usetikzlibrary{automata, arrows.meta, positioning}
+
+\begin{tikzpicture}[
+  ->, >=Latex,
+  shorten >=1pt,
+  auto,
+  node distance=4cm,
+  state/.style={draw, circle, minimum size=2.2cm, text centered,
+                font=\small, fill=blue!10},
+  initial state/.style={state, fill=green!15},
+  final state/.style={state, fill=red!15, double},
+  font=\small,
+  scale=0.9, transform shape
+]
+
+\node[initial state, initial above] (unregistered) at (0, 0)         {Unregistered};
+\node[state]                        (commissioning) at (5, 0)         {Commissioning};
+\node[state]                        (online)        at (10, 0)        {Online};
+\node[state]                        (controlled)    at (10, -3.5)     {Controlled};
+\node[state]                        (offline)       at (5, -3.5)      {Offline};
+\node[final state]                  (decommissioned) at (0, -3.5)    {Decommissioned};
+
+% Transitions
+\draw (unregistered)  -- node[above]{\scriptsize User submits pairing code}    (commissioning);
+\draw (commissioning)  -- node[above]{\scriptsize BLE/CASE handshake success}  (online);
+\draw (commissioning)  -- node[right]{\scriptsize Timeout / pairing fails}     (unregistered);
+\draw (online)         -- node[right]{\scriptsize User sends command}           (controlled);
+\draw (controlled)     -- node[below]{\scriptsize Command processed; idle}      (online);
+\draw (online)         -- node[below]{\scriptsize Device unreachable}           (offline);
+\draw (offline)        -- node[above]{\scriptsize Device reconnects}            (online);
+\draw (offline)        -- node[below]{\scriptsize User removes device}          (decommissioned);
+\draw (online)         -- node[left, bend right=20]{\scriptsize User removes}  (decommissioned);
+
+\end{tikzpicture}

@@ -2,7 +2,7 @@
  * src/api/matter.api.ts
  *
  * Client for the Matter proxy endpoints on electromation-server.
- * All calls are proxied server-side to the matter-server on :5001.
+ * All calls are routed via the Electromation Hub (Port 5002), which proxies to the low-level matter-server.
  */
 
 import { api } from './client';

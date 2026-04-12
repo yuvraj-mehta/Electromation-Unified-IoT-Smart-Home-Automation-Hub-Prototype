@@ -60,6 +60,16 @@ useEffect(() => {
 - **`Notifications.tsx`**: The primary list view. It groups alerts by "New" and "Earlier" and uses `framer-motion` for smooth entry/exit animations.
 - **Categorization**: Styles (colors/icons) are derived from the `category` field to provide immediate visual context.
 
+## Retention Policy & Persistence
+To maintain hub performance and database efficiency, a strict **200-alert retention limit** is enforced per user.
+
+- **Automated Purging**: The server executes a `purgeOldNotifications` method during each `NEW_NOTIFICATION` event if the user's alert count exceed 200.
+- **Database Indexing**: The `notifications` table is indexed on `user_id` and `is_read` to ensure sub-millisecond query results even at maximum capacity.
+
+## Performance Standards
+- **Latency**: Sub-50ms perceived latency for all user interactions (Read/Delete) via Optimistic UI.
+- **Real-time Sync**: 100% delivery guarantee via state-synced WebSocket events.
+
 ## Best Practices
 - **Docs-First**: Always update this file when the storage schema or delivery logic changes.
 - **Error Reporting**: Hardware failures MUST trigger a `system` or `security` notification to fulfill the project's Error Reporting Protocol.

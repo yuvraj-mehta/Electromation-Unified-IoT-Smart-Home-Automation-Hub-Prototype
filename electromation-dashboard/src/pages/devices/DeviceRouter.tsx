@@ -1,12 +1,14 @@
 /**
  * DeviceRouter — routes to the correct device detail page based on device.type.
  *
- * Server-wired (Phase 1 - LIVE):
- *   light  → Light.tsx (power + brightness + color)
+ * Server-wired (Phase 1 & 2 - LIVE):
+ *   light    → Light.tsx (power + brightness + color)
+ *   fan      → Fan.tsx (power + speed)
+ *   switches → Switches.tsx (power)
  *
- * Future Work (Phase 2 — not yet implemented in server):
- *   fan, tv, router, curtains, lock, sprinkler, cctv, switches
- *   → DevicePlaceholder until Phase 2 server support lands
+ * Future Work (Phase 3+):
+ *   tv, router, curtains, lock, sprinkler, cctv
+ *   → DevicePlaceholder until extended ecosystem expansion
  */
 import { useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
@@ -28,7 +30,7 @@ export default function DeviceRouter() {
     return <DevicePlaceholder deviceName="Device not found" />;
   }
 
-  // Phase 1 — only lights are fully wired
+  // Phase 1 & 2 — Baseline hardware support
   if (device.type === 'light') {
     return <Light deviceId={device.id} />;
   }

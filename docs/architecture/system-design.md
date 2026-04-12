@@ -14,7 +14,7 @@ The Electromation Hub is a local-first, Matter-protocol focused smart home platf
 │   React (Vite) / TypeScript / Redux Toolkit / Framer Motion        │
 │   HTTP (Axios/Fetch)      │  WebSocket (Native Client)             │
 └──────────────────┬────────────────────────────────────────────────┘
-                   │ REST (port 5001) + Live WS
+                   │ REST (port 5002) + Live WS
 ┌──────────────────▼────────────────────────────────────────────────┐
 │                   Express Server  (Hub Backend)                    │
 │                                                                    │
@@ -57,6 +57,16 @@ The Electromation Hub is a local-first, Matter-protocol focused smart home platf
 
 ---
 
+## ⚡ Hardened Boot Lifecycle
+
+The Electromation Hub implements a **Parallel Boot Sequence** to maximize availability:
+
+1. **Phase A (Immediate)**: The Express server and WebSocket gateway start instantly. 
+2. **Phase B (Background)**: The Matter SDK stack initializes (`initMatter`).
+3. **Readiness Middleware**: Any API requests to device-control endpoints during Phase B receive a `503 Service Unavailable` with a `Retry-After` header. This ensures the UI can show a "Hub is starting..." state rather than appearing broken.
+
+---
+
 ## 🔌 Matter Device Ecosystem (Primary)
 
 The Electromation Hub currently provides first-class support for the following Matter device types. These are fully tested and integrated with the dashboard's circular control systems.
@@ -65,6 +75,16 @@ The Electromation Hub currently provides first-class support for the following M
 | :--- | :--- | :--- | :--- |
 | **Light** | `power`, `brightness`, `color` | `OnOff`, `LevelControl`, `ColorControl` | `BrightnessDial` |
 | **Fan** | `power`, `speed` | `OnOff`, `LevelControl` (Mapped) | `SpeedDial` |
+
+---
+
+## ⚡ Hardware Abstraction & Protocol Mapping
+
+The Hub provides a compatibility layer that maps generic Matter clusters to specialized UI components based on the logical type of the device:
+
+- **Fan Speed Mapping**: If a device is categorized as a `Fan`, the Hub maps the `LevelControl` cluster (common in simple PWM fans) to the **SpeedDial** component rather than a generic slider. 
+- **Discrete Presets**: The backend scales Matter's 0-254 range into the discrete steps (Low, Med, High) required by the `SpeedDial` UI.
+- **Hardware Limitations**: Some example firmware (e.g., `dimmable_light`) may only support a subset of clusters (OnOff/Level) even if the Hub is wired for higher-order features like RGB color. In these cases, the Hub remains ready but the hardware will not react to unsupported trait commands.
 
 ---
 
@@ -91,6 +111,17 @@ The following integrations are part of the extended roadmap and may be moved to 
 - **JWT Strategy**: Short-lived (15 min) access tokens and long-lived (365 day) refresh tokens.
 - **WebSocket Auth**: The access token is passed as a query parameter during the initial handshake.
 - **Privacy**: The WebSocket gateway uses `sendToUser` to ensure notifications and account-specific events are never broadcast globally to other sessions.
+
+---
+
+## 🛡️ Platform Hardening (Ver 2.5)
+
+- **Atomic Shutdown**: Implemented `SIGINT`/`SIGTERM` handlers to gracefully close SQLite connections and prune high-frequency WebSocket buffers, preventing WAL-page corruption.
+- **Log Masking**: Custom Morgan sanitizers redact sensitive `?token=...` values from query strings in console logs.
+- **WebSocket Guardrails**:
+  - **Payload Capping**: Max 10KB to prevent event-loop freezing.
+  - **Proactive Heartbeat**: Server-initiated pings every 30s to detect and prune "Zombie" clients.
+- **Notification Retention**: Automated background pruning limits alert history to the **latest 200 notifications** per user.
 
 ---
 

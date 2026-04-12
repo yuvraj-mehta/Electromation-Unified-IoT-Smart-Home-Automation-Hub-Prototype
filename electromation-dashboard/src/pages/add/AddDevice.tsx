@@ -249,7 +249,7 @@ export default function AddDevice() {
                   Device Name <span className="text-red-400">*</span>
                 </label>
                 <input type="text" value={deviceName} onChange={e => setDeviceName(e.target.value)}
-                  placeholder="e.g., Ceiling Bulb"
+                  placeholder="e.g., Ceiling Light"
                   className="w-full bg-transparent border border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 rounded-xl px-4 py-3 text-[0.9375rem] text-gray-900 placeholder-gray-400 outline-none transition-all" />
               </div>
               <div>
@@ -301,7 +301,7 @@ export default function AddDevice() {
                   <div>
                     <p className="text-blue-700 font-semibold text-[0.875rem]">Where to find the pairing code</p>
                     <p className="text-blue-600 text-[0.8125rem] mt-0.5 leading-relaxed">
-                      Check the label on your bulb's box or the sticker on the device itself. It's an 11-digit number (e.g. <span className="font-mono font-bold">20202021070</span>).
+                      Check the label on your light's box or the sticker on the device itself. It's an 11-digit number (e.g. <span className="font-mono font-bold">20202021070</span>).
                     </p>
                   </div>
                 </div>

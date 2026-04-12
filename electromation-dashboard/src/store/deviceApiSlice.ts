@@ -7,7 +7,7 @@
  * FUTURE WORK (Phase 2):
  *   - Fan, TV, Lock, Curtains, CCTV, Router, Sprinkler device types
  *     (server currently only supports 'light'. Other types display as
- *      DevicePlaceholder with a "Coming Soon" badge)
+ *      DevicePlaceholder with a Phase 3/5 Backlog status)
  */
 
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
@@ -109,6 +109,21 @@ const deviceApiSlice = createSlice({
     removeDevice: (state, a: PayloadAction<string>) => {
       delete state.devices[a.payload];
     },
+    /** Delta update for a single feature (Audit 2.0 optimization) */
+    wsUpdateFeature: (
+      state,
+      action: PayloadAction<{ deviceId: string; featureId: string; value: string; last_updated: string }>,
+    ) => {
+      const dev = state.devices[action.payload.deviceId];
+      if (dev && dev.features) {
+        const feature = dev.features.find(f => f.id === action.payload.featureId);
+        if (feature) {
+          feature.current_value = action.payload.value;
+          feature.last_updated = action.payload.last_updated;
+        }
+        dev.is_online = 1; // Any update implies online
+      }
+    },
   },
   extraReducers: (b) => {
     // fetchDevices
@@ -139,5 +154,5 @@ const deviceApiSlice = createSlice({
   },
 });
 
-export const { wsUpdateDevice, setWsConnected, upsertDevice, removeDevice } = deviceApiSlice.actions;
+export const { wsUpdateDevice, wsUpdateFeature, setWsConnected, upsertDevice, removeDevice } = deviceApiSlice.actions;
 export default deviceApiSlice.reducer;

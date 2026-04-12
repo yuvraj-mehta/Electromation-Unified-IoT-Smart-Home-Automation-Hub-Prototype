@@ -6,20 +6,36 @@ This document provides a high-fidelity breakdown of the development phases requi
 
 ## Phase 2: Core Hub Expansion (Fans)
 **Goal**: Finalize 100% functional parity for core devices and establish the "Visual Excellence" UI standard.
-**Status**: 🏗️ Architectural Prep (Phase 1 wired; Phase 2 gaps identified)
+**Status**: ✅ COMPLETED
 
-### 🌀 2.1 Native Fan Control
+### 🌀 2.1 Native Fan Control & Interactive Dials
 - **Standardize Fan Speeds (Backend)**: 
   - Change `type: 'brightness'` to `type: 'speed'` in `device_features` templates.
   - Implement PWM scaling: Map backend value (0-100) to Matter `LevelControl` (0-254).
-- **Dedicated Speed UI (Frontend)**:
-  - Build `SpeedDial.tsx`: A circular dial optimized for discrete step control (Off, Low, Med, High, Max).
-  - **Local Optimistic State**: Decouple local rendering state from Redux and sync only upon debounced completion.
+- **Dedicated Speed & Brightness UI (Frontend)**:
+  - **SpeedDial.tsx**: A circular dial optimized for discrete step control (Off, Low, Med, High, Max).
+  - **ColorPickerCard.tsx**: High-fidelity interactive color wheel with local optimistic state.
+  - **Atmospheric UI**: Standardized 500ms smooth light/fan transitions across the entire dashboard.
+  - **Debouncing Layer**: Integrated 50ms pulse-check interaction for all high-frequency slider updates.
+
+### 🛡️ Architectural Hardening Milestone (Ver. 2.5)
+- **Parallel Boot Sequence**: Decoupled Matter initialization from Express startup for zero startup lag (503 readiness middleware).
+- **Atomic Persistence**: Implemented explicit SQLite connection management and transaction-wrapped commissioning to prevent corruption.
+- **Security & Privacy**: Masked security tokens in logs and implemented 10KB WebSocket payload caps to prevent DDoS/V8 freezes.
+- **Sync on Delete**: Finalized real-time `DEVICE_DELETED` WebSocket broadcast.
+- **Atomic Shutdown**: Implemented `process.on` handlers for graceful database closing and WebSocket pruning.
 
 ---
 
-## Phase 3: Hub Intelligence & Insights (Data Focus)
-**Goal**: Transform the hub from a remote control to an intelligent home assistant by quantifying usage and providing energy insights.
+### ⚡ Phase 2.5 Hardware Integrity (Ver 2.5 Hardened)
+- **🎨 Color Temperature (CCT)**: Support for Tunable White (2700K - 6500K) finalized in core logic.
+- **🔌 Multi-Gang Realignment**: Support for multi-relay hardware (e.g. 2nd switch on a single node) implemented and verified.
+- **🌀 Fan Performance**: Native PWM scaling and SpeedDial presets hardened.
+
+---
+
+## Phase 3: Energy Insights & Hub Intelligence
+**Goal**: Transform the hub from a remote control to an intelligent home assistant.
 
 ### ⚡ 3.1 The Statistics Engine
 - **Background Logging Service**:
@@ -75,14 +91,41 @@ This document provides a high-fidelity breakdown of the development phases requi
 ## Phase 6: Visual Excellence & UI Polish
 **Goal**: Elevate the user experience with high-fidelity components and interactive performance optimizations.
 
-### ✨ 6.1 Premium Controls & Haptics
-- **Color Picker Implementation**:
-  - Build a high-fidelity interactive color wheel/swatch component for `Light.tsx`.
-  - Wire to existing `ColorControl` Matter backend.
-  - **Must Implement Debouncing**: Ensure a strict 50ms interval pulse-check interaction for high-frequency slider updates to avoid overwhelming the Matter network.
-  - **Local Optimistic State**: Manage color selections locally and sync to Redux only upon debounced network transmission.
-- **Haptic UI Components**:
-  - Finalize `SpeedDial.tsx` and core hub toggles with premium micro-animations (Framer Motion).
+### ✨ 6.1 Premium Haptics & Visual Effects
+- **Micro-Animations**:
+  - Implement framer-motion based transitions for all page entries and exit.
+- **Dynamic Icons**:
+  - SVG components that reflect hardware state (e.g. spinning fan icon, glowing light).
+
+---
+
+## Phase 7: Precision Sensing & Environmental Intelligence
+**Goal**: Integrate comprehensive environmental monitoring and establish the foundation for event-driven automation.
+
+### 🌡️ 7.1 Environmental Monitoring (Climatic)
+- **Temperature & Humidity**:
+  - Implement full support for Matter `TemperatureMeasurement` and `RelativeHumidityMeasurement` clusters.
+  - **Dashboard Cards**: Design high-density "Sensor Chips" for the Home view to show ambient conditions at a glance.
+  - **Historical Graphs**: Integrate `Statistics.tsx` with sensor logs to visualize 24h temperature trends.
+- **Atmospheric Pressure**: Support for `PressureMeasurement` for localized weather insights.
+
+### 🏃 7.2 Safety & Occupancy Sensing
+- **Occupancy & Motion**:
+  - Support for Matter `OccupancySensing` (PIR/Ultrasonic/Microwave).
+  - **Instant Notifications**: Trigger high-priority push notifications (via `notification.service.js`) when motion is detected in "Away Mode."
+- **Contact Sensors (Doors/Windows)**:
+  - Support for `BooleanState` cluster (Contact/No Contact).
+  - Visualization: Real-time map view of open entry points in the home.
+
+### 🍃 7.3 Air Quality & Health
+- **CO2 and VOC Monitoring**: 
+  - Support for `CarbonDioxideMeasurement` and `TotalVolatileOrganicCompounds` clusters.
+  - **Alert Thresholds**: User-programmable yellow/red zones for unhealthy indoor environments.
+
+### 🤖 7.4 Trigger Foundations
+- **Event-Driven Hub**:
+  - Create a "Rules Engine" core that evaluates sensor states to trigger device actions (e.g., "If Temperature > 28°C AND Room is Occupied -> Turn ON Fan").
+
 
 ## 🧪 Future Research & Intelligent Pairing
 *Ideas currently under investigation for later implementation.*

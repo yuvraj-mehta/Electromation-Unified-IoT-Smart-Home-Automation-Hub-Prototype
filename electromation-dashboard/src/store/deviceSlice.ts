@@ -13,7 +13,7 @@ export interface NotificationItem {
     | "zap"
     | "wifi"
     | "fan"
-    | "lightbulb"
+    | "light"
     | "droplets";
   color: string;
   bg: string;

@@ -1,0 +1,27 @@
+% ============================================================
+% util.tex — Shared LaTeX utility macros
+% Electromation Smart Hub — Minor Project Report
+% NIT Patna, Dept. of CSE, B.Tech. 2026
+% ============================================================
+
+% \fakesection{Title}
+% Adds an unnumbered section to the Table of Contents
+% without printing a section heading on the page.
+\newcommand{\fakesection}[1]{%
+  \sectionmark{#1}%
+  \addcontentsline{toc}{section}{- #1}%
+}
+
+% \literaturereview{Author & Year}{Focus Area}{Method/Platform}
+%                 {Key Contribution}{Limitation}{Our Relevance}
+% Produces a single row in the 6-column literature review table.
+% NOTE: The enclosing tabular environment must have 6 columns.
+\newcommand{\literaturereview}[6]{%
+  \footnotesize #1 &
+  \footnotesize #2 &
+  \footnotesize #3 &
+  \footnotesize #4 &
+  \footnotesize #5 &
+  \footnotesize #6 \\
+  \hline
+}

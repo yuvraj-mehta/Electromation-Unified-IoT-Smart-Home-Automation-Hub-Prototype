@@ -23,6 +23,9 @@ export default function ColorPickerCard({ deviceId }: ColorPickerProps) {
   useEffect(() => {
     // Only sink the value when the user isn't actively changing the color
     setLocalColor(storeValue);
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
   }, [storeValue]);
 
   const handleColorChange = (color: string) => {

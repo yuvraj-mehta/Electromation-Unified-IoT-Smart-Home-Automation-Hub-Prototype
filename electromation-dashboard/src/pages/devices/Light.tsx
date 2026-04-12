@@ -1,16 +1,16 @@
 /**
- * Light.tsx — Phase 1 device page, server-wired.
+ * Light.tsx — Phase 1 & 2 device page, server-wired.
  *
  * Implemented (LIVE):
  *   ✅ Power (on/off) via PowerSwitchCard
  *   ✅ Brightness (0-100%) via BrightnessDial
+ *   ✅ Color (RGB Picker) via ColorPickerCard
+ *   ✅ Scene Modes (Integrated Preset Logic)
  *   ✅ Real-time state from WebSocket
  *
- * Future Work (Phase 2):
- *   🔜 Color picker — server supports it (#rrggbb feature),
- *      but no color picker UI component built yet.
- *      Scene presets currently set brightness locally only —
- *      will trigger actual API calls in Phase 2.
+ * Performance:
+ *   - Atmospheric 500ms transitions on all commands.
+ *   - 50ms debounced interaction layer for dials and pickers.
  */
 import { useSelector, useDispatch } from 'react-redux';
 import type { AppDispatch, RootState } from '../../store/store';

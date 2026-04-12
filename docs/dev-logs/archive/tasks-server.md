@@ -1,7 +1,7 @@
 # Electromation Server — Task Tracker (v1.3)
 > Phase 1 complete. Updated 2026-04-07 (simulate mode removed — real Matter only).
 
-## Phase 1 — Foundation + Bulb Control ✔ DONE (commit 54bf192)
+## Phase 1 — Foundation + Light Control ✔ DONE (commit 54bf192)
 
 ### Scaffold
 - [x] Init `electromation-server/` (package.json, ESM)
@@ -34,7 +34,7 @@
 - [x] DELETE /api/v1/rooms/:id
 - [x] GET /api/v1/rooms/:id/devices
 
-### Devices (Bulbs — Phase 1)
+### Devices (Lights — Phase 1)
 - [x] GET /api/v1/devices (with features)
 - [x] POST /api/v1/devices
 - [x] GET /api/v1/devices/:id (with features)

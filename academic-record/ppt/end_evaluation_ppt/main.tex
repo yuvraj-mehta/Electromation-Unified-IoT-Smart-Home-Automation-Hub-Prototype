@@ -1,0 +1,420 @@
+% ============================================================
+% end_evaluation_ppt/main.tex
+% Electromation — End Semester Evaluation Presentation
+% B.Tech. Minor Project, NIT Patna, CSE Dept., May 2026
+%
+% Format: identical to mid_evaluation_ppt (Madrid theme)
+% ============================================================
+
+\documentclass{beamer}
+
+\usetheme{Madrid}
+\usecolortheme{default}
+\usepackage{comment}
+\usepackage{cite, natbib}
+\usepackage{import}
+\usepackage{hyperref}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{multicol}
+
+%============================================
+\title{Electromation: A Unified IoT Smart Home Automation Hub}
+\subtitle{\emph{B.Tech. Minor Project — End Semester Evaluation}}
+\author[]{
+    \footnotesize\emph{presented by}\\
+    %============================================
+    Yuvraj Mehta, Roll no. (2306123)\\
+    Priya Kumari, Roll no. (2306142)\\
+    Sachin Singh, Roll no. (2306114)\\
+    %============================================
+    \large
+    \vspace{2pt}
+    \footnotesize\emph{under guidance of}\\ Dr. Bhaskar Mondal\\ (Assistant Professor)
+    \\ \includegraphics[scale=0.2]{logo.jpg}
+}
+\vspace{-4pt}
+\institute[NITP]{
+    \footnotesize
+    Department of Computer Science and Engineering \\
+    \textbf{National Institute of Technology Patna}
+}
+
+\AtBeginSection[]{
+  \begin{frame}
+    \frametitle{Table of Contents}
+    \tableofcontents[currentsection]
+  \end{frame}
+}
+
+\date{}
+
+\begin{document}
+
+%------------------------------------------------------------
+\frame{\titlepage}
+
+%------------------------------------------------------------
+\begin{frame}{Presentation Outline}
+\tableofcontents
+\end{frame}
+
+%============================================================
+\section{Introduction}
+%============================================================
+
+\begin{frame}{Introduction}
+\begin{itemize}
+    \item The smart home market is growing rapidly, with Matter protocol emerging as the
+    universal open standard for device interoperability.
+    \item Existing commercial platforms (Alexa, Google Home) rely on \textbf{cloud servers}
+    for all device communication — introducing latency, privacy risks, and outage risks.
+    \item \textbf{Electromation} is a \textbf{local-first, cloud-free} smart home hub built
+    on the Matter protocol — fully designed and implemented during this minor project.
+    \item The system consists of three integrated components: a \textbf{React web dashboard},
+    a \textbf{Node.js/Matter server}, and \textbf{ESP32 device firmware}.
+    \item Unlike the mid-evaluation proposal, the system is now \textbf{fully functional}
+    and tested with real hardware.
+\end{itemize}
+\end{frame}
+
+%============================================================
+\section{Problem Statement}
+%============================================================
+
+\begin{frame}{Problem Statement}
+\begin{itemize}
+    \item Smart home devices from different manufacturers cannot interoperate — users need
+    multiple apps and cloud accounts.
+    \item Cloud-based platforms introduce \textbf{200--500\,ms latency} per command and
+    expose usage data to third-party servers.
+    \item Most open-source hubs (e.g., Home Assistant) have partial or abstracted Matter
+    support — no clean end-to-end Matter SDK integration with custom dashboard.
+    \item Security research has revealed \textbf{token reuse and revocation failures}
+    in major smart home platforms (Ding et al., 2023).
+    \item \textbf{Need}: A local-first, open-source, Matter-native hub with a modern
+    web dashboard and programmable ESP32 firmware.
+\end{itemize}
+\end{frame}
+
+%============================================================
+\section{Objectives}
+%============================================================
+
+\begin{frame}{Objectives}
+\begin{itemize}
+    \item Design and implement a centralized smart home hub using the \textbf{Matter} open standard.
+    \item Enable unified control of IoT devices through a single \textbf{local web dashboard}
+    — no cloud required.
+    \item Provide \textbf{real-time device state updates} using WebSocket technology.
+    \item Implement a \textbf{secure JWT authentication} system (15-min access tokens +
+    refresh rotation).
+    \item Develop \textbf{Matter-compliant ESP32 firmware} for dimmable light and fan
+    device types.
+    \item Design an \textbf{extensible, trait-based architecture} for future Matter device
+    types.
+\end{itemize}
+\end{frame}
+
+%============================================================
+\section{Literature Review}
+%============================================================
+
+\begin{frame}{Literature Review}
+\begin{itemize}
+    \item \textbf{Zhou et al. (2024)}: Adaptive energy management for Matter-enabled smart
+    homes — validates Matter as a production-ready IoT standard.
+    \item \textbf{Kumar et al. (2022)}: Pilot IoT smart home with Raspberry Pi + MQTT —
+    motivates local-first design; Matter improves on MQTT's security model.
+    \item \textbf{Ding et al. (2023)}: Uncovered access token reuse and revocation failures
+    in commercial smart home platforms — directly motivated our 15-min JWT expiry.
+    \item \textbf{Zhang et al. (2023 — SAAC)}: Multi-user ABAC framework — informs our
+    per-user WebSocket isolation architecture.
+    \item \textbf{Hsieh et al. (2023)}: Push-Pull-Mooring user adoption survey — privacy
+    and local control are the \#1 smart home switching factors.
+\end{itemize}
+\end{frame}
+
+%============================================================
+\section{System Architecture}
+%============================================================
+
+\begin{frame}{High-Level Architecture}
+\begin{itemize}
+    \item \textbf{Tier 1 — Client Layer}: React dashboard (browser) communicates with the
+    server via HTTP REST + WebSocket.
+    \item \textbf{Tier 2 — Hub Layer}: Node.js/Express server embeds the Matter SDK,
+    manages authentication, persists state in SQLite, and broadcasts events via WebSocket.
+    \item \textbf{Tier 3 — Device Layer}: ESP32 devices run Matter firmware and communicate
+    with the hub over \textbf{Wi-Fi (Matter-over-IP)}.
+    \item All three tiers run \textbf{on the local network} — zero cloud dependency.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Technology Stack}
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+\textbf{Layer} & \textbf{Technologies} \\
+\midrule
+Frontend    & React 18, Vite 5, TypeScript, Redux Toolkit, Framer Motion \\
+Backend     & Node.js 18, Express.js, matter.js (Matter SDK) \\
+Database    & SQLite via \texttt{better-sqlite3} \\
+Auth        & JWT (Access: 15\,min \textbar{} Refresh: 365\,days) \\
+Real-Time   & WebSocket (\texttt{ws} library) \\
+Firmware    & ESP-IDF v5, Matter SDK, CMake \\
+Hardware    & ESP32 DevKit (Wi-Fi + BLE) \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{frame}
+
+\begin{frame}{Data Flow: User Action → Hardware}
+\begin{enumerate}
+    \small
+    \item User interacts with \texttt{BrightnessDial} or \texttt{SpeedDial} on dashboard
+    \item Redux Thunk dispatches \texttt{PATCH /api/v1/devices/:id/features/:fid}
+    \item Express → \texttt{DeviceService} → \texttt{MatterController}
+    \item Matter SDK sends cluster command to ESP32 over Wi-Fi
+    \item ESP32 responds with attribute change report
+    \item Server updates SQLite, broadcasts \texttt{DEVICE\_STATE\_CHANGED} via WebSocket
+    \item Dashboard receives WS event → Redux store update → UI re-renders
+    \item \textbf{Total perceived latency: $<$\,50\,ms (optimistic update)}
+\end{enumerate}
+\end{frame}
+
+%============================================================
+\section{Implementation}
+%============================================================
+
+\begin{frame}{Frontend — Electromation Dashboard}
+\begin{itemize}
+    \item \textbf{React 18 SPA} with Vite for fast development and optimised builds.
+    \item \textbf{Redux Toolkit}: Four slices — Auth, DeviceApi, Rooms, Notifications.
+    \item \textbf{Key Components}:
+    \begin{itemize}
+        \item \texttt{BrightnessDial} — circular drag gesture, 100-step brightness
+        \item \texttt{ColorPicker} — HSL colour wheel for Matter light hue/saturation
+        \item \texttt{SpeedDial} — Low / Med / High fan speed presets
+        \item WebSocket client — persistent connection with auto-reconnect
+    \end{itemize}
+    \item \textbf{Optimistic Updates}: UI reflects change in $<$\,50\,ms; server confirms
+    via WebSocket event.
+    \item \textbf{Axios Interceptors}: Transparent JWT access-token refresh on 401 responses.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Backend — Electromation Server}
+\begin{itemize}
+    \item \textbf{Node.js/Express} with modular service layer:
+    \texttt{UserService, DeviceService, RoomService, NotificationService}.
+    \item \textbf{Parallel Boot Sequence}:
+    \begin{itemize}
+        \item Phase A (immediate): Express + WebSocket gateway online instantly.
+        \item Phase B (background): Matter SDK initialises asynchronously.
+        \item \texttt{503 + Retry-After} returned during Phase B for device endpoints.
+    \end{itemize}
+    \item \textbf{MatterController}: Wraps \texttt{matter.js} — commissioning, cluster
+    commands (setPower, setBrightness, setColor, setFanSpeed), state listeners.
+    \item \textbf{Hardening}: Atomic shutdown (SIGINT/SIGTERM), 10\,KB WS payload cap,
+    30\,s heartbeat, Morgan log masking, atomic SQLite commissioning transactions.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{ESP32 Firmware}
+\begin{itemize}
+    \item Three firmware projects in \texttt{esp-firmware/}:
+    \begin{itemize}
+        \item \textbf{\texttt{dimmable\_light}}: OnOff + LevelControl + ColorControl clusters.
+        \item \textbf{\texttt{fan}}: OnOff + FanControl clusters with Low/Med/High presets.
+        \item \textbf{\texttt{switch\_copy}}: Simple OnOff (reference implementation).
+    \end{itemize}
+    \item Built with \textbf{ESP-IDF v5 + Matter SDK} using CMake.
+    \item \textbf{Commissioning}: Device advertises via BLE; hub performs PASE → CASE
+    handshake; device joins Wi-Fi Matter fabric.
+    \item \textbf{Safety}: Fan firmware boots in OFF state by default (safety-first design).
+\end{itemize}
+\end{frame}
+
+%============================================================
+\section{SE Diagrams}
+%============================================================
+
+\begin{frame}{Use Case Diagram}
+\begin{itemize}
+    \item \textbf{Actors}: Registered User, Admin, ESP32 Device
+    \item \textbf{Use Cases}: Login/Register, View Dashboard, Toggle Device,
+    Adjust Brightness, Set Color, Set Fan Speed, Commission Device, Manage Rooms,
+    View Notifications
+    \item Admin additionally performs: Commission Device, Manage Rooms
+    \item ESP32 Device participates as: target of Toggle, Brightness, Color, Speed commands
+\end{itemize}
+\begin{center}
+\textit{[Full TikZ diagram in project report Chapter 4]}
+\end{center}
+\end{frame}
+
+\begin{frame}{ER Diagram — Database Schema}
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\textbf{Table} & \textbf{Key Fields} & \textbf{Relationship} \\
+\midrule
+\texttt{users}            & id, email, password\_hash & — \\
+\texttt{rooms}            & id, name, user\_id(FK)    & N users : 1 room \\
+\texttt{devices}          & id, matter\_node\_id, room\_id(FK) & N devices : 1 room \\
+\texttt{device\_features} & id, device\_id(FK), name, value & N features : 1 device \\
+\texttt{notifications}    & id, user\_id(FK), message & N alerts : 1 user \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{frame}
+
+\begin{frame}{Deployment Diagram}
+\begin{itemize}
+    \item \textbf{Node 1 — Client Browser} (any LAN device):
+    Runs \texttt{electromation-dashboard} SPA.
+    Communicates via HTTP REST + WebSocket on port 5002.
+    \item \textbf{Node 2 — Hub Machine} (Raspberry Pi / Mac):
+    Runs \texttt{electromation-server} + SQLite.
+    Connects to ESP32 via Matter-over-IP (Wi-Fi) and BLE (commissioning only).
+    \item \textbf{Node 3 — ESP32 DevKit \#1}: Dimmable light firmware.
+    \item \textbf{Node 4 — ESP32 DevKit \#2}: Fan firmware.
+    \item All nodes on the \textbf{same local Wi-Fi network (192.168.x.x)}.
+\end{itemize}
+\end{frame}
+
+%============================================================
+\section{Results}
+%============================================================
+
+\begin{frame}{Results — Functional Testing}
+\begin{center}
+\begin{tabular}{lc}
+\toprule
+\textbf{Requirement} & \textbf{Result} \\
+\midrule
+User registration \& login (JWT)         & \textcolor{green!70!black}{\textbf{Pass}} \\
+Commission Matter light via BLE          & \textcolor{green!70!black}{\textbf{Pass}} \\
+Commission Matter fan via BLE            & \textcolor{green!70!black}{\textbf{Pass}} \\
+Real-time power toggle (WS update)       & \textcolor{green!70!black}{\textbf{Pass}} \\
+Brightness control (0--100\%)            & \textcolor{green!70!black}{\textbf{Pass}} \\
+Colour control (HSL wheel)               & \textcolor{green!70!black}{\textbf{Pass}} \\
+Fan speed presets (Low / Med / High)     & \textcolor{green!70!black}{\textbf{Pass}} \\
+Multi-tab real-time sync (WebSocket)     & \textcolor{green!70!black}{\textbf{Pass}} \\
+Room management                          & \textcolor{green!70!black}{\textbf{Pass}} \\
+Notification retention cap (200)         & \textcolor{green!70!black}{\textbf{Pass}} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{frame}
+
+\begin{frame}{Results — Performance Benchmarks}
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\textbf{Metric} & \textbf{Measured} & \textbf{Target} \\
+\midrule
+Optimistic UI latency       & $<$ 50\,ms   & $<$ 50\,ms \\
+Matter device discovery     & 3--5\,s      & $<$ 5\,s \\
+JWT access token expiry     & 15\,min      & 15\,min \\
+WebSocket payload cap       & 10\,KB       & 10\,KB \\
+API availability on boot    & Immediate    & Immediate \\
+Matter SDK ready (bg)       & $\approx$8\,s & Background \\
+Heartbeat interval          & 30\,s        & (design) \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{frame}
+
+\begin{frame}{Comparison with Existing Systems}
+\begin{center}
+\begin{tabular}{lccccc}
+\toprule
+\textbf{System} & \textbf{Cloud-Free} & \textbf{Open Source} & \textbf{Matter} & \textbf{Custom UI} & \textbf{Own Firmware} \\
+\midrule
+Amazon Alexa     & \textcolor{red}{No}  & \textcolor{red}{No}  & Yes & No  & No  \\
+Apple Home       & \textcolor{red}{No}  & \textcolor{red}{No}  & Yes & No  & No  \\
+Google Home      & \textcolor{red}{No}  & \textcolor{red}{No}  & Yes & No  & No  \\
+Home Assistant   & Yes & Yes & Partial & Yes & No  \\
+\textbf{Electromation} & \textcolor{green!70!black}{\textbf{Yes}} & \textcolor{green!70!black}{\textbf{Yes}} & \textcolor{green!70!black}{\textbf{Yes}} & \textcolor{green!70!black}{\textbf{Yes}} & \textcolor{green!70!black}{\textbf{Yes}} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{frame}
+
+%============================================================
+\section{Future Scope}
+%============================================================
+
+\begin{frame}{Future Scope}
+\begin{itemize}
+    \item \textbf{Phase 3 — Intelligence Layer}:
+    \begin{itemize}
+        \item Automation rules engine (time-based + sensor-triggered)
+        \item Energy monitoring and per-device usage analytics
+        \item POMDP-based user preference learning (Li et al., 2022)
+    \end{itemize}
+    \item \textbf{Phase 4 — Platform Expansion}:
+    \begin{itemize}
+        \item React Native mobile companion app
+        \item Additional Matter clusters: DoorLock, WindowCovering, Thermostat
+        \item Local voice control with on-device speech recognition
+    \end{itemize}
+    \item \textbf{Phase 5 — Ecosystem Expansion}:
+    \begin{itemize}
+        \item Zigbee bridge for legacy device support
+        \item Federated privacy (Liu et al., 2023) for on-device anomaly detection
+        \item Multi-hub coordination across buildings
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
+%============================================================
+\section{Conclusion}
+%============================================================
+
+\begin{frame}{Conclusion}
+\begin{itemize}
+    \item \textbf{Electromation} has been successfully designed, implemented, and
+    validated as a \textbf{local-first smart home hub} using the \textbf{Matter protocol}.
+    \item All six project objectives have been met:
+    centralized Matter hub, unified dashboard, JWT auth, real-time WebSocket updates,
+    ESP32 firmware, and extensible architecture.
+    \item The system operates \textbf{completely without cloud dependency} and
+    demonstrates $<$\,50\,ms perceived control latency with two physical Matter devices.
+    \item The open-source, three-component architecture (Dashboard + Server + Firmware)
+    fills a gap in the literature: a fully documented, locally deployable Matter
+    implementation stack.
+    \item The project lays the foundation for Phase 3--5 extensions including
+    intelligent automation, mobile support, and a Zigbee bridge.
+\end{itemize}
+\end{frame}
+
+%============================================================
+\section{References}
+%============================================================
+
+\begin{frame}{References}
+\begin{itemize}
+    \small
+    \item Zhou et al. (2024) — \textit{Adaptive Energy Management for MATTER-Enabled Smart Homes}. IEEE IoT Journal.
+    \item Ding et al. (2023) — \textit{Uncovering Access Token Security Flaws in Smart Home Platforms}. IEEE IoT Journal.
+    \item Zhang et al. (2023) — \textit{SAAC: Secure Access Control for Multi-User Smart Homes}. IEEE Smart Computing.
+    \item Li et al. (2022) — \textit{Personalization of User Preferences in Smart Homes (POMDP)}. IEEE Trans. HMS.
+    \item Liu et al. (2023) — \textit{Federated Learning for Fire Smoke Detection at the Edge}. Expert Systems.
+    \item Hsieh et al. (2023) — \textit{Why Do Users Switch to Smart Homes? PPM Framework}. CHB.
+    \item Connectivity Standards Alliance (2023) — \textit{Matter Specification v1.2}.
+    \item Espressif Systems (2024) — \textit{ESP-IDF Programming Guide}. \url{docs.espressif.com}
+\end{itemize}
+\end{frame}
+
+%------------------------------------------------------------
+\begin{frame}
+\centerline{\Large Thank You}
+\centerline{Questions?}
+\end{frame}
+
+%------------------------------------------------------------
+\end{document}

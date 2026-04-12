@@ -1,0 +1,281 @@
+\documentclass{beamer}
+
+\usetheme{Madrid}
+\usecolortheme{default}
+\usepackage{comment}
+\usepackage{cite, natbib}
+%\bibliographystyle{abbrvnat}
+
+%\usepackage{bibentry}
+%\setbeamertemplate{bibliography item}{\insertbiblabel}
+\usepackage{import}
+\usepackage{hyperref}
+\usepackage{graphicx} % Allows including images
+\usepackage{booktabs} % Allows the use of \toprule, \midrule and \bottomrule in tables
+\usepackage{xcolor}
+\usepackage{multicol}
+%============================================
+\title{Unified IoT Home Automation Hub}
+\subtitle{\emph{B. Tech. Project Presentation}}
+\author[] {\footnotesize\emph{presented by}\\
+%============================================
+Yuvraj Mehta, Roll no. (2306123)\\
+Priya Kumari, Roll no. (2306142)\\
+Sachin Singh, Roll no. (2306114)\\
+%============================================
+\large
+\vspace{2pt} \footnotesize\emph{under guidance of}\\ Dr. Bhaskar Mondal\\ (Assistant Professor)
+\\ \includegraphics[scale=0.2]{logo.jpg}
+}
+\vspace{-4pt}
+\institute[NITP] % Your institution may be shorthand to save space
+{\footnotesize
+    Department of Computer Science and Engineering \\
+    \textbf{National Institute of Technology Patna }
+    % \vskip 1.5pt
+}
+%\useoutertheme{infolines}
+
+\AtBeginSection[]
+{
+  \begin{frame}
+    \frametitle{Table of Contents}
+    \tableofcontents[currentsection]
+  \end{frame}
+}
+
+\date{}
+
+\begin{document}
+
+%--------------------------------
+\frame{\titlepage}
+
+%--------------------------------
+\begin{frame}{Presentation Outline}
+\tableofcontents
+\end{frame}
+
+%--------------------------------
+%--------------------------------
+\section{Introduction}
+
+\begin{frame}{Introduction}
+
+\begin{itemize}
+
+    \item The rapid growth of Internet of Things (IoT) technologies has enabled the development of smart environments.    
+    \item Smart home devices such as lights, thermostats, sensors, and cameras are increasingly used in modern households.
+    \item However, many existing smart home platforms depend heavily on cloud-based services.    
+    \item These systems often operate in isolated ecosystems that limit interoperability between devices.
+    \item This project proposes a \textbf{Smart Home Automation Hub} that provides centralized device control and monitoring.
+    \item The system enables local automation, real-time device monitoring, and integration of multiple IoT communication protocols.
+
+\end{itemize}
+
+\end{frame}
+
+%--------------------------------
+\section{Problem Statement}
+
+\begin{frame}{Problem Statement}
+
+\begin{itemize}
+
+    \item Smart home devices from different manufacturers operate within separate ecosystems.
+    \item Most commercial smart home platforms rely heavily on cloud services for device communication.
+    \item Cloud-based processing introduces privacy risks and latency issues.
+    \item Integration of heterogeneous IoT devices is complex and often requires proprietary gateways.
+    \item Users lack a unified platform to manage all smart home devices efficiently.
+    \item Therefore, a centralized and privacy-focused smart home automation system is required.
+
+\end{itemize}
+
+\end{frame}
+
+%--------------------------------
+\section{Objectives}
+
+\begin{frame}{Objectives}
+
+\begin{itemize}
+
+    \item Design and develop a centralized smart home automation hub.
+    \item Enable unified control of multiple smart home devices through a single platform.
+    \item Provide real-time monitoring of device states and sensor data.
+    \item Support automation rules, triggers, and scheduling for smart home operations.
+    \item Integrate multiple IoT communication protocols for device interoperability.
+    \item Design a scalable and modular architecture for future extensions.
+
+\end{itemize}
+
+\end{frame}
+
+%--------------------------------
+\section{Literature Review}
+
+\begin{frame}{Literature Review}
+
+\begin{itemize}
+
+    \item Several smart home automation platforms have been developed using IoT technologies.
+    % \item MQTT-based messaging systems are widely used for device communication in IoT environments.
+    \item Cloud-based platforms, such as commercial smart home ecosystems, provide centralized device control.
+    \item However, many existing systems rely on proprietary ecosystems that limit device compatibility.
+    \item Research studies emphasize the need for open, modular, and privacy-focused smart home platforms.
+    \item These limitations motivate the development of a local smart home automation hub.
+
+\end{itemize}
+
+\end{frame}
+
+%--------------------------------
+\section{Applications}
+
+\begin{frame}{Applications}
+
+\begin{itemize}
+
+    \item Smart lighting automation based on occupancy and schedules.
+    \item Climate and temperature control using smart thermostats.
+    \item Home security monitoring using sensors and cameras.
+    \item Energy consumption monitoring and management.
+    \item Remote monitoring and control of smart home devices.
+    \item Integration with future smart city and IoT environments.
+
+\end{itemize}
+
+\end{frame}
+
+%--------------------------------
+\section{Proposed Methodology}
+
+\begin{frame}{Proposed Methodology}
+
+\begin{itemize}
+
+    \item The proposed system uses a centralized smart home automation hub architecture.
+    \item Smart devices communicate with the hub using IoT communication protocols.
+    \item A backend automation engine processes device data and executes automation rules.
+    \item The system evaluates triggers and executes actions based on predefined automation conditions.
+    \item A web-based dashboard allows users to monitor and control devices.
+    \item The modular architecture enables easy integration of additional services and devices.
+
+\end{itemize}
+
+\end{frame}
+
+%--------------------------------
+\section{System Architecture}
+
+\begin{frame}{System Architecture}
+
+\begin{itemize}
+
+    \item \textbf{User Interface Layer} – Provides a web dashboard for monitoring and controlling devices.
+    \item \textbf{Backend Automation Engine} – Processes device communication and automation rules.
+    \item \textbf{Integration Services} – Connects various IoT communication protocols and device services.
+    \item \textbf{Database Layer} – Stores system configuration data and device telemetry data.
+    \item \textbf{Communication Layer} – Enables interaction between IoT devices and the automation hub.
+    \item The architecture supports modular expansion for integrating new devices and services.
+
+\end{itemize}
+\end{frame}
+
+\begin{frame}{System Architecture Diagram}
+
+    \centering
+    \includegraphics[width=0.85\textwidth]{architecture.png}
+    
+    \vspace{3mm}
+    \footnotesize{Layered architecture of the proposed unified IoT home automation hub}
+
+\end{frame}
+
+
+
+%--------------------------------
+\section{Implementation}
+
+\begin{frame}{Implementation}
+
+\begin{itemize}
+
+    \item \textbf{Frontend} – Built using the Preact framework with HTML, CSS, and JavaScript.
+    \item \textbf{Backend} – Developed using Node.js and Express.js for API management.
+    \item \textbf{Database} – SQLite stores configuration data while DuckDB stores time-series sensor data.
+    \item \textbf{Communication} – REST APIs and WebSocket connections enable real-time device updates.
+    \item \textbf{Hub Hardware} – Runs locally on a Raspberry Pi or Mini PC.
+    \item \textbf{Deployment} – Docker containers are used for easy deployment and portability.
+
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Implementation Architecture}
+    \centering
+    \includegraphics[width=0.9\textwidth]{implementation_architecture.png}
+    \vspace{2mm}
+    \footnotesize{Implementation components and interactions in the smart home automation hub}
+\end{frame}
+
+%--------------------------------
+\section{Summary}
+
+\begin{frame}{Summary}
+
+\begin{itemize}
+
+    \item A unified IoT-based smart home automation hub has been proposed.
+    \item The system architecture enables centralized control and monitoring of smart home devices.
+    \item Multiple IoT communication protocols can be integrated through a modular framework.
+    \item A web-based dashboard provides real-time monitoring and device control.
+    \item The platform supports local automation, reducing dependence on cloud services.
+    \item The architecture is designed to support future extensions such as additional protocols and intelligent automation.
+
+\end{itemize}
+
+\end{frame}
+
+
+%--------------------------------
+\section{Future Work}
+
+\begin{frame}{Future Work}
+
+\begin{itemize}
+
+
+    \item Development of the initial smart home automation hub with core device control features.
+    \item Implementation of the web-based dashboard for monitoring and controlling connected devices.
+    \item Integration of basic IoT communication protocols such as Matter and MQTT.
+    \item Implementation of automation rules and triggers for smart home device control.
+    \item Evaluation of system performance and reliability of device communication.
+    \item After the initial system is developed, future extensions will include Zigbee and Bluetooth device integration, mobile application support, and intelligent energy optimization features.
+    
+
+\end{itemize}
+
+\end{frame}
+
+%--------------------------------
+\section{References}
+
+\begin{frame}{References}
+\begin{itemize}
+
+    \item D. Cook and S. Das, \textit{Smart Environments: Technology, Protocols and Applications}, Wiley.
+    \item MQTT Version 5.0 Specification — OASIS Standard.
+    \item Matter Smart Home Communication Standard — Connectivity Standards Alliance.
+    \item Node.js Official Documentation, https://nodejs.org
+
+\end{itemize}
+\end{frame}
+
+%--------------------------------
+\begin{frame}
+\centerline{\Large Thank You}
+\centerline{Questions?}
+\end{frame}
+
+%--------------------------------
+\end{document}

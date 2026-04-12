@@ -16,7 +16,7 @@ To prevent "Ghost Features" (e.g., showing a Brightness dial on a simple Power s
 
 In the Matter specification, **Endpoint 0** is the "Root Node." It contains diagnostic clusters (Basic Information, Network Commissioning) but does **not** contain functional light or switch controls.
 
-Previously, the Hub was scanning Endpoint 0, seeing no light controls, and defaulting to a "full-featured" bulb template because it assumed the device was "unknown." **The Hub now explicitly skips Endpoint 0 during feature detection.**
+Previously, the Hub was scanning Endpoint 0, seeing no light controls, and defaulting to a "full-featured" light template because it assumed the device was "unknown." **The Hub now explicitly skips Endpoint 0 during feature detection.**
 
 ## 🔍 Cluster Verification
 
@@ -25,6 +25,7 @@ We only assign a UI feature (Brightness, Color, etc.) if the corresponding clust
 -   **OnOff (0x06)** -> "Power" Toggle
 -   **LevelControl (0x08)** -> "Brightness" Dial
 -   **ColorControl (0x0300)** -> "Color" Picker
+-   **FanControl (0x0202)** -> "Speed" Dial
 
 ## 🔄 Safe Mode Fallback
 

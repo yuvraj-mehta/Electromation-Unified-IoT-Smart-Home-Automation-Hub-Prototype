@@ -45,6 +45,7 @@ export class ApiError extends Error {
 // ─── Core fetch wrapper ────────────────────────────────────────────────────
 
 let isRefreshing = false;
+let refreshPromise: Promise<void> | null = null;
 
 async function request<T>(
   path: string,
@@ -62,9 +63,19 @@ async function request<T>(
   const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
 
   // ── 401 → attempt token refresh once ──────────────────────────────────
-  if (res.status === 401 && retry && !isRefreshing) {
+  if (res.status === 401 && retry) {
+    if (isRefreshing && refreshPromise) {
+      // Join the existing refresh loop
+      try {
+        await refreshPromise;
+        return request<T>(path, options, false);
+      } catch {
+        throw new ApiError('Session expired', 401, 'AuthError');
+      }
+    }
+
     isRefreshing = true;
-    try {
+    refreshPromise = (async () => {
       const refreshToken = tokenStore.getRefresh();
       if (!refreshToken) throw new Error('No refresh token');
 
@@ -78,15 +89,19 @@ async function request<T>(
 
       const { access_token, refresh_token } = await refreshRes.json();
       tokenStore.setTokens(access_token, refresh_token);
-      isRefreshing = false;
+    })();
 
+    try {
+      await refreshPromise;
       // Retry original request with new token
       return request<T>(path, options, false);
     } catch {
-      isRefreshing = false;
       tokenStore.clear();
       window.location.href = '/login';
       throw new ApiError('Session expired', 401, 'AuthError');
+    } finally {
+      isRefreshing = false;
+      refreshPromise = null;
     }
   }
 

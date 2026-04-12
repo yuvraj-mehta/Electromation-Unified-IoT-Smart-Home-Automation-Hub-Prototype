@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import type { AppDispatch, RootState } from './store/store';
 import { wsClient } from './api/websocket';
-import { wsUpdateDevice, setWsConnected, fetchDevices } from './store/deviceApiSlice';
+import { wsUpdateDevice, wsUpdateFeature, setWsConnected, fetchDevices } from './store/deviceApiSlice';
 import { addNotification } from './store/notificationSlice';
 import { fetchRooms } from './store/roomSlice';
 import type { WsEvent } from './api/types';
@@ -69,6 +69,13 @@ export default function App() {
         dispatch(setWsConnected(false));
       } else if (event.type === 'DEVICE_STATE_CHANGED' && event.deviceId && event.features) {
         dispatch(wsUpdateDevice({ deviceId: event.deviceId, features: event.features }));
+      } else if (event.type === 'DEVICE_FEATURE_UPDATED' && event.deviceId && event.featureId) {
+        dispatch(wsUpdateFeature({ 
+          deviceId: event.deviceId, 
+          featureId: event.featureId, 
+          value: event.value, 
+          last_updated: event.last_updated 
+        }));
       } else if (event.type === 'NEW_NOTIFICATION' && event.notification) {
         dispatch(addNotification(event.notification));
       }

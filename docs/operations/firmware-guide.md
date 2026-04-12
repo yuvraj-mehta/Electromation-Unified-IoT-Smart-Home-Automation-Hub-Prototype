@@ -1,24 +1,26 @@
-# Guide: ESP32 Bulb Firmware
+# Guide: ESP32 Light Firmware
 
-This guide describes how to build and flash the Matter-compatible light bulb firmware projects provided in this repository.
+This guide describes how to build and flash the Matter-compatible light firmware projects provided in this repository.
 
 ## 💡 Benchmark Projects
 
-### 1. `light_copy` (On/Off Bulb)
+### 1. `switch_copy` (On/Off Switch)
 -   **Capabilities**: Power Only (True/False).
 -   **Matter Cluster**: OnOff (0x06).
 -   **Dashboard Feature**: A simple toggle switch.
--   **Best For**: Simple smart switches or basic bulbs.
+-   **Best For**: Simple smart switches or basic lights.
 
-### 2. `dimmable_light` (Dimmable Bulb)
+### 2. `dimmable_light` (Dimmable Light)
 -   **Capabilities**: Power + Brightness (0-100%).
 -   **Matter Clusters**: OnOff, LevelControl (0x08).
 -   **Dashboard Feature**: A circular brightness dial.
+-   **Note on Color**: This specific example firmware does **not** support RGB/ColorControl. The Hub's color picker will remain visible but will have no effect on this specific hardware.
 -   **Implementation Note**: Uses a remapping logic to translate Matter's 0-254 scale into the ESP32's internal 0-100 PWM scale.
 
 ### 3. `fan` (PWM Fan Controller)
 -   **Capabilities**: Power + Speed (0-100%).
--   **Matter Clusters**: OnOff, LevelControl (0x08).
+-   **Matter Clusters**: OnOff, LevelControl (0x08). 
+-   **Mapping**: The Hub identifies this as a Fan and maps the `LevelControl` cluster to the `SpeedDial` presets.
 -   **Dashboard Feature**: Power switch + fan speed dial.
 -   **Implementation Note**: Drives an external motor controller using ESP32 LEDC PWM. Default boot state is off for safety.
 

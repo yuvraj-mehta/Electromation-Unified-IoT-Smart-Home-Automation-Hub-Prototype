@@ -1,8 +1,8 @@
 /**
  * DevicePlaceholder — shown for device types not yet implemented server-side.
  *
- * FUTURE WORK (Phase 2):
- *   Fan, TV, Lock, Curtains, Router, Sprinkler, CCTV, Switches
+ * FUTURE WORK (Phase 3 & 5):
+ *   TV, Lock, Curtains, Router, Sprinkler, CCTV, Switches
  *   require server-side device type support before full wiring.
  */
 import { useNavigate } from 'react-router-dom';
@@ -29,13 +29,13 @@ export default function DevicePlaceholder({ deviceType, deviceName, deviceId }: 
         <div className="w-20 h-20 rounded-full bg-blue-100 flex items-center justify-center mb-6">
           <FlaskConical size={36} className="text-[#2e5bf0]" />
         </div>
-        <h2 className="text-xl font-bold text-gray-900 mb-2">Coming in Phase 2</h2>
+        <h2 className="text-xl font-bold text-gray-900 mb-2">Extended Support Pending</h2>
         <p className="text-gray-500 text-[0.9375rem] leading-relaxed max-w-xs">
           <span className="font-semibold text-gray-700">{deviceType ? `"${deviceType}"` : 'This device type'}</span> control
-          is not yet implemented in the server. It will be available in Phase 2.
+          is part of the upcoming ecosystem expansion.
         </p>
-        <div className="mt-8 px-5 py-3 bg-amber-50 border border-amber-200 rounded-2xl text-amber-700 text-sm font-medium max-w-xs">
-          🛠 Phase 2 roadmap: Fan · TV · Lock · Curtains · Router · Sprinkler · CCTV · Switches
+        <div className="mt-8 px-5 py-3 bg-blue-50 border border-blue-200 rounded-2xl text-blue-700 text-sm font-medium max-w-xs">
+          🛠 Roadmap Backlog: TV · Lock · Curtains · Router · Sprinkler · CCTV · Switches
         </div>
         <button
           onClick={() => navigate('/')}

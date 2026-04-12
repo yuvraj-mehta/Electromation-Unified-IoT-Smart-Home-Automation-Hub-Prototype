@@ -14,7 +14,7 @@ import PageHeader from '../components/PageHeader';
 
 const IconMap: Record<string, React.ElementType> = {
   camera: Camera, lock: Lock, download: Download, zap: Zap,
-  wifi: Wifi, fan: Wind, lightbulb: Lightbulb, droplets: Droplets,
+  wifi: Wifi, fan: Wind, light: Lightbulb, droplets: Droplets,
   bell: CheckCheck,
 };
 

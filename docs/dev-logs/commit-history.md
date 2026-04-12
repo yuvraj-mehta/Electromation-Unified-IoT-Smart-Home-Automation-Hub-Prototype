@@ -64,7 +64,7 @@
 - `deviceApiSlice.ts` — Added `createDevice` async thunk + `fulfilled` extraReducer (upserts into `state.devices`).
 
 **Future-update banners:**
-- `CloudSettings.tsx`, `SubscriptionSettings.tsx`, `SecuritySettings.tsx` — amber 🚧 banners indicating Phase 2 dependency.
+- `CloudSettings.tsx`, `SubscriptionSettings.tsx`, `SecuritySettings.tsx` — amber 🚧 banners indicating Phase 3 dependency.
 
 **Docs updated:**
 - `electromation-dashboard/README.md` — full wiring status table + design system rules
@@ -72,7 +72,7 @@
 
 #### Key decisions
 - **Primary email read-only** in ProfileDetails — it's the JWT login identity; changing it would require server-side email verification flow.
-- **Picture upload picker deferred** — the server endpoint exists (`PATCH /me/picture`) but the UI needs a file input + cropper; queued as Phase 2.
+- **Picture upload picker deferred** — the server endpoint exists (`PATCH /me/picture`) but the UI needs a file input + cropper; queued as Phase 3.
 - **Security settings page** — left with a "Future Update" banner instead of wiring `/auth/sessions` because the UI for session management (list + revoke) is not yet designed.
 
 ---
@@ -100,7 +100,7 @@
 - `authSlice.ts` — `loginThunk` / `signupThunk` / `logoutThunk` with `pending/fulfilled/rejected` states. Replaces the hardcoded `TEST_USER` and the `setAuthentication(true)` bypass. Tokens written to `localStorage` via `tokenStore`.
 - `deviceApiSlice.ts` — `fetchDevices` (GET all), `setFeatureValue` (POST feature value), `wsUpdateDevice` (WS push). Devices stored as `Record<id, Device>` for O(1) lookup.
 - `roomSlice.ts` — `fetchRooms`, `createRoom`, `updateRoom`, `deleteRoom`
-- `store.ts` — Root store updated. Legacy `app` slice kept active (still serves notifications + statistics until Phase 2)
+- `store.ts` — Root store updated. Legacy `app` slice kept active (still serves notifications + statistics until Phase 3 synchronization)
 
 **Pages wired:**
 - `Login.tsx` — Replaced `handleLogin` mock logic with `dispatch(loginThunk(...))`. Real server error messages propagate to the shake + alert UI. Removed the test-user Hint chip.
@@ -113,17 +113,18 @@
 - `BrightnessDial.tsx` — Reads `brightness` feature. Drag dispatches `setFeatureValue({ value: 0-100 })`. Falls back to 75% if no feature.
 
 **Device pages:**
-- `Light.tsx` — Power (`PowerSwitchCard`) ✅, Brightness (`BrightnessDial`) ✅, Scene presets ✅ (dispatches brightness via `setFeatureValue`), Color section stubbed out with Phase 2 badge
+- `Light.tsx` — Power (`PowerSwitchCard`) ✅, Brightness (`BrightnessDial`) ✅, Scene presets ✅ (dispatches brightness via `setFeatureValue`), Color section (`ColorPickerCard`) fully wired for Phase 2 baseline.
 - `DeviceRouter.tsx` — Reads from `deviceApi` store (not legacy `app` store). Routes `light` → `Light`, all others → `DevicePlaceholder`
-- `DevicePlaceholder.tsx` — Shows device type + "Coming in Phase 2" with full roadmap badge (Fan · TV · Lock · Curtains · Router · Sprinkler · CCTV · Switches)
+- `DevicePlaceholder.tsx` — Shows device type + "Phase 3 Ready" with full roadmap badge (Fan · TV · Lock · Curtains · Router · Sprinkler · CCTV · Switches)
 
 **Infrastructure:**
 - `.env` added with `VITE_API_URL` + `VITE_WS_URL`
 
 #### Key decisions
-- **Dual-store approach:** The legacy `app` slice (notifications, statistics) is *not* deleted — keeping it avoids regression on those UI sections until Phase 2 server endpoints exist. The new `auth` + `deviceApi` + `rooms` slices live alongside it.
+- **Dual-store approach:** The legacy `app` slice (notifications, statistics) is *not* deleted — keeping it avoids regression on those UI sections until Phase 3 server endpoints exist. The new `auth` + `deviceApi` + `rooms` slices live alongside it.
 - **No React Query / SWR:** Kept Redux Toolkit async thunks to stay consistent with the existing architecture.
-- **Token storage in localStorage:** Acceptable for Phase 1 (single-user, local network hub). Will add HttpOnly cookie option in Phase 2 security hardening.
+- **Token storage in localStorage:** Standardized for Phase 1 & 2 (local network hub). Hardened with short-lived (15m) access tokens and rotate-on-refresh logic. HttpOnly cookie support remains in the pro-operations backlog for cross-domain deployments.
+- **Atomic Shutdown Enabled**: Added process listeners to prevent DB corruption during server restarts.
 - **Auto-refresh logic in client.ts:** Single `isRefreshing` flag prevents parallel refresh race conditions.
 - **WS listener in App.tsx:** Centralised so the entire app benefits from real-time updates regardless of which page is active.
 

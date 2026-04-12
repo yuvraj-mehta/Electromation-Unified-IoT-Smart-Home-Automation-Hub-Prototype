@@ -1,18 +1,18 @@
-# Application Wiring Audit: Dashboard vs. Server
+# Application Wiring Audit: Phase 1 & 2 Baseline
 
-This audit provides a comprehensive breakdown of the integration state between the React Dashboard (`electromation-dashboard`) and the Node.js Server (`electromation-server`). For the long-term vision, see the **[Project Roadmap](file:///Users/yuvrajmehta/Desktop/home-automation-matter/docs/status/roadmap.md)**.
+This audit provides a comprehensive breakdown of the integration state between the React Dashboard and the Hardened Node.js Server. It reflects the completion of all **Phase 2** goals.
 
-## 📊 Summary of Phase 1 Integration
+## 📊 Summary of Phase 1 & 2 Integration
 
 | Category | Status | Count | Notes |
 | :--- | :--- | :--- | :--- |
-| **Fully Wired** | ✅ Green | 7 | Core Platform, Auth, Matter (Lights), Notifications. |
-| **Partially Wired** | 🟠 Orange | 1 | Fans (Templates exist, UI needs refinement). |
-| **Future Phases** | 🔴 Red | 5 | Deep Insights (Stats) and Advanced Security. |
+| **Fully Wired** | ✅ Green | 9 | Platform, Auth, Lights, Fans, Switches, Notifications. |
+| **Active Polish** | 🟠 Orange | 0 | - |
+| **Future Phases** | 🔴 Red | 3 | Insights (Ph 3), Locks (Ph 5), Security (Ph 5). |
 
 ---
 
-## 🏗️ Detailed Wiring Breakdown (Conclusion of Phase 1)
+## 🏗️ Detailed Wiring Breakdown (Phase 1 & 2 Baseline)
 
 ### 1. Core Platform & Navigation
 | Page/Component | Status | Backend Endpoint(s) | Notes |
@@ -30,10 +30,10 @@ This audit provides a comprehensive breakdown of the integration state between t
 | **Real-time Push** | ✅ Wired | `gateway.js` | Targeted WebSocket Delivery (`sendToUser`). |
 | **Optimistic Actions** | ✅ Wired | `notificationSlice.ts` | Instant-feeling read/delete interactions. |
 
-### 3. Device Controls (Phase 1 Baseline)
+### 3. Device Controls (Phase 1 & 2 Baseline)
 | Feature | Status | Hardware Cluster | Notes |
 | :--- | :--- | :--- | :--- |
 | **Power (Toggle)** | ✅ Wired | `OnOff` | Mapped across all light types. |
-| **Brightness (Dial)** | ✅ Wired | `LevelControl` | PWM scaling (0-254) implemented in backend. |
-| **Color (Picker)** | ✅ Wired | `ColorControl` | Hex-to-HSB conversion logic included. |
-| **System Health** | ✅ Wired | `notificationService` | Fail-safe error reporting on Matter timeout. |
+| **Discovery Deadlock** | ✅ Patched | `getNodeSupportedClusters` | Recovery loop implemented in `initMatter`. |
+| **WS Relay Safety** | ✅ Wired | `gateway.js` | Heartbeat & `isAlive` tracking active. |
+| **Fan Sync Gap** | ✅ Wired | `device.service.js` | Turning OFF now syncs speed back to 0. |

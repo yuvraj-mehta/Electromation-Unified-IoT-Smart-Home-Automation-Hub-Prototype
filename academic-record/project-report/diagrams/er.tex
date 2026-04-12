@@ -1,0 +1,67 @@
+% ============================================================
+% diagrams/er.tex — Entity-Relationship Diagram (SQLite Schema)
+% ============================================================
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning}
+
+\begin{tikzpicture}[
+  entity/.style={draw, rectangle, minimum width=3.5cm, minimum height=0.8cm,
+                 text centered, font=\small\bfseries, fill=blue!10},
+  attr/.style={draw, rectangle, rounded corners, minimum width=3cm, minimum height=0.6cm,
+               text centered, font=\footnotesize, fill=gray!10},
+  rel/.style={draw, diamond, minimum width=1.2cm, minimum height=0.8cm,
+              text centered, font=\footnotesize, fill=yellow!20},
+  arr/.style={->, >=Latex, thin},
+  line/.style={thin},
+  scale=0.9, transform shape
+]
+
+% ---- ENTITIES ----
+\node[entity] (users)     at (0, 0)      {users};
+\node[entity] (rooms)     at (5, 0)      {rooms};
+\node[entity] (devices)   at (5, -3.5)   {devices};
+\node[entity] (features)  at (10, -3.5)  {device\_features};
+\node[entity] (notif)     at (0, -3.5)   {notifications};
+
+% ---- ATTRIBUTES: users ----
+\node[attr] (uid)   at (-3,  0.8) {\underline{id}};
+\node[attr] (uemail) at (-3, 0)   {email};
+\node[attr] (upass) at (-3, -0.8) {password\_hash};
+\draw[line] (users) -- (uid);
+\draw[line] (users) -- (uemail);
+\draw[line] (users) -- (upass);
+
+% ---- ATTRIBUTES: rooms ----
+\node[attr] (rid)   at (5, 1.2)  {\underline{id}};
+\node[attr] (rname) at (5, 0.5)  {name};
+\node[attr] (ruid)  at (5, -0.2) {user\_id (FK)};
+\draw[line] (rooms) -- (rid);
+\draw[line] (rooms) -- (rname);
+\draw[line] (rooms) -- (ruid);
+
+% ---- ATTRIBUTES: devices ----
+\node[attr] (did)     at (3.5, -4.5) {\underline{id}};
+\node[attr] (dnode)   at (5,   -4.5) {matter\_node\_id};
+\node[attr] (dtype)   at (6.5, -4.5) {device\_type};
+\draw[line] (devices) -- (did);
+\draw[line] (devices) -- (dnode);
+\draw[line] (devices) -- (dtype);
+
+% ---- ATTRIBUTES: device_features ----
+\node[attr] (fid)   at (10, -2.5) {\underline{id}};
+\node[attr] (fname) at (11.5, -3.5) {feature\_name};
+\node[attr] (fval)  at (10, -4.5) {value};
+\draw[line] (features) -- (fid);
+\draw[line] (features) -- (fname);
+\draw[line] (features) -- (fval);
+
+% ---- RELATIONSHIPS ----
+% users --< rooms
+\draw[line] (users) -- node[above, font=\footnotesize]{1} ++(2.2,0) -- node[above, font=\footnotesize]{N} (rooms);
+% users --< notifications
+\draw[line] (users) -- node[left, font=\footnotesize]{1} ++(0,-1.8) -- node[left, font=\footnotesize]{N} (notif);
+% rooms --< devices
+\draw[line] (rooms) -- node[left, font=\footnotesize]{1} ++(0,-1.8) -- node[left, font=\footnotesize]{N} (devices);
+% devices --< device_features
+\draw[line] (devices) -- node[above, font=\footnotesize]{1} ++(2.4,0) -- node[above, font=\footnotesize]{N} (features);
+
+\end{tikzpicture}

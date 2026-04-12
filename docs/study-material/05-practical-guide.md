@@ -19,7 +19,7 @@ To support a new Matter cluster:
 5. **Update DB/Templates**: Ensure the backend's `deviceFeatureTemplates.js` knows about this type so it can provision the device correctly during pairing.
 
 ## 3. Dealing with "Ghost Features"
-If a device shows a control it doesn't have (e.g., a "Color" picker on a white-only bulb):
+If a device shows a control it doesn't have (e.g., a "Color" picker on a white-only light):
 - Matter devices often report **supported features** inside a cluster. 
 - In `matterController.js`, check `color.supportedFeatures`. We use this to decide whether to listen for Hue/Saturation vs. Color Temperature.
 

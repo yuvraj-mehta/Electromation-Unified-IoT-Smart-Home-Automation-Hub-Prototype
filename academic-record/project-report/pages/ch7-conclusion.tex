@@ -1,0 +1,81 @@
+% ============================================================
+% pages/ch7-conclusion.tex — Chapter 7: Conclusion and Future Scope
+% ============================================================
+
+\section{Conclusion and Future Scope}
+\label{sec:conclusion}
+
+\subsection{Conclusion}
+This project has successfully designed, implemented, and evaluated \textbf{Electromation} ---
+a local-first, unified smart home automation hub built on the Matter open standard. The work
+demonstrates that it is fully possible to build a production-quality smart home ecosystem using
+open-source technologies, standard protocols, and low-cost hardware, without any reliance on
+third-party cloud infrastructure.
+
+The following objectives, as defined in Chapter 1, have been fully achieved:
+
+\begin{enumerate}
+    \item \textbf{Centralized Matter Hub}: The Electromation Server commissions and controls
+    Matter devices over a local Wi-Fi network using the \texttt{matter.js} SDK.
+    \item \textbf{Unified Web Dashboard}: The React+Redux dashboard provides a single interface
+    for all commissioned devices, with real-time state synchronization via WebSocket.
+    \item \textbf{Physical Device Firmware}: Matter-compliant firmware for both a dimmable light
+    and a speed-controlled fan has been developed and validated on ESP32 hardware.
+    \item \textbf{Secure Multi-User Authentication}: JWT-based access control with 15-minute
+    token expiry, refresh token rotation, and per-user WebSocket isolation has been implemented.
+    \item \textbf{Real-Time Updates}: Sub-50\,ms optimistic updates with WebSocket loopback
+    confirmation provide a high-fidelity user experience.
+    \item \textbf{Extensible Architecture}: The trait-based device feature model and Matter
+    Cluster mapping ensure that new device types can be added without changing the core server.
+\end{enumerate}
+
+\subsection{Contributions}
+The key technical contributions of this project are:
+
+\begin{itemize}
+    \item \textbf{Full-Stack Matter Implementation}: End-to-end integration of the Matter
+    protocol, from ESP32 firmware flashing through to browser-based UI control.
+    \item \textbf{Parallel Boot Architecture}: A novel Phase A/B boot sequence that keeps the
+    Express API available immediately while the Matter SDK initialises in the background,
+    accompanied by a readiness middleware layer.
+    \item \textbf{Trait-Based Hardware Abstraction}: A feature model that maps Matter clusters
+    to discrete UI components (e.g., \texttt{LevelControl} → \texttt{SpeedDial} for fans,
+    with 0--254 range discretised to Low/Med/High presets).
+    \item \textbf{Hardened Local Platform}: Atomic shutdown sequences, SQLite transaction
+    wrapping for commissioning, WebSocket payload capping, and Morgan log masking together
+    form a production-hardened local hub.
+\end{itemize}
+
+\subsection{Future Scope}
+The current implementation covers Phase 1 (Foundation) and Phase 2 (Hardware \& Hardening) of
+the planned project roadmap. The following phases represent the natural extensions of this work:
+
+\subsubsection{Phase 3 — Intelligence Layer}
+\begin{itemize}
+    \item \textbf{Automation Rules Engine}: Allow users to define time-based or sensor-triggered
+    automation rules (e.g., ``Turn on fan when temperature exceeds 28\,$^\circ$C'').
+    \item \textbf{Energy Monitoring}: Integrate power consumption data from smart plugs and
+    provide per-device energy usage analytics \cite{realtime_energy_iot}.
+    \item \textbf{Preference Learning}: Implement a lightweight POMDP-based model to learn
+    user automation preferences from usage history \cite{personalization_smarthome}.
+\end{itemize}
+
+\subsubsection{Phase 4 — Platform Expansion}
+\begin{itemize}
+    \item \textbf{Mobile Application}: A React Native companion app providing the same device
+    control capabilities on iOS and Android.
+    \item \textbf{Additional Matter Clusters}: Support for \texttt{DoorLock},
+    \texttt{WindowCovering}, and \texttt{Thermostat} device types.
+    \item \textbf{Voice Integration}: Local-network voice control via a privacy-preserving
+    on-device speech recognition module.
+\end{itemize}
+
+\subsubsection{Phase 5 — Ecosystem Expansion}
+\begin{itemize}
+    \item \textbf{Zigbee Bridge}: A software bridge enabling legacy Zigbee devices to appear
+    as virtual Matter devices on the hub.
+    \item \textbf{Federated Privacy}: Exploration of federated learning techniques, as surveyed
+    in \cite{federated_smoke}, for on-device anomaly detection without data leaving the premises.
+    \item \textbf{Multi-Hub Coordination}: Extending the architecture to support multiple
+    Electromation hub instances across connected buildings.
+\end{itemize}

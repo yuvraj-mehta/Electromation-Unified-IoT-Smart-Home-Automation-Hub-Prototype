@@ -17,6 +17,9 @@ class ElecWsClient {
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   private shouldReconnect = false;
 
+  private pingInterval: ReturnType<typeof setInterval> | null = null;
+  private pongTimeout: ReturnType<typeof setTimeout> | null = null;
+
   connect() {
     const token = tokenStore.getAccess();
     if (!token) return;
@@ -28,11 +31,16 @@ class ElecWsClient {
     this.ws.onopen = () => {
       console.log('[WS] Connected to Electromation Hub');
       this.listeners.forEach(fn => fn({ type: 'CONNECTED' }));
+      this.pingInterval = setInterval(() => this.ping(), 15000);
     };
 
     this.ws.onmessage = (ev) => {
       try {
         const data: WsEvent = JSON.parse(ev.data);
+        if (data.type === 'PONG') {
+          if (this.pongTimeout) clearTimeout(this.pongTimeout);
+          return;
+        }
         this.listeners.forEach(fn => fn(data));
       } catch { /* ignore malformed */ }
     };
@@ -43,6 +51,7 @@ class ElecWsClient {
 
     this.ws.onclose = () => {
       console.log('[WS] Disconnected');
+      this.clearTimers();
       this.listeners.forEach(fn => fn({ type: 'ERROR', message: 'Disconnected' }));
       if (this.shouldReconnect) {
         this.reconnectTimer = setTimeout(() => this.connect(), 3000);
@@ -50,8 +59,14 @@ class ElecWsClient {
     };
   }
 
+  private clearTimers() {
+    if (this.pingInterval) clearInterval(this.pingInterval);
+    if (this.pongTimeout) clearTimeout(this.pongTimeout);
+  }
+
   disconnect() {
     this.shouldReconnect = false;
+    this.clearTimers();
     if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
     this.ws?.close();
     this.ws = null;
@@ -60,6 +75,10 @@ class ElecWsClient {
   ping() {
     if (this.ws?.readyState === WebSocket.OPEN) {
       this.ws.send(JSON.stringify({ type: 'PING' }));
+      this.pongTimeout = setTimeout(() => {
+        console.warn('[WS] Heartbeat timeout. Server unresponsive.');
+        this.ws?.close(); // Force native drop
+      }, 5000);
     }
   }
 

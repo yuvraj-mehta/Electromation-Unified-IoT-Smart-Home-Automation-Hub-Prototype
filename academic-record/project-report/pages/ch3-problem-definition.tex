@@ -1,0 +1,108 @@
+% ============================================================
+% pages/ch3-problem-definition.tex — Chapter 3: Problem Definition
+% ============================================================
+
+\section{Problem Definition}
+\label{sec:problem}
+
+\subsection{Problem Statement}
+The smart home device market suffers from severe ecosystem fragmentation. Devices from different
+manufacturers rely on proprietary communication protocols, require separate cloud gateways, and do
+not interoperate without vendor-specific bridges. Most existing smart home hubs process device
+commands by routing them through remote cloud servers, introducing latency, creating privacy
+risks, and making the system entirely dependent on internet connectivity and third-party
+infrastructure availability. There is a need for a \textbf{local-first, protocol-agnostic,
+open-standard smart home automation hub} that can centrally commission, monitor, and control
+diverse IoT devices without any cloud dependency.
+
+\subsection{Existing System Limitations}
+An analysis of current smart home platforms reveals four recurring categories of problems:
+
+\subsubsection{Fragmented Ecosystems}
+Commercial platforms such as Amazon Alexa, Google Home, and Apple HomeKit each maintain separate
+device registries and communication stacks. A device certified for one platform may not function
+on another without additional hardware bridges. This forces users to manage multiple applications
+and accounts for a single home environment \cite{iot_smart_home_pilot}.
+
+\subsubsection{Cloud Dependency and Privacy}
+Most smart home hubs route all device commands through vendor servers. This creates three
+critical problems: (1) commands experience additional round-trip latency of 200--500\,ms compared
+to local communication; (2) all device interaction data, including occupancy patterns and usage
+habits, is stored on servers outside the user's control; (3) any cloud outage renders the entire
+home inoperative \cite{info_centric_iot}.
+
+\subsubsection{Security Vulnerabilities}
+Research has identified significant security flaws in multi-user smart home platforms, including
+inadequate access token management, insufficient revocation mechanisms, and weak session
+isolation between household members \cite{token_security_flaws, saac_security}.
+
+\subsubsection{Interoperability Barrier}
+The absence of a universal communication standard has historically forced manufacturers to
+develop proprietary protocol stacks, increasing development costs and eliminating competition
+benefiting the consumer. Without a common application-layer protocol, device diversity comes at
+the cost of integration complexity \cite{hsecnet_security}.
+
+\subsection{Proposed Solution}
+Electromation addresses all four limitations through the following design decisions:
+
+\begin{enumerate}
+    \item \textbf{Matter Protocol Adoption}: The project implements the CSA Matter standard,
+    which provides a single, royalty-free, IP-based application layer that any Matter-certified
+    device can speak, regardless of manufacturer. This eliminates ecosystem fragmentation.
+
+    \item \textbf{Local-First Architecture}: All device commands are processed entirely on the
+    local network. The Electromation Server runs on a host machine (Raspberry Pi or PC) and
+    communicates with devices over Wi-Fi using the Matter protocol. No internet connection
+    is required for normal operation.
+
+    \item \textbf{JWT-Based Secure Authentication}: The server implements a two-token JWT
+    strategy: short-lived (15-minute) access tokens and long-lived (365-day) refresh tokens.
+    WebSocket connections are authenticated at the initial handshake, and sensitive data is
+    masked from server logs.
+
+    \item \textbf{Open-Source Extensibility}: All three components of Electromation are
+    built on open-source technologies (Node.js, React, ESP-IDF, matter.js, SQLite), making
+    the system auditable, forkable, and extensible for new device types.
+\end{enumerate}
+
+\subsection{Functional Requirements}
+\label{subsec:functional-req}
+The following functional requirements were defined for the system:
+
+\begin{enumerate}
+    \item \textbf{FR-01}: The system shall allow users to register an account and log in using
+    email and password credentials.
+    \item \textbf{FR-02}: An authenticated user shall be able to commission a new Matter device
+    into the hub using a pairing code.
+    \item \textbf{FR-03}: The system shall display the current state (power, brightness, color,
+    speed) of all commissioned devices in real time.
+    \item \textbf{FR-04}: A user shall be able to toggle the power state of any device.
+    \item \textbf{FR-05}: A user shall be able to adjust the brightness (0--100\%) of a
+    commissioned Matter Light.
+    \item \textbf{FR-06}: A user shall be able to set the hue and saturation of a commissioned
+    Matter Light's color.
+    \item \textbf{FR-07}: A user shall be able to set the speed preset (Low, Med, High) of a
+    commissioned Matter Fan.
+    \item \textbf{FR-08}: The system shall push device state change notifications to all
+    connected dashboard clients in real time via WebSocket.
+    \item \textbf{FR-09}: A user shall be able to organise devices into named rooms.
+    \item \textbf{FR-10}: The system shall maintain an alert notification log with a maximum
+    retention of 200 entries per user.
+\end{enumerate}
+
+\subsection{Non-Functional Requirements}
+\label{subsec:nonfunctional-req}
+\begin{enumerate}
+    \item \textbf{NFR-01 (Performance)}: The dashboard UI shall reflect a device state change
+    within 50\,ms of user interaction (optimistic update).
+    \item \textbf{NFR-02 (Reliability)}: Matter device discovery shall complete within 5
+    seconds of the hub's boot sequence.
+    \item \textbf{NFR-03 (Security)}: JWT access tokens shall expire after 15 minutes.
+    WebSocket payloads shall be capped at 10\,KB.
+    \item \textbf{NFR-04 (Availability)}: The Express API shall be available immediately on
+    boot; the Matter subsystem shall initialise in the background without blocking the API.
+    \item \textbf{NFR-05 (Scalability)}: The system architecture shall support the future
+    addition of new Matter device types without changes to the core server framework.
+    \item \textbf{NFR-06 (Portability)}: The Electromation Server shall run on any host
+    supporting Node.js\,18+, including Raspberry Pi\,4 and standard desktop PCs.
+\end{enumerate}

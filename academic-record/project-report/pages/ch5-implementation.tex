@@ -1,0 +1,156 @@
+% ============================================================
+% pages/ch5-implementation.tex — Chapter 5: Implementation
+% ============================================================
+
+\section{Implementation}
+\label{sec:implementation}
+
+This chapter describes the implementation of each of the three Electromation components:
+the web dashboard, the hub server, and the ESP32 firmware.
+
+% ============================================================
+\subsection{Frontend — Electromation Dashboard}
+% ============================================================
+
+\subsubsection{Technology Choices}
+The dashboard is a Single Page Application (SPA) built with:
+\begin{itemize}
+    \item \textbf{React 18 + Vite 5}: Provides fast hot-module replacement during development
+    and an optimized production bundle.
+    \item \textbf{TypeScript 5}: Strict typing catches API contract mismatches at compile time.
+    \item \textbf{Redux Toolkit}: Manages global state (auth, devices, rooms, notifications)
+    in a predictable, immutable store.
+    \item \textbf{Framer Motion}: Provides hardware-accelerated animations for device control
+    interactions (dial rotations, color wheel animations).
+    \item \textbf{Axios}: HTTP client with interceptor middleware for automatic access token
+    injection and silent refresh-token rotation on \texttt{401} responses.
+\end{itemize}
+
+\subsubsection{Store Architecture}
+The Redux store is divided into four slices:
+\begin{itemize}
+    \item \texttt{authSlice}: Holds JWT access token, user profile; handles login/logout.
+    \item \texttt{deviceApiSlice}: Device list, feature values; thunks for API calls.
+    \item \texttt{roomSlice}: Room list and device-to-room assignments.
+    \item \texttt{notificationSlice}: Alert history with type-based icon mapping.
+\end{itemize}
+
+\subsubsection{Key UI Components}
+\begin{itemize}
+    \item \textbf{BrightnessDial}: Circular drag-gesture dial for light intensity (0--100\%).
+    Sends optimistic Redux updates before the server responds, then corrects on WebSocket
+    confirmation.
+    \item \textbf{ColorPicker}: HSL color wheel for hue and saturation control on Matter lights.
+    \item \textbf{SpeedDial}: Three discrete preset buttons (Low / Med / High) mapping to
+    Matter's \texttt{LevelControl} cluster values (85 / 170 / 254).
+    \item \textbf{WebSocket Client} (\texttt{websocket.ts}): Maintains a persistent connection,
+    handles reconnection, and dispatches Redux actions on incoming events.
+\end{itemize}
+
+% ============================================================
+\subsection{Backend — Electromation Server}
+% ============================================================
+
+\subsubsection{Project Structure}
+\begin{verbatim}
+electromation-server/
+├── src/
+│   ├── routes/          REST API route handlers
+│   ├── services/        Business logic (User, Device, Room, Notification)
+│   ├── matter/          Matter SDK wrapper (matterController.js)
+│   ├── middleware/       Auth guard, readiness check, error handler
+│   ├── db/              SQLite schema migrations and seed scripts
+│   ├── websocket/        Gateway management, sendToUser()
+│   └── app.js           Express app + server bootstrap
+\end{verbatim}
+
+\subsubsection{Matter SDK Integration}
+The \texttt{matterController.js} module wraps the \texttt{matter.js} SDK and exposes
+the following surface to the rest of the server:
+\begin{itemize}
+    \item \texttt{initMatter()}: Starts the Matter commissioner stack.
+    \item \texttt{commissionDevice(pairingCode)}: Runs BLE pairing flow for a new device.
+    \item \texttt{setPower(nodeId, on)}: Sends an \texttt{OnOff} cluster command.
+    \item \texttt{setMatterBrightness(nodeId, level)}: Sends a \texttt{LevelControl} command.
+    \item \texttt{setMatterColor(nodeId, hue, saturation)}: Sends a \texttt{ColorControl}
+    command with enhanced hue and saturation values.
+    \item \texttt{setFanSpeed(nodeId, preset)}: Maps Low/Med/High to Matter level values.
+    \item Attribute change listeners that trigger WebSocket broadcasts on state updates.
+\end{itemize}
+
+\subsubsection{Parallel Boot Sequence (Code Outline)}
+\begin{lstlisting}[language=JavaScript, caption=Phase A/B Boot in app.js]
+// Phase A: Express + WebSocket start immediately
+const server = app.listen(PORT, () => {
+  console.log(`API ready on :${PORT}`);
+  initWebSocketGateway(server);
+});
+
+// Phase B: Matter SDK starts in background
+initMatter().then(() => {
+  app.locals.matterReady = true;
+  console.log('Matter stack online');
+}).catch(err => {
+  console.error('Matter init failed:', err);
+});
+\end{lstlisting}
+
+% ============================================================
+\subsection{ESP32 Firmware}
+% ============================================================
+
+\subsubsection{Development Environment}
+Firmware is developed using:
+\begin{itemize}
+    \item \textbf{ESP-IDF v5.x}: The official Espressif IoT Development Framework.
+    \item \textbf{Matter SDK}: The official CSA Matter SDK, integrated as a component
+    within the ESP-IDF build system.
+    \item \textbf{CMake}: Build system for firmware compilation and linking.
+\end{itemize}
+
+\subsubsection{Dimmable Light Firmware (\texttt{dimmable\_light})}
+Implements the following Matter clusters on the ESP32:
+\begin{itemize}
+    \item \texttt{OnOff} (Cluster 0x0006): Toggles a GPIO pin connected to an LED or relay.
+    \item \texttt{LevelControl} (Cluster 0x0008): Maps the 0--254 Matter level to PWM duty
+    cycle for LED brightness control.
+    \item \texttt{ColorControl} (Cluster 0x0300): Maps enhanced hue/saturation values to
+    RGB LED channels using HSV-to-RGB conversion.
+\end{itemize}
+
+\subsubsection{Fan Firmware (\texttt{fan})}
+Implements:
+\begin{itemize}
+    \item \texttt{OnOff} (Cluster 0x0006): Master power toggle for the fan.
+    \item \texttt{FanControl} (Cluster 0x0202): Maps fan speed mode (Low/Med/High) to
+    discrete PWM outputs, with a safety-first boot-off default.
+\end{itemize}
+
+\subsubsection{Commissioning Flow}
+Device commissioning proceeds as follows:
+\begin{enumerate}
+    \item The ESP32 boots and enters BLE advertising mode with the Matter pairing code.
+    \item The hub server calls \texttt{commissionDevice(pairingCode)}, initiating BLE
+    discovery of the device.
+    \item The Matter SDK performs the PASE (Password-Authenticated Session Establishment)
+    handshake with the device.
+    \item CASE (Certificate-Authenticated Session Establishment) follows, provisioning
+    the device with operational credentials.
+    \item The device switches from BLE to Wi-Fi and joins the Matter fabric.
+    \item The server writes the device's \texttt{matter\_node\_id} and feature list to SQLite
+    within an atomic transaction.
+\end{enumerate}
+
+% ============================================================
+\subsection{Hardware Abstraction — The Feature Model}
+% ============================================================
+Rather than exposing raw Matter clusters directly to the frontend, Electromation uses a
+\textbf{Trait-Based Feature Model}. Each physical device in the \texttt{devices} table is
+linked to one or more rows in \texttt{device\_features}, each row representing a single
+controllable trait (e.g., \texttt{power}, \texttt{brightness}, \texttt{color},
+\texttt{speed}).
+
+This abstraction means the dashboard never needs to know which Matter cluster corresponds
+to a given trait --- it simply reads and writes feature values. The server is responsible
+for translating feature writes into the correct Matter cluster commands, enabling the UI
+to remain stable as new device types are added.
