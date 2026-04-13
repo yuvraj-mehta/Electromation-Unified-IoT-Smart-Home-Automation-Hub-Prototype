@@ -6,9 +6,9 @@ This audit provides a comprehensive breakdown of the integration state between t
 
 | Category | Status | Count | Notes |
 | :--- | :--- | :--- | :--- |
-| **Fully Wired** | ✅ Green | 9 | Platform, Auth, Lights, Fans, Switches, Notifications. |
+| **Fully Wired** | ✅ Green | 12 | Platform, Auth, Lights, Fans, Switches, Notifications, Automations. |
 | **Active Polish** | 🟠 Orange | 0 | - |
-| **Future Phases** | 🔴 Red | 3 | Insights (Ph 3), Locks (Ph 5), Security (Ph 5). |
+| **Future Phases** | 🔴 Red | 3 | Energy Insights (Ph 4), Locks (Ph 5+), Security (Ph 5+). |
 
 ---
 
@@ -37,3 +37,12 @@ This audit provides a comprehensive breakdown of the integration state between t
 | **Discovery Deadlock** | ✅ Patched | `getNodeSupportedClusters` | Recovery loop implemented in `initMatter`. |
 | **WS Relay Safety** | ✅ Wired | `gateway.js` | Heartbeat & `isAlive` tracking active. |
 | **Fan Sync Gap** | ✅ Wired | `device.service.js` | Turning OFF now syncs speed back to 0. |
+
+### 4. Automation Engine (Phase 3 Baseline)
+| Feature | Status | Backend Service | Notes |
+| :--- | :--- | :--- | :--- |
+| **Schedule CRUD** | ✅ Wired | `automation.service.js` | Full create / update / toggle / delete. |
+| **Cron Execution** | ✅ Wired | `node-cron` + `setFeatureValue()` | Fires Matter commands on schedule tick. |
+| **WS Broadcast** | ✅ Wired | `gateway.js` | `SCHEDULE_FIRED` event updates `last_fired_at` live. |
+| **Error Alerts** | ✅ Wired | `notification.service.js` | Failed executions generate `system` notifications. |
+| **Dashboard UI** | ✅ Wired | `Automations.tsx` + `automationSlice.ts` | Cards, toggle, delete, rule-builder drawer. |

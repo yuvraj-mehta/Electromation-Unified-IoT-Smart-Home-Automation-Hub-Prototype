@@ -1,12 +1,13 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Home, Bell, Settings, Plus, BarChart2 } from 'lucide-react';
+import { Home, Bell, Settings, Plus, BarChart2, Clock } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 const NAV = [
-  { icon: Home, label: 'Home', path: '/' },
-  { icon: Bell, label: 'Notifications', path: '/notifications' },
-  { icon: Settings, label: 'Settings', path: '/settings' },
-  { icon: BarChart2, label: 'Statistics', path: '/device/statistics' },
+  { icon: Home,     label: 'Home',         path: '/' },
+  { icon: Bell,     label: 'Notifications', path: '/notifications' },
+  { icon: Clock,    label: 'Automations',   path: '/automations' },
+  { icon: Settings, label: 'Settings',      path: '/settings' },
+  { icon: BarChart2, label: 'Statistics',   path: '/device/statistics' },
 ];
 
 export default function Sidebar() {

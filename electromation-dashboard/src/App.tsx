@@ -6,6 +6,7 @@ import { wsClient } from './api/websocket';
 import { wsUpdateDevice, wsUpdateFeature, setWsConnected, fetchDevices } from './store/deviceApiSlice';
 import { addNotification } from './store/notificationSlice';
 import { fetchRooms } from './store/roomSlice';
+import { fetchSchedules, scheduleFired } from './store/automationSlice';
 import type { WsEvent } from './api/types';
 
 // Layouts
@@ -46,6 +47,9 @@ import AddRoom from './pages/add/AddRoom';
 // 404
 import NotFound from './pages/NotFound';
 
+// Automations
+import Automations from './pages/Automations';
+
 export default function App() {
   const dispatch       = useDispatch<AppDispatch>();
   // Use the server-wired auth state
@@ -57,6 +61,7 @@ export default function App() {
       wsClient.connect();
       dispatch(fetchDevices());
       dispatch(fetchRooms());
+      dispatch(fetchSchedules());
     }
   }, [isAuthenticated, dispatch]);
 
@@ -78,6 +83,8 @@ export default function App() {
         }));
       } else if (event.type === 'NEW_NOTIFICATION' && event.notification) {
         dispatch(addNotification(event.notification));
+      } else if (event.type === 'SCHEDULE_FIRED' && event.scheduleId && event.last_fired_at) {
+        dispatch(scheduleFired({ scheduleId: event.scheduleId, last_fired_at: event.last_fired_at }));
       }
     });
     return unsub;
@@ -124,6 +131,9 @@ export default function App() {
           <Route path="/device/statistics" element={<Statistics />} />
           <Route path="/device/:deviceId"  element={<DeviceRouter />} />
           <Route path="/device"            element={<Navigate to="/" replace />} />
+
+          {/* Automations */}
+          <Route path="/automations" element={<Automations />} />
         </Route>
 
         {/* Catch-all — proper 404 */}

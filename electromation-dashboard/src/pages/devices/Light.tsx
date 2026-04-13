@@ -20,6 +20,7 @@ import Header from '../../components/Header';
 import BrightnessDial from '../../components/BrightnessDial';
 import PowerSwitchCard from '../../components/PowerSwitchCard';
 import ColorPickerCard from '../../components/ColorPickerCard';
+import DeviceAutomationsCard from '../../components/automations/DeviceAutomationsCard';
 
 interface LightProps { deviceId: string }
 
@@ -85,6 +86,9 @@ export default function Light({ deviceId }: LightProps) {
 
           {/* Color Picker (wired ✅) */}
           {colorFeature && <ColorPickerCard deviceId={deviceId} />}
+
+          {/* Automations Card */}
+          <DeviceAutomationsCard deviceId={deviceId} />
         </div>
       </div>
     </div>

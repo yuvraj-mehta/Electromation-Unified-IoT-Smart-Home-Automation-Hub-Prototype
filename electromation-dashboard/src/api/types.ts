@@ -101,12 +101,43 @@ export interface Notification {
   created_at: string;
 }
 
+// ─── Schedules (Time-Based Automations) ─────────────────────────────────────────────────────────
+
+export interface ScheduleAction {
+  feature_id: string;
+  value: string;
+}
+
+export interface Schedule {
+  id: string;
+  user_id: string;
+  name: string;
+  device_id: string;
+  device_name?: string;
+  device_type?: string;
+  device_icon?: string;
+  actions: ScheduleAction[];   // ordered list of {feature_id, value} to execute
+  // Legacy single-feature fields (kept for older schedule rows)
+  feature_id?: string;
+  value?: string;
+  cron_expression: string;
+  days_of_week: number[];   // 0=Sun, 1=Mon … 6=Sat
+  time_of_day: string;      // "HH:MM"
+  is_enabled: number;       // 1 | 0
+  last_fired_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
 // ─── WebSocket event payloads ───────────────────────────────────────────────
 
 export type WsEventType =
   | 'CONNECTED'
   | 'DEVICE_STATE_CHANGED'
+  | 'DEVICE_FEATURE_UPDATED'
+  | 'DEVICE_DELETED'
   | 'NEW_NOTIFICATION'
+  | 'SCHEDULE_FIRED'
   | 'PING'
   | 'PONG'
   | 'ERROR';
@@ -115,8 +146,14 @@ export interface WsEvent {
   type: WsEventType;
   message?: string;
   deviceId?: string;
+  featureId?: string;
+  value?: string;
+  last_updated?: string;
   features?: DeviceFeature[];
   notification?: Notification;
+  // Automation events
+  scheduleId?: string;
+  last_fired_at?: string;
 }
 
 // ─── Helper: get feature value by type ─────────────────────────────────────

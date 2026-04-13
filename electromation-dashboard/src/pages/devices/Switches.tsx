@@ -4,6 +4,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import type { AppDispatch, RootState } from '../../store/store';
 import { setFeatureValue } from '../../store/deviceApiSlice';
 import Header from '../../components/Header';
+import DeviceAutomationsCard from '../../components/automations/DeviceAutomationsCard';
 
 interface SwitchesProps { deviceId: string }
 
@@ -74,6 +75,11 @@ export default function Switches({ deviceId }: SwitchesProps) {
         ))}
       </div>
       
+      {/* Automations Card */}
+      <div className="mx-6 mt-6">
+        <DeviceAutomationsCard deviceId={deviceId} />
+      </div>
+
       </div>{/* max-w-3xl */}
     </div>
   );

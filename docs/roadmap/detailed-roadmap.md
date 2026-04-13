@@ -32,12 +32,26 @@ This document provides a high-fidelity breakdown of the development phases requi
 - **🔌 Multi-Gang Realignment**: Support for multi-relay hardware (e.g. 2nd switch on a single node) implemented and verified.
 - **🌀 Fan Performance**: Native PWM scaling and SpeedDial presets hardened.
 
+## Phase 3: Time-Based Scheduled Automations
+**Goal**: Give the Hub the ability to execute device commands automatically on a configurable schedule — without requiring sensors or cloud connectivity.
+**Status**: ✅ COMPLETED
+
+### ⏰ 3.0 Schedule-Driven Automation Engine
+- **`schedules` DB Table**: Persists user-defined rules (device, feature, value, cron expression, days of week, time of day).
+- **`node-cron` Scheduler (`automation.service.js`)**: Registers live cron jobs on boot from the DB; re-registers or destroys jobs on CRUD operations; stops cleanly on `SIGTERM/SIGINT`.
+- **Automated Execution**: On fire, calls the existing `setFeatureValue()` service path → Matter command + DB update + `DEVICE_STATE_CHANGED` WebSocket broadcast (free, no new hardware code needed).
+- **`SCHEDULE_FIRED` WebSocket Event**: Real-time `last_fired_at` update to connected dashboards.
+- **Error Notifications**: If a Matter command fails, a `system` notification is automatically sent to the user.
+- **REST API (`/api/v1/automations`)**: Full CRUD — create, list, update, toggle (pause/resume), delete.
+- **Dashboard UI (`Automations.tsx`)**: Premium schedule cards with time display, day pills, action badge, live toggle, and a slide-up rule-builder drawer with context-aware value inputs (ON/OFF for power, speed presets for fans, slider for brightness, color picker for color).
+- **Sidebar Navigation**: Clock icon linking to `/automations`.
+
 ---
 
-## Phase 3: Energy Insights & Hub Intelligence
+## Phase 4: Energy Insights & Hub Intelligence
 **Goal**: Transform the hub from a remote control to an intelligent home assistant.
 
-### ⚡ 3.1 The Statistics Engine
+### ⚡ 4.1 The Statistics Engine
 - **Background Logging Service**:
   - Implement `logFeatureChange` middleware in the backend.
   - Record timestamp, device ID, feature, and delta in a persistent `device_logs` table.
@@ -46,7 +60,7 @@ This document provides a high-fidelity breakdown of the development phases requi
 - **Interactive Analytics**:
   - Data viz library integration in dashboard.
 
-### 🛡️ 3.2 Advanced Security Services
+### 🛡️ 4.2 Advanced Security Services
 - **Hub-Level Pin Codes**:
   - Secondary auth layer for high-risk devices (Locks, Security Systems).
 - **Two-Factor Authentication (2FA)**:

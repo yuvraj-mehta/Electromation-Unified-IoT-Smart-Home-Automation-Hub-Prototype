@@ -3,7 +3,7 @@
 Welcome to the definitive technical record for the Electromation Hub.
 
 ## 🏆 Current Progress
-- **[Project Completion Status](file:///Users/yuvrajmehta/Desktop/home-automation-matter/docs/project-status.md)**: Final report for Phase 1 & 2 (Hardened Baseline).
+- **[Project Completion Status](file:///Users/yuvrajmehta/Desktop/electromation/docs/project-status.md)**: Final report for Phase 1, 2 & 3 (Automations Milestone).
 
 ## 📂 Directory Structure
 
@@ -14,13 +14,15 @@ The blueprints of the system.
 
 ### 2. [Roadmap](file:///Users/yuvrajmehta/Desktop/home-automation-matter/docs/roadmap/)
 Where we've been and where we're going.
-- **[Detailed Roadmap](file:///Users/yuvrajmehta/Desktop/home-automation-matter/docs/roadmap/detailed-roadmap.md)**: Expanded plans for Phase 3 (Intelligence) through Phase 5.
-- **[Phase 1 Summary](file:///Users/yuvrajmehta/Desktop/home-automation-matter/docs/roadmap/phase-1-summary.md)**: Results of the platform foundation wiring.
-- **[Phase 2 Summary](file:///Users/yuvrajmehta/Desktop/home-automation-matter/docs/roadmap/phase-2-summary.md)**: Results of the hardware expansion and architectural hardening.
+- **[Detailed Roadmap](file:///Users/yuvrajmehta/Desktop/electromation/docs/roadmap/detailed-roadmap.md)**: Phase 3 ✅ complete. Expanded plans for Phase 4 (Intelligence) through Phase 6+.
+- **[Phase 1 Summary](file:///Users/yuvrajmehta/Desktop/electromation/docs/roadmap/phase-1-summary.md)**: Results of the platform foundation wiring.
+- **[Phase 2 Summary](file:///Users/yuvrajmehta/Desktop/electromation/docs/roadmap/phase-2-summary.md)**: Results of the hardware expansion and architectural hardening.
+- **[Phase 3 Summary](file:///Users/yuvrajmehta/Desktop/electromation/docs/roadmap/phase-3-summary.md)**: Results of the time-based automation engine.
 
 ### 3. [Features](file:///Users/yuvrajmehta/Desktop/home-automation-matter/docs/features/)
 Deep-dives into specific subsystems.
-- **[Notifications](file:///Users/yuvrajmehta/Desktop/home-automation-matter/docs/features/notifications.md)**: Real-time alert logic and persistent storage.
+- **[Notifications](file:///Users/yuvrajmehta/Desktop/electromation/docs/features/notifications.md)**: Real-time alert logic and persistent storage.
+- **[Automations](file:///Users/yuvrajmehta/Desktop/electromation/docs/features/automations.md)**: Time-based schedule engine — cron lifecycle, REST API, and WebSocket contract.
 
 ### 4. [Audit](file:///Users/yuvrajmehta/Desktop/home-automation-matter/docs/audit/)
 Live progress tracking.

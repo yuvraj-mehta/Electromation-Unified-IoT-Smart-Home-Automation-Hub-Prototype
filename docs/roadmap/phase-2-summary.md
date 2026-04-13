@@ -35,4 +35,5 @@ This document summarizes the technical outcomes of Phase 2, marking a milestone 
 - **Documentation**: 100% Synchronized (Gold Master Status).
 
 ---
-**Next Milestone**: **[Phase 3: Hub Intelligence](file:///Users/yuvrajmehta/Desktop/home-automation-matter/docs/roadmap/detailed-roadmap.md#phase-3-hub-intelligence--insights-data-focus)**.
+**Next Milestone**: ✅ **[Phase 3: Time-Based Automations](file:///Users/yuvrajmehta/Desktop/electromation/docs/roadmap/phase-3-summary.md)** — COMPLETED.
+**Up Next**: **[Phase 4: Energy Insights & Hub Intelligence](file:///Users/yuvrajmehta/Desktop/electromation/docs/roadmap/detailed-roadmap.md#phase-4-energy-insights--hub-intelligence)**.

@@ -6,3 +6,11 @@ data/*.db
 .DS_Store
 build/
 .build/
+
+# ESP-IDF build artifacts
+esp-firmware/*/build/
+esp-firmware/*/.cache/
+esp-firmware/*/managed_components/
+esp-firmware/*/sdkconfig
+esp-firmware/*/sdkconfig.old
+esp-firmware/*/dependencies.lock

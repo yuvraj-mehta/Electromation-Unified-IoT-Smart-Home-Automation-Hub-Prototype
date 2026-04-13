@@ -6,6 +6,7 @@ import { setFeatureValue } from '../../store/deviceApiSlice';
 import PowerSwitchCard from '../../components/PowerSwitchCard';
 import Header from '../../components/Header';
 import SpeedDial from '../../components/SpeedDial';
+import DeviceAutomationsCard from '../../components/automations/DeviceAutomationsCard';
 
 interface FanProps { deviceId: string }
 
@@ -88,6 +89,9 @@ export default function Fan({ deviceId }: FanProps) {
               </div>
             </div>
           )}
+
+          {/* Automations Card */}
+          <DeviceAutomationsCard deviceId={deviceId} />
         </div>
       </div>
     </div>

@@ -11,6 +11,7 @@ import authReducer     from './authSlice';           // NEW: server auth
 import deviceApiReducer from './deviceApiSlice';    // NEW: server devices + WS
 import roomReducer      from './roomSlice';           // NEW: server rooms
 import notificationReducer from './notificationSlice'; // NEW: server notifications
+import automationReducer   from './automationSlice';   // NEW: time-based automations
 
 export const store = configureStore({
   reducer: {
@@ -19,6 +20,7 @@ export const store = configureStore({
     deviceApi:     deviceApiReducer,
     rooms:         roomReducer,
     notifications: notificationReducer,
+    automation:    automationReducer,
   },
 });
 
