@@ -1,16 +1,16 @@
-# Feature: Time-Based Scheduled Automations (Phase 3)
+# Feature: Advanced Automation Engine (Phase 4)
 
-This document describes the architecture of the Hub's time-based automation engine — a schedule-driven system that executes device commands at a configured time of day without any user interaction.
+This document describes the architecture of the Electromation Hub's Advanced Automation Engine — a flexible, localized system that supports multi-device routines, astronomical timing, and one-off execution.
 
 ---
 
 ## Overview
 
-Schedules are user-defined rules of the form:
+Automations (Routines) are rules that describe environmental shifts:
 
-> **"Every weekday at 07:30 → Set [Device] [Feature] to [Value]"**
+> **"Every weekday at Sunset → Turn OFF Patio Lights AND Set Indoor Lights to Warm White"**
 
-They are stored server-side in the `schedules` SQLite table and executed by a `node-cron` scheduler running inside the Hub backend. No cloud, no external services.
+The engine is built for **100% local execution**. It utilizes `node-cron` for scheduling and `SunCalc` for real-time astronomical event tracking.
 
 ---
 
@@ -19,115 +19,85 @@ They are stored server-side in the `schedules` SQLite table and executed by a `n
 | Column | Type | Description |
 |:--|:--|:--|
 | `id` | TEXT PK | UUID |
-| `user_id` | TEXT FK | Owner (CASCADE delete) |
-| `name` | TEXT | Human label ("Morning Routine") |
-| `device_id` | TEXT FK | Target device (CASCADE delete) |
-| `feature_id` | TEXT | Target `device_features.id` |
-| `value` | TEXT | Value to set (`"ON"`, `"75"`, `"#ff5500"`) |
-| `cron_expression` | TEXT | Standard cron e.g. `"30 7 * * 1,2,3,4,5"` |
-| `days_of_week` | TEXT | JSON array for UI (`"[1,2,3,4,5]"`) |
-| `time_of_day` | TEXT | `"HH:MM"` (for display) |
-| `is_enabled` | INTEGER | `1` = active, `0` = paused |
+| `name` | TEXT | Human label ("Movie Night") |
+| `type` | TEXT | Trigger category: `time`, `sunrise`, `sunset`, `timer` |
+| `device_id` | TEXT FK | Primary target (NULL for routines) |
+| `actions` | TEXT | JSON array of `{device_id, feature_id, value}` |
+| `cron_expression` | TEXT | Cron string (used for `time` type) |
+| `days_of_week` | TEXT | JSON array `[0,1..6]` (0=Sunday) |
+| `time_of_day` | TEXT | Trigger marker (`HH:MM` or ISO timestamp for timers) |
+| `is_enabled` | INTEGER | Active status (`1` or `0`) |
+| `is_one_off` | INTEGER | `1` = Disable automatically after firing |
 | `last_fired_at` | TEXT | ISO timestamp of last execution |
 
 ---
 
-## Cron Expression Format
+## Trigger Types
 
-Cron expressions are built from `time_of_day` + `days_of_week`:
+### 1. Standard Time (`time`)
+Uses a standard cron tick. The UI builds the cron expression from `time_of_day` and `days_of_week`.
 
-```
-"30 7 * * 1,2,3,4,5"
- │  │   │   └── Mon–Fri (0=Sun … 6=Sat)
- │  └───── Hour 7 (07:xx)
- └──────── Minute 30
-```
+### 2. Astronomical Events (`sunrise` / `sunset`)
+Dynamic triggers that adjust daily. 
+- **Mechanism**: The Hub runs a "Sun Master" job at 00:05 daily.
+- **Library**: `SunCalc` calculates events based on hardcoded Hub coordinates.
+- **Execution**: A one-off timer is scheduled each morning for the specific event time.
 
-- An empty `days_of_week` array means every day (`*`).
-- All schedules are evaluated in the **Asia/Kolkata timezone** (matches the Hub's local clock).
-
----
-
-## Scheduler Lifecycle
-
-```
-server.js boots
-  │
-  ├─ Phase A: Express + WebSocket start instantly
-  ├─ Phase B: initMatter() background
-  └─ initScheduler() — synchronous, safe (only reads from DB)
-       └─ Fetches all is_enabled=1 schedules
-       └─ Registers each as a node-cron task → Map<id, Task>
-
-Schedule fires (cron tick)
-  │
-  ├─ setFeatureValue(device_id, feature_id, value, user_id)
-  │    └─ Matter command → SQLite update → DEVICE_STATE_CHANGED broadcast
-  ├─ stmtSetLastFired.run(now, id)
-  ├─ broadcast({ type: 'SCHEDULE_FIRED', scheduleId, last_fired_at })
-  └─ createNotification({ ... category: 'device' })
-
-SIGINT / SIGTERM
-  └─ stopScheduler() — stops all cron tasks, clears job Map
-  └─ db.close()
-```
+### 3. Delays & One-Offs (`timer`)
+Absolute triggers for a specific timestamp.
+- **Status**: The `is_one_off` flag ensures these disappear from the active schedule after execution.
 
 ---
 
-## REST API
+## Routines & Multi-Action Logic
 
-All routes require authentication (`Authorization: Bearer <token>`).
+Phase 4 introduced the **Routine** concept. A single schedule can now target multiple devices simultaneously by iterating through the `actions` JSON array.
 
-| Method | Path | Description |
-|:--|:--|:--|
-| `GET` | `/api/v1/automations` | List all schedules for user |
-| `GET` | `/api/v1/automations/:id` | Get a specific schedule |
-| `POST` | `/api/v1/automations` | Create a new schedule |
-| `PATCH` | `/api/v1/automations/:id` | Update name/time/days/value |
-| `PATCH` | `/api/v1/automations/:id/toggle` | Pause or resume |
-| `DELETE` | `/api/v1/automations/:id` | Delete and stop cron job |
-
-### POST body (create)
-```json
-{
-  "name": "Morning Fan",
-  "device_id": "uuid-of-fan",
-  "feature_id": "uuid-of-power-feature",
-  "value": "ON",
-  "days_of_week": [1, 2, 3, 4, 5],
-  "time_of_day": "07:30"
+```javascript
+// Example Execution Loop
+for (const action of schedule.actions) {
+  await setFeatureValue(action.device_id, action.feature_id, action.value, user_id);
 }
 ```
 
 ---
 
-## WebSocket Events
+## REST API (`/api/v1/automations`)
 
-| Event Type | Payload | Description |
+| Method | Path | Description |
 |:--|:--|:--|
-| `SCHEDULE_FIRED` | `{ scheduleId, last_fired_at }` | Broadcast when a cron job fires (all clients) |
+| `GET` | `/api/v1/automations` | List all routines |
+| `POST` | `/api/v1/automations` | Create a routine |
+| `PATCH` | `/api/v1/automations/:id` | Update logic/actions |
+| `DELETE` | `/api/v1/automations/:id` | Purge routine |
 
-The dashboard's `App.tsx` listens for `SCHEDULE_FIRED` and dispatches `scheduleFired()` into `automationSlice` to update `last_fired_at` in real-time.
+### Routine POST body
+```json
+{
+  "name": "Evening Warmth",
+  "type": "sunset",
+  "days_of_week": [1, 2, 3, 4, 5],
+  "is_one_off": false,
+  "actions": [
+    { "device_id": "dev-1", "feature_id": "power-1", "value": "ON" },
+    { "device_id": "dev-2", "feature_id": "brighness-1", "value": "20" }
+  ]
+}
+```
 
 ---
 
-## Frontend Architecture
+## WebSocket Lifecycle
 
-| Layer | File | Responsibility |
-|:--|:--|:--|
-| API Client | `api/automation.api.ts` | HTTP calls to `/api/v1/automations` |
-| Redux Slice | `store/automationSlice.ts` | Schedules state, optimistic toggle/delete |
-| Page | `pages/Automations.tsx` | Schedule list + rule-builder drawer |
-| Navigation | `components/Sidebar.tsx` | Clock icon → `/automations` |
-
-### Optimistic UI
-- **Toggle**: `is_enabled` flips immediately in the store; server call happens in background.
-- **Delete**: Card is removed from the list immediately; server call happens in background.
+1. **`SCHEDULE_FIRED`**: Broadcast when a routine executes.
+   - **Payload**: `{ scheduleId, last_fired_at, is_enabled }`
+   - **UI Impact**: Updates the "Last Run" indicator and toggles the switch if it was a one-off.
 
 ---
 
-## Design Standards
-- **Timezone**: All cron evaluation is in `Asia/Kolkata` (Hub local time).
-- **Error Notification**: If a schedule fires and the Matter command fails, a `system` category notification is sent to the user.
-- **Device Deletion**: `ON DELETE CASCADE` on `schedules.device_id` ensures schedules are automatically purged when a device is removed.
-- **Docs-First**: Update this file whenever the data model or scheduler contract changes.
+## Implementation Standards
+
+- **Coordinate Fallback**: Hub defaults to Mumbai coordinates for Sun events if not configured.
+- **Atomic Registration**: On service restart, all enabled schedules are re-parsed into the `node-cron` registry.
+- **Cascade Pruning**: If a device is deleted, any routine action referencing that device ID is still stored, but the execution loop will log a graceful warning and skip that specific action.
+

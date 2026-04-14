@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useSelector } from 'react-redux';
-import { motion } from 'framer-motion';
-import { Check } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Check, Plus, Trash2, Sun, Sunset, Clock, Layers } from 'lucide-react';
 import type { RootState } from '../../store/store';
 import type { DeviceFeature, Schedule } from '../../api/types';
 import { defaultValue, DAY_LABELS } from './utils';
@@ -126,14 +126,21 @@ function FeatureValueControl({
 
 // ── New Schedule Drawer ──────────────────────────────────────────────────────
 
+interface Action {
+  device_id: string;
+  feature_id: string;
+  value: string;
+}
+
 interface DrawerProps {
   onClose: () => void;
   onSave: (payload: {
     name: string;
-    device_id: string;
-    actions: { feature_id: string; value: string }[];
+    type: 'time' | 'sunrise' | 'sunset' | 'timer';
+    actions: Action[];
     days_of_week: number[];
     time_of_day: string;
+    is_one_off: boolean;
   }) => void;
   saving: boolean;
   initialDeviceId?: string | null;
@@ -144,65 +151,68 @@ export default function NewScheduleDrawer({ onClose, onSave, saving, initialDevi
   const devicesMap = useSelector((s: RootState) => s.deviceApi.devices);
   const devices    = Object.values(devicesMap);
 
-  const [name,     setName]     = useState(scheduleToEdit?.name || '');
-  const [deviceId, setDeviceId] = useState(scheduleToEdit?.device_id || initialDeviceId || '');
-  const [days,     setDays]     = useState<number[]>(scheduleToEdit?.days_of_week || [1, 2, 3, 4, 5]);
-  const [time,     setTime]     = useState(scheduleToEdit?.time_of_day || '07:00');
-
-  // featureValues: Record<feature_id, value_string>
-  const [featureValues, setFeatureValues] = useState<Record<string, string>>(() => {
-    if (scheduleToEdit) {
-      const vals: Record<string, string> = {};
-      if (scheduleToEdit.actions?.length) {
-        scheduleToEdit.actions.forEach(a => vals[a.feature_id] = a.value);
-      } else if (scheduleToEdit.feature_id) {
-        vals[scheduleToEdit.feature_id] = scheduleToEdit.value ?? '';
-      }
-      return vals;
+  const [name,        setName]        = useState(scheduleToEdit?.name || '');
+  const [triggerType, setTriggerType] = useState<'time' | 'sunrise' | 'sunset' | 'timer'>(
+    (scheduleToEdit?.type as any) || 'time'
+  );
+  const [days,        setDays]        = useState<number[]>(scheduleToEdit?.days_of_week || [1, 2, 3, 4, 5]);
+  const [timeValue,   setTimeValue]   = useState(scheduleToEdit?.time_of_day || '07:00');
+  const [isOneOff,    setIsOneOff]    = useState(Boolean(scheduleToEdit?.is_one_off));
+  
+  // Actions list
+  const [actions, setActions] = useState<Action[]>(() => {
+    if (scheduleToEdit?.actions?.length) {
+      return scheduleToEdit.actions.map(a => ({
+        device_id:  a.device_id || scheduleToEdit.device_id || '',
+        feature_id: a.feature_id,
+        value:      a.value
+      }));
     }
-    return {};
+    if (initialDeviceId) {
+      const dev = devicesMap[initialDeviceId];
+      const firstFeat = dev?.features?.find(f => !f.read_only);
+      if (firstFeat) {
+        return [{ device_id: initialDeviceId, feature_id: firstFeat.id, value: defaultValue(firstFeat) }];
+      }
+    }
+    return [];
   });
 
-  // On mount or when initialDeviceId changes, prepopulate feature defaults
-  // ONLY if we are not editing
-  React.useEffect(() => {
-    if (initialDeviceId && !scheduleToEdit) {
-      const dev = devices.find(d => d.id === initialDeviceId);
-      if (dev) {
-        const defaults: Record<string, string> = {};
-        (dev.features ?? []).filter(f => !f.read_only).forEach(f => {
-          defaults[f.id] = defaultValue(f);
-        });
-        setFeatureValues(defaults);
+  const addAction = () => {
+    const firstDev = devices[0];
+    const firstFeat = firstDev?.features?.find(f => !f.read_only);
+    if (!firstDev || !firstFeat) return;
+    setActions([...actions, { device_id: firstDev.id, feature_id: firstFeat.id, value: defaultValue(firstFeat) }]);
+  };
+
+  const removeAction = (index: number) => {
+    setActions(actions.filter((_, i) => i !== index));
+  };
+
+  const updateAction = (index: number, patch: Partial<Action>) => {
+    const newActions = [...actions];
+    newActions[index] = { ...newActions[index], ...patch };
+    
+    // If device changed, must update feature_id too
+    if (patch.device_id) {
+      const dev = devicesMap[patch.device_id];
+      const feat = dev?.features?.find(f => !f.read_only);
+      if (feat) {
+        newActions[index].feature_id = feat.id;
+        newActions[index].value = defaultValue(feat);
       }
     }
-  }, [initialDeviceId, devicesMap, scheduleToEdit]);
-
-  const selectedDevice = useMemo(
-    () => devices.find(d => d.id === deviceId),
-    [devices, deviceId]
-  );
-
-  // Only writable features that this device actually has
-  const writableFeatures = useMemo(
-    () => (selectedDevice?.features ?? []).filter(f => !f.read_only),
-    [selectedDevice]
-  );
-
-  /** When device changes, reset feature values and pre-fill defaults */
-  function handleDeviceChange(id: string) {
-    setDeviceId(id);
-    const dev = devices.find(d => d.id === id);
-    const defaults: Record<string, string> = {};
-    (dev?.features ?? []).filter(f => !f.read_only).forEach(f => {
-      defaults[f.id] = defaultValue(f);
-    });
-    setFeatureValues(defaults);
-  }
-
-  function handleValueChange(featureId: string, val: string) {
-    setFeatureValues(prev => ({ ...prev, [featureId]: val }));
-  }
+    // If feature changed, must reset value to default
+    else if (patch.feature_id) {
+      const dev = devicesMap[newActions[index].device_id];
+      const feat = dev?.features?.find(f => f.id === patch.feature_id);
+      if (feat) {
+        newActions[index].value = defaultValue(feat);
+      }
+    }
+    
+    setActions(newActions);
+  };
 
   function toggleDay(d: number) {
     setDays(prev => prev.includes(d) ? prev.filter(x => x !== d) : [...prev, d].sort());
@@ -210,19 +220,19 @@ export default function NewScheduleDrawer({ onClose, onSave, saving, initialDevi
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!name || !deviceId || writableFeatures.length === 0 || days.length === 0) return;
-
-    const actions = writableFeatures
-      .filter(f => featureValues[f.id] !== undefined && featureValues[f.id] !== '')
-      .map(f => ({ feature_id: f.id, value: featureValues[f.id] }));
-
-    if (actions.length === 0) return;
-
-    onSave({ name, device_id: deviceId, actions, days_of_week: days, time_of_day: time });
+    if (!name || actions.length === 0 || (triggerType === 'time' && days.length === 0)) return;
+    
+    onSave({ 
+      name, 
+      type: triggerType, 
+      actions, 
+      days_of_week: days, 
+      time_of_day: timeValue,
+      is_one_off: isOneOff 
+    });
   }
 
-  const canSubmit = name && deviceId && days.length > 0 &&
-    writableFeatures.some(f => featureValues[f.id] !== undefined && featureValues[f.id] !== '');
+  const canSubmit = name && actions.length > 0 && (triggerType !== 'time' || days.length > 0);
 
   return (
     <motion.div
@@ -237,130 +247,243 @@ export default function NewScheduleDrawer({ onClose, onSave, saving, initialDevi
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: 80, opacity: 0 }}
         transition={{ type: 'spring', stiffness: 350, damping: 32 }}
-        className="bg-white w-full max-w-lg rounded-t-3xl md:rounded-3xl shadow-2xl max-h-[92vh] overflow-y-auto"
+        className="bg-[#F8F9FD] w-full max-w-xl rounded-t-[32px] md:rounded-[32px] shadow-2xl max-h-[92vh] flex flex-col overflow-hidden"
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 pt-6 pb-4 border-b border-gray-100">
+        <div className="flex items-center justify-between px-6 py-5 bg-white border-b border-gray-100">
           <div>
-            <h2 className="text-lg font-bold text-gray-900">{scheduleToEdit ? 'Edit Schedule' : 'New Schedule'}</h2>
-            <p className="text-xs text-gray-400 mt-0.5">Configure all attributes you want to set</p>
+            <h2 className="text-lg font-bold text-gray-900">{scheduleToEdit ? 'Edit Routine' : 'New Routine'}</h2>
+            <p className="text-xs text-gray-400 mt-0.5">Automate multiple devices at once</p>
           </div>
-          <button type="button" onClick={onClose} className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 hover:bg-gray-200 transition-colors text-sm font-bold">
-            ✕
+          <button type="button" onClick={onClose} className="w-9 h-9 rounded-full bg-gray-50 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors">
+            <Plus className="rotate-45" size={20} />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="px-6 py-5 flex flex-col gap-5">
+        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto px-6 py-6 flex flex-col gap-6">
 
-          {/* Name */}
-          <div>
-            <label className="block text-xs font-semibold text-gray-500 mb-1.5 tracking-wide uppercase">Schedule Name</label>
+          {/* Routine Name */}
+          <div className="bg-white p-5 rounded-[24px] shadow-sm border border-gray-100">
+            <label className="block text-[11px] font-bold text-gray-400 mb-2 uppercase tracking-widest">Routine Name</label>
             <input
               type="text"
               value={name}
               onChange={e => setName(e.target.value)}
-              placeholder="e.g. Evening Routine"
-              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#2e5bf0]/30 focus:border-[#2e5bf0] transition"
+              placeholder="e.g. Movie Night"
+              className="w-full px-0 py-1 text-lg font-bold text-gray-900 placeholder-gray-300 bg-transparent border-0 focus:ring-0"
             />
           </div>
 
-          {/* Device */}
-          <div>
-            <label className="block text-xs font-semibold text-gray-500 mb-1.5 tracking-wide uppercase">Device</label>
-            <select
-              value={deviceId}
-              onChange={e => handleDeviceChange(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#2e5bf0]/30 focus:border-[#2e5bf0] transition bg-white"
-            >
-              <option value="">Select a device…</option>
-              {devices.map(d => (
-                <option key={d.id} value={d.id}>{d.name}</option>
-              ))}
-            </select>
-          </div>
-
-          {/* Per-Feature Attribute Controls */}
-          {deviceId && writableFeatures.length > 0 && (
-            <div>
-              <label className="block text-xs font-semibold text-gray-500 mb-3 tracking-wide uppercase">
-                Set Attributes
-              </label>
-              <div className="flex flex-col gap-4">
-                {writableFeatures.map(feature => (
-                  <div
-                    key={feature.id}
-                    className="rounded-2xl border border-gray-100 bg-gray-50 p-4"
-                  >
-                    <div className="flex items-center justify-between mb-3">
-                      <div>
-                        <p className="text-sm font-semibold text-gray-800">{feature.name}</p>
-                        <p className="text-xs text-gray-400 capitalize">{feature.type}</p>
-                      </div>
-                      {featureValues[feature.id] !== undefined && (
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#2e5bf0] bg-blue-50 px-2 py-0.5 rounded-lg">
-                          <Check size={10} />
-                          Included
-                        </span>
-                      )}
-                    </div>
-                    <FeatureValueControl
-                      feature={feature}
-                      value={featureValues[feature.id] ?? defaultValue(feature)}
-                      onChange={v => handleValueChange(feature.id, v)}
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {deviceId && writableFeatures.length === 0 && (
-            <p className="text-sm text-gray-400 text-center py-4">
-              This device has no configurable attributes.
-            </p>
-          )}
-
-          {/* Days of Week */}
-          <div>
-            <label className="block text-xs font-semibold text-gray-500 mb-1.5 tracking-wide uppercase">Repeat On</label>
-            <div className="flex gap-1.5">
-              {DAY_LABELS.map((d, i) => (
+          {/* Trigger Section */}
+          <div className="bg-white p-5 rounded-[24px] shadow-sm border border-gray-100">
+            <label className="block text-[11px] font-bold text-gray-400 mb-4 uppercase tracking-widest">When should it run?</label>
+            
+            <div className="grid grid-cols-4 gap-2 mb-6">
+              {[
+                { id: 'time',    icon: Clock, label: 'Time' },
+                { id: 'sunrise', icon: Sun,   label: 'Sunrise' },
+                { id: 'sunset',  icon: Sunset,label: 'Sunset' },
+                { id: 'timer',   icon: Clock, label: 'Timer' },
+              ].map(t => (
                 <button
-                  key={d}
+                  key={t.id}
                   type="button"
-                  onClick={() => toggleDay(i)}
-                  className={`flex-1 py-2 text-xs font-bold rounded-xl border-2 transition ${
-                    days.includes(i)
-                      ? 'bg-[#2e5bf0] text-white border-[#2e5bf0]'
-                      : 'bg-white text-gray-400 border-gray-200 hover:border-gray-300'
+                  onClick={() => setTriggerType(t.id as any)}
+                  className={`flex flex-col items-center gap-2 p-3 rounded-2xl border-2 transition-all ${
+                    triggerType === t.id 
+                      ? 'bg-blue-50 border-[#2e5bf0] text-[#2e5bf0]' 
+                      : 'bg-gray-50 border-transparent text-gray-400 hover:bg-gray-100'
                   }`}
                 >
-                  {d[0]}
+                  <t.icon size={20} />
+                  <span className="text-[10px] font-bold">{t.label}</span>
                 </button>
               ))}
             </div>
+
+            {triggerType === 'time' && (
+              <div className="flex flex-col gap-5">
+                <input
+                  type="time"
+                  value={timeValue}
+                  onChange={e => setTimeValue(e.target.value)}
+                  className="w-full bg-gray-50 border-0 rounded-2xl px-5 py-3 text-lg font-bold text-gray-900 focus:ring-2 focus:ring-[#2e5bf0]/20"
+                />
+                <div>
+                  <div className="flex gap-1">
+                    {DAY_LABELS.map((d, i) => (
+                      <button
+                        key={d}
+                        type="button"
+                        onClick={() => toggleDay(i)}
+                        className={`flex-1 py-2.5 text-xs font-bold rounded-xl border-2 transition-all ${
+                          days.includes(i)
+                            ? 'bg-[#2e5bf0] text-white border-[#2e5bf0] shadow-md shadow-blue-200'
+                            : 'bg-gray-50 text-gray-400 border-transparent hover:border-gray-200'
+                        }`}
+                      >
+                        {d[0]}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {(triggerType === 'sunrise' || triggerType === 'sunset') && (
+              <div className="flex flex-col gap-4">
+                <div className="bg-amber-50 rounded-2xl p-4 flex gap-3 items-center">
+                  <Sun className="text-amber-500" size={20} />
+                  <p className="text-xs text-amber-800 font-medium">
+                    Executed automatically based on your local coordinates at {triggerType}.
+                  </p>
+                </div>
+                <div className="flex gap-1">
+                   {DAY_LABELS.map((d, i) => (
+                      <button
+                        key={d}
+                        type="button"
+                        onClick={() => toggleDay(i)}
+                        className={`flex-1 py-2.5 text-xs font-bold rounded-xl border-2 transition-all ${
+                          days.includes(i)
+                            ? 'bg-[#2e5bf0] text-white border-[#2e5bf0]'
+                            : 'bg-gray-50 text-gray-400 border-transparent'
+                        }`}
+                      >
+                        {d[0]}
+                      </button>
+                    ))}
+                </div>
+              </div>
+            )}
+
+            {triggerType === 'timer' && (
+              <div className="flex flex-col gap-4">
+                <input
+                  type="datetime-local"
+                  value={timeValue.length < 16 ? new Date().toISOString().slice(0, 16) : timeValue}
+                  onChange={e => setTimeValue(e.target.value)}
+                  className="w-full bg-gray-50 border-0 rounded-2xl px-5 py-3 text-sm font-bold text-gray-900 focus:ring-2 focus:ring-[#2e5bf0]/20"
+                />
+                <p className="text-[10px] text-gray-400 px-1">Sets a one-time execution for a specific date and time.</p>
+              </div>
+            )}
+            
+            <label className="flex items-center gap-3 mt-6 p-1 cursor-pointer group">
+              <div className="relative">
+                <input 
+                  type="checkbox" 
+                  checked={isOneOff} 
+                  onChange={e => setIsOneOff(e.target.checked)} 
+                  className="sr-only"
+                />
+                <div className={`w-10 h-6 rounded-full transition-colors ${isOneOff ? 'bg-[#2e5bf0]' : 'bg-gray-200'}`} />
+                <div className={`absolute top-1 left-1 w-4 h-4 bg-white rounded-full transition-transform ${isOneOff ? 'translate-x-4' : ''}`} />
+              </div>
+              <span className="text-xs font-semibold text-gray-600 group-hover:text-gray-900 transition-colors">Run only once (Disable after execution)</span>
+            </label>
           </div>
 
-          {/* Time */}
+          {/* Actions Section */}
           <div>
-            <label className="block text-xs font-semibold text-gray-500 mb-1.5 tracking-wide uppercase">Time</label>
-            <input
-              type="time"
-              value={time}
-              onChange={e => setTime(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#2e5bf0]/30 focus:border-[#2e5bf0] transition"
-            />
-          </div>
+            <div className="flex items-center justify-between mb-3 px-1">
+              <label className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">Execute Actions</label>
+              <button 
+                type="button" 
+                onClick={addAction}
+                className="text-[10px] font-bold text-[#2e5bf0] bg-blue-50 px-3 py-1.5 rounded-lg hover:bg-blue-100 transition-colors"
+              >
+                + Add Device
+              </button>
+            </div>
+            
+            <div className="flex flex-col gap-3">
+              <AnimatePresence initial={false}>
+                {actions.map((action, idx) => {
+                  const dev = devicesMap[action.device_id];
+                  const writableFeats = (dev?.features ?? []).filter(f => !f.read_only);
+                  const selectedFeat = writableFeats.find(f => f.id === action.feature_id);
 
-          {/* Save */}
-          <button
-            type="submit"
-            disabled={!canSubmit || saving}
-            className="w-full py-3 rounded-2xl bg-[#2e5bf0] text-white font-semibold text-sm shadow-[0_4px_14px_rgba(46,91,240,0.35)] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#2550d4] active:scale-[0.98] transition-all duration-200"
-          >
-            {saving ? 'Saving…' : (scheduleToEdit ? 'Save Changes' : 'Create Schedule')}
-          </button>
+                  return (
+                    <motion.div
+                      key={idx}
+                      initial={{ opacity: 0, scale: 0.95 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, height: 0 }}
+                      className="bg-white rounded-[24px] p-5 shadow-sm border border-gray-100 relative group"
+                    >
+                      <button 
+                        type="button" 
+                        onClick={() => removeAction(idx)}
+                        className="absolute top-4 right-4 text-gray-300 hover:text-red-500 transition-colors"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+
+                      <div className="flex flex-col gap-4">
+                        {/* Device & Feature Picker */}
+                        <div className="grid grid-cols-2 gap-3">
+                          <div>
+                            <p className="text-[9px] font-bold text-gray-400 uppercase mb-1 px-1">Device</p>
+                            <select
+                              value={action.device_id}
+                              onChange={e => updateAction(idx, { device_id: e.target.value })}
+                              className="w-full bg-gray-50 border-0 rounded-xl text-xs font-bold py-2 focus:ring-1 focus:ring-blue-100"
+                            >
+                              {devices.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
+                            </select>
+                          </div>
+                          <div>
+                            <p className="text-[9px] font-bold text-gray-400 uppercase mb-1 px-1">Action</p>
+                            <select
+                              value={action.feature_id}
+                              onChange={e => updateAction(idx, { feature_id: e.target.value })}
+                              className="w-full bg-gray-50 border-0 rounded-xl text-xs font-bold py-2 focus:ring-1 focus:ring-blue-100"
+                            >
+                              {writableFeats.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
+                            </select>
+                          </div>
+                        </div>
+
+                        {/* Value Control */}
+                        {selectedFeat ? (
+                          <div className="pt-1">
+                            <FeatureValueControl
+                              feature={selectedFeat}
+                              value={action.value}
+                              onChange={v => updateAction(idx, { value: v })}
+                            />
+                          </div>
+                        ) : (
+                          <p className="text-[10px] text-gray-400 italic">Select an attribute to configure</p>
+                        )}
+                      </div>
+                    </motion.div>
+                  );
+                })}
+              </AnimatePresence>
+              
+              {actions.length === 0 && (
+                <div className="bg-dashed border-2 border-dashed border-gray-200 rounded-[24px] py-10 flex flex-col items-center justify-center text-gray-400 gap-2">
+                  <Layers size={32} className="opacity-20" />
+                  <p className="text-xs font-medium">No actions added yet</p>
+                </div>
+              )}
+            </div>
+          </div>
         </form>
+
+        {/* Footer */}
+        <div className="p-6 bg-white border-t border-gray-100">
+          <button
+            type="button"
+            onClick={handleSubmit}
+            disabled={!canSubmit || saving}
+            className="w-full py-4 rounded-3xl bg-[#2e5bf0] text-white font-bold text-sm shadow-[0_12px_24px_rgba(46,91,240,0.3)] disabled:opacity-40 disabled:shadow-none hover:bg-[#2550d4] active:scale-[0.98] transition-all"
+          >
+            {saving ? 'Saving…' : (scheduleToEdit ? 'Save Changes' : 'Activate Routine')}
+          </button>
+        </div>
       </motion.div>
     </motion.div>
   );

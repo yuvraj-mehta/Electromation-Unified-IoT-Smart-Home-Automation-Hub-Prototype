@@ -48,6 +48,8 @@ set(EXTRA_COMPONENT_DIRS
     "${ESP_MATTER_PATH}/device_hal/device"
     ${extra_components_dirs_append})
 
+add_compile_definitions(CHIP_DEVICE_CONFIG_USE_TEST_SETUP_DISCRIMINATOR=2500)
+
 project(light)
 
 # WARNING: This is just an example for using key for decrypting the encrypted OTA image

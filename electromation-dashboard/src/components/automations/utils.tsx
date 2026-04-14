@@ -1,13 +1,23 @@
-import { Power, Lightbulb, Wind } from 'lucide-react';
+import { Power, Lightbulb, Wind, Sun, Sunset, Clock, Layers } from 'lucide-react';
 import type { DeviceFeature } from '../../api/types';
 
 export const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 export function formatTime(time: string): string {
+  if (!time || isNaN(parseInt(time[0]))) return time || 'Dynamic';
   const [h, m] = time.split(':').map(Number);
   const ampm = h >= 12 ? 'PM' : 'AM';
   const h12  = h % 12 || 12;
   return `${h12}:${String(m).padStart(2, '0')} ${ampm}`;
+}
+
+export function triggerIcon(type: string) {
+  switch (type) {
+    case 'sunrise': return <Sun size={20} className="text-amber-500" />;
+    case 'sunset':  return <Sunset size={20} className="text-orange-500" />;
+    case 'timer':   return <Clock size={20} className="text-blue-500" />;
+    default:        return <Clock size={20} className="text-gray-400" />;
+  }
 }
 
 export function timeAgo(iso: string | null): string {
@@ -23,8 +33,9 @@ export function timeAgo(iso: string | null): string {
 }
 
 export function deviceIcon(type?: string) {
-  if (type === 'light') return <Lightbulb size={16} />;
-  if (type === 'fan')   return <Wind size={16} />;
+  if (type === 'routine') return <Layers size={16} />;
+  if (type === 'light')   return <Lightbulb size={16} />;
+  if (type === 'fan')     return <Wind size={16} />;
   return <Power size={16} />;
 }
 

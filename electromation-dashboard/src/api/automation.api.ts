@@ -9,16 +9,20 @@ import type { Schedule } from './types';
 
 interface CreateSchedulePayload {
   name: string;
-  device_id: string;
-  actions: { feature_id: string; value: string }[];
+  type: 'time' | 'sunrise' | 'sunset' | 'timer';
+  is_one_off?: boolean;
+  device_id?: string;
+  actions: { device_id: string; feature_id: string; value: string }[];
   days_of_week: number[];
   time_of_day: string;
 }
 
 interface UpdateSchedulePayload {
   name?: string;
+  type?: 'time' | 'sunrise' | 'sunset' | 'timer';
+  is_one_off?: boolean;
   device_id?: string;
-  actions?: { feature_id: string; value: string }[];
+  actions?: { device_id: string; feature_id: string; value: string }[];
   days_of_week?: number[];
   time_of_day?: string;
 }

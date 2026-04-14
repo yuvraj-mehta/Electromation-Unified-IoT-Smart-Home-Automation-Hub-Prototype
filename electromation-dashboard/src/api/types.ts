@@ -49,7 +49,7 @@ export interface Room {
 
 // ─── Devices ───────────────────────────────────────────────────────────────
 
-export type FeatureType = 'power' | 'brightness' | 'color' | 'speed' | 'position' | 'locked' | 'temperature' | 'humidity';
+export type FeatureType = 'power' | 'brightness' | 'color' | 'speed' | 'position' | 'locked' | 'temperature' | 'humidity' | 'motion';
 
 export interface DeviceFeature {
   id: string;
@@ -67,7 +67,7 @@ export interface DeviceFeature {
   last_updated: string | null;
 }
 
-export type DeviceType = 'light' | 'fan' | 'tv' | 'router' | 'curtains' | 'lock' | 'sprinkler' | 'cctv' | 'switches';
+export type DeviceType = 'light' | 'fan' | 'tv' | 'router' | 'curtains' | 'lock' | 'sprinkler' | 'cctv' | 'switches' | 'sensor';
 
 export interface Device {
   id: string;
@@ -104,6 +104,7 @@ export interface Notification {
 // ─── Schedules (Time-Based Automations) ─────────────────────────────────────────────────────────
 
 export interface ScheduleAction {
+  device_id: string;
   feature_id: string;
   value: string;
 }
@@ -112,18 +113,19 @@ export interface Schedule {
   id: string;
   user_id: string;
   name: string;
-  device_id: string;
+  type: 'time' | 'sunrise' | 'sunset' | 'timer';
+  is_one_off: number; // 1 | 0
+  device_id?: string; // Optional in favor of multi-device actions
   device_name?: string;
   device_type?: string;
   device_icon?: string;
-  actions: ScheduleAction[];   // ordered list of {feature_id, value} to execute
-  // Legacy single-feature fields (kept for older schedule rows)
+  actions: ScheduleAction[];
   feature_id?: string;
   value?: string;
   cron_expression: string;
-  days_of_week: number[];   // 0=Sun, 1=Mon … 6=Sat
-  time_of_day: string;      // "HH:MM"
-  is_enabled: number;       // 1 | 0
+  days_of_week: number[];
+  time_of_day: string;
+  is_enabled: number;
   last_fired_at: string | null;
   created_at: string;
   updated_at: string;
@@ -154,6 +156,7 @@ export interface WsEvent {
   // Automation events
   scheduleId?: string;
   last_fired_at?: string;
+  is_enabled?: number;
 }
 
 // ─── Helper: get feature value by type ─────────────────────────────────────

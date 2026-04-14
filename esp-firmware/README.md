@@ -37,4 +37,4 @@ We use Kconfig to customize hardware without changing source code. Look for thes
 *   `CONFIG_ENABLE_CHIP_SHELL`: Enables the Matter CLI for debugging over serial.
 
 ---
-**Next Step**: Read the specific README for your target device (e.g., [fan/README.md](file:///Users/yuvrajmehta/Desktop/home-automation-matter/esp-firmware/fan/README.md)) or check the **[Firmware Architecture Deep-Dive](file:///Users/yuvrajmehta/Desktop/home-automation-matter/docs/study-material/09-firmware-architecture.md)**.
+**Next Step**: Read the specific README for your target device (e.g., `fan/README.md`) or check the **[Matter Onboarding Guide](../../docs/operations/matter-onboarding.md)**.

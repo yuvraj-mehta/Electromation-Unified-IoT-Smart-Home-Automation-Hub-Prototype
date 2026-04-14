@@ -45,27 +45,7 @@ using namespace esp_matter;
 using namespace esp_matter::cluster;
 using namespace esp_matter::endpoint;
 
-// ── Matter Cluster Linker Stubs ──────────────────────────────────────────────
-// These satisfy the linker for FanControl using the official SDK types.
-namespace chip {
-namespace app {
-namespace Clusters {
-namespace FanControl {
-class Delegate;
-void SetDefaultDelegate(uint16_t, Delegate *) { /* Stub */ }
-} // namespace FanControl
-} // namespace Clusters
-} // namespace app
-} // namespace chip
 
-void MatterFanControlClusterServerAttributeChangedCallback(const chip::app::ConcreteAttributePath & attributePath) {}
-
-chip::Protocols::InteractionModel::Status MatterFanControlClusterServerPreAttributeChangedCallback(
-    const chip::app::ConcreteAttributePath & attributePath, unsigned char attributeId, unsigned short type, unsigned char * value)
-{
-    return chip::Protocols::InteractionModel::Status::Success;
-}
-// ─────────────────────────────────────────────────────────────────────────────
 
 static const char *TAG = "app_main";
 uint16_t fan_endpoint_id = 0;

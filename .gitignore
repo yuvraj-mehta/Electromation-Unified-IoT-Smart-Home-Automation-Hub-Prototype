@@ -14,3 +14,15 @@ esp-firmware/*/managed_components/
 esp-firmware/*/sdkconfig
 esp-firmware/*/sdkconfig.old
 esp-firmware/*/dependencies.lock
+
+# GSD Plugin
+.agent/
+.agents/
+.gemini/
+.gsd/
+adapters/
+scripts/
+PROJECT_RULES.md
+GSD-STYLE.md
+model_capabilities.yaml
+docs/plugins/

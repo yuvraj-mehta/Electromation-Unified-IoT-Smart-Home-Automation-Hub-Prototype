@@ -1,14 +1,14 @@
 # Electromation Hub — Unified System Design
 
-This document provides a comprehensive overview of the Electromation Hub architecture, bridging the React Dashboard frontend with the Node.js/Express Matter backend.
+This document provides a comprehensive overview of the Electromation Hub architecture, bridging the React Dashboard frontend with the Node.js/Express Matter backend, fully audited for strict GSD alignment.
 
 ---
 
 ## 🏗️ High-Level Architecture
 
-The Electromation Hub is a local-first, Matter-protocol focused smart home platform. It consists of a **React SPA (Dashboard)** and a **Node.js/Express Server**.
+The Electromation Hub is a local-first, Matter-protocol focused smart home platform emphasizing 0 cloud dependencies. It consists of a **React SPA (Dashboard)** natively bound via WebSockets to a **Node.js/Express Server**.
 
-```
+```ascii
 ┌────────────────────────────────────────────────────────────────────┐
 │                      Client Layer (Dashboard)                      │
 │   React (Vite) / TypeScript / Redux Toolkit / Framer Motion        │
@@ -35,7 +35,7 @@ The Electromation Hub is a local-first, Matter-protocol focused smart home platf
 │                                                   │                │
 │  ┌────────────────────────────────────────────────▼──────────────┐ │
 │  │                    Data Layer (Persistence)                    │ │
-│  │  SQLite (better-sqlite3)   │   DuckDB (Future Analytics)      │ │
+│  │  SQLite (better-sqlite3)   │   node-cron (Loop)               │ │
 │  └────────────────────────────────────────────────────────────────┘ │
 └────────────────────────────────────────────────────────────────────┘
 ```
@@ -48,93 +48,56 @@ The Electromation Hub is a local-first, Matter-protocol focused smart home platf
 2. **Frontend Dispatch**: A Redux thunk (`deviceApiSlice.ts`) triggers an API call.
 3. **HTTP Command**: `PATCH /api/v1/devices/:id/features/:fid/value`.
 4. **Backend Processing**: `device.service.js` looks up the `matter_node_id` and the target `matter_cluster`.
-5. **Matter Command**: The hub calls the corresponding Matter SDK function (e.g., `setMatterBrightness`).
+5. **Matter Command**: The hub calls the corresponding Matter SDK function (e.g., `setMatterBrightness` mapping via IPv6 bridging).
 6. **State Loopback**:
    - Matter listener detects the state change on the physical device.
-   - Server updates the `device_features` table in SQLite.
-   - Server broadcasts `DEVICE_STATE_CHANGED` via WebSocket.
-7. **UI Refresh**: The Dashboard's `websocket.ts` client receives the update and updates the Redux store, causing a reactive UI update.
+   - Server updates the `device_features` table in SQLite using `better-sqlite3` strictly synchronously.
+   - Server broadcasts `DEVICE_STATE_CHANGED` via WebSocket targeted strictly to the authenticated user mapped in memory.
+7. **UI Refresh**: The Dashboard's `websocket.ts` client receives the update and pushes changes to the Redux store seamlessly.
 
 ---
 
-## ⚡ Hardened Boot Lifecycle
+## ⚡ Execution Pathways & System Lifecycles
 
-The Electromation Hub implements a **Parallel Boot Sequence** to maximize availability:
+### Backend Entry Lifecycle (`src/server.js`)
+The Hub implements a **Parallel Boot Sequence** ensuring max availability bypassing SDK limits:
 
-1. **Phase A (Immediate)**: The Express server and WebSocket gateway start instantly. 
-2. **Phase B (Background)**: The Matter SDK stack initializes (`initMatter`).
-3. **Readiness Middleware**: Any API requests to device-control endpoints during Phase B receive a `503 Service Unavailable` with a `Retry-After` header. This ensures the UI can show a "Hub is starting..." state rather than appearing broken.
+1. **Phase A (Immediate Start)**: SQLite mounts explicitly. REST routing layers load on Port 5002 dynamically injecting global `readiness` rejections (`503 Service Unavailable` handling). WebSocket routing logic executes securely on standard payload configurations.
+2. **Phase B (Background Hardware Bind)**: The core Matter Node stack initializes slowly probing known endpoints asynchronously in `matterController.js`.
+3. **Phase C (Resolution)**: Once Matter fully aligns endpoints, the wait-locks attached globally via middle-ware are dropped allowing interactions smoothly without crashing UIs.
 
----
-
-## 🔌 Matter Device Ecosystem (Primary)
-
-The Electromation Hub currently provides first-class support for the following Matter device types. These are fully tested and integrated with the dashboard's circular control systems.
-
-| Device Type | Features (Traits) | Matter Cluster | Dashboard UI |
-| :--- | :--- | :--- | :--- |
-| **Light** | `power`, `brightness`, `color` | `OnOff`, `LevelControl`, `ColorControl` | `BrightnessDial` |
-| **Fan** | `power`, `speed` | `OnOff`, `LevelControl` (Mapped) | `SpeedDial` |
+### Frontend Entry Lifecycle (`src/main.tsx`)
+1. Instantiates core element wrappers attaching `React-Redux`.
+2. Attempts token verification implicitly attaching `.ws` gateway handshakes on boot.
+3. Maps `<App>` state using isolated route wrappers driven by utility CSS layouts.
 
 ---
 
-## ⚡ Hardware Abstraction & Protocol Mapping
+## 🔌 Matter Device Ecosystem
 
-The Hub provides a compatibility layer that maps generic Matter clusters to specialized UI components based on the logical type of the device:
+The Hub officially targets specific hardware boundaries built dynamically over the custom ESP32 stack logic (`esp-firmware/*`).
 
-- **Fan Speed Mapping**: If a device is categorized as a `Fan`, the Hub maps the `LevelControl` cluster (common in simple PWM fans) to the **SpeedDial** component rather than a generic slider. 
-- **Discrete Presets**: The backend scales Matter's 0-254 range into the discrete steps (Low, Med, High) required by the `SpeedDial` UI.
-- **Hardware Limitations**: Some example firmware (e.g., `dimmable_light`) may only support a subset of clusters (OnOff/Level) even if the Hub is wired for higher-order features like RGB color. In these cases, the Hub remains ready but the hardware will not react to unsupported trait commands.
-
----
-
-## 💾 The "Feature" Model (Hardware Abstraction)
-
-Rather than flat device objects, Electromation uses a **Trait-Based Model**. A physical device in the `devices` table is linked to multiple entries in the `device_features` table.
-
----
-
-## 🛡️ Extended Hardware Support (Future/Legacy)
-
-The following integrations are part of the extended roadmap and may be moved to the primary ecosystem as hardware availability increases.
-
-| Device Type | Features (Traits) | Matter Cluster | Status |
-| :--- | :--- | :--- | :--- |
-| **Switch** | `power` | `OnOff` | Roadmap (Ph 5) |
-| **Lock** | `locked` | `DoorLock` | Roadmap (Ph 5) |
-| **Curtain** | `position` | `WindowCovering` | Roadmap (Ph 5) |
+| Device Type | Firmware Codebase | Matter Clusters Assigned |
+| :--- | :--- | :--- |
+| **Light** | `dimmable_light/` | `OnOff`, `LevelControl`, `ColorControl` |
+| **Fan** | `fan/` | `OnOff` |
+| **Switch** | `switch_copy/` | `OnOff` |
 
 ---
 
 ## 🛡️ Authentication & Security
 
-- **JWT Strategy**: Short-lived (15 min) access tokens and long-lived (365 day) refresh tokens.
-- **WebSocket Auth**: The access token is passed as a query parameter during the initial handshake.
-- **Privacy**: The WebSocket gateway uses `sendToUser` to ensure notifications and account-specific events are never broadcast globally to other sessions.
+- **JWT Strategy**: Short-lived access tokens and long-lived refresh tokens seamlessly mapped in `auth.service.js`.
+- **WebSocket Auth**: The access token securely binds on the initial URL parameters bypassing cookie limits avoiding injection logic.
+- **Privacy Enforcement**: `sendToUser` isolates websocket loops so parallel accounts don't leak hardware states.
 
 ---
 
-## 🛡️ Platform Hardening (Ver 2.5)
+## 🦾 Automation Architecture (Chronos Layer)
 
-- **Atomic Shutdown**: Implemented `SIGINT`/`SIGTERM` handlers to gracefully close SQLite connections and prune high-frequency WebSocket buffers, preventing WAL-page corruption.
-- **Log Masking**: Custom Morgan sanitizers redact sensitive `?token=...` values from query strings in console logs.
-- **WebSocket Guardrails**:
-  - **Payload Capping**: Max 10KB to prevent event-loop freezing.
-  - **Proactive Heartbeat**: Server-initiated pings every 30s to detect and prune "Zombie" clients.
-- **Notification Retention**: Automated background pruning limits alert history to the **latest 200 notifications** per user.
+Decoupling hard timings explicitly relies on third part dependencies to inject intelligence:
+- Utilizing `suncalc`, astronomical events are tied dynamically to local hub coordinates updated daily over the `node-cron` memory heap.
+- Parallel schedule lists stack `schedules.device_id` traits parsing bulk outputs without causing `better-sqlite3` deadlocks.
 
 ---
-
-## 📂 Project Structure (Unified)
-
-### [electromation-server/](file:///Users/yuvrajmehta/Desktop/home-automation-matter/electromation-server/)
-- **`src/services/`**: Core logic for devices, authentication, and notifications.
-- **`src/matter/`**: The embedded Matter SDK controller and device registry.
-- **`src/db/`**: SQLite schema migrations and base creation scripts.
-- **`src/websocket/`**: Gateway management and targeted event delivery.
-
-### [electromation-dashboard/](file:///Users/yuvrajmehta/Desktop/home-automation-matter/electromation-dashboard/)
-- **`src/api/`**: Unified HTTP and WebSocket clients.
-- **`src/store/`**: Redux Toolkit slices (Auth, DeviceApi, Rooms, Notifications).
-- **`src/pages/`**: High-fidelity, device-matched control interfaces.
-- **`src/components/`**: Modularized UI (Dials, Pickers, Toggles).
+*Generated Post Codebase Architecture Audit.*

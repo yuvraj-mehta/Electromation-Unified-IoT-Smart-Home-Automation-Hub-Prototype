@@ -48,98 +48,54 @@ This document provides a high-fidelity breakdown of the development phases requi
 
 ---
 
-## Phase 4: Energy Insights & Hub Intelligence
-**Goal**: Transform the hub from a remote control to an intelligent home assistant.
+## Phase 4: Core Sensor Integration
+**Goal**: Introduce real-world environmental feedback into the hub by supporting initial core sensor hardware.
+**Status**: ⬜ Not Started
 
-### ⚡ 4.1 The Statistics Engine
-- **Background Logging Service**:
-  - Implement `logFeatureChange` middleware in the backend.
-  - Record timestamp, device ID, feature, and delta in a persistent `device_logs` table.
-- **Energy Estimation Algorithm**:
-  - Calculate kWh = `(Device Wattage Preset * Time ON) / 1000`.
-- **Interactive Analytics**:
-  - Data viz library integration in dashboard.
+### 🌡️ 4.1 Temperature & Humidity
+- **Implementation**: Full backend and frontend support for Matter `TemperatureMeasurement` and `RelativeHumidityMeasurement` clusters.
+- **UI Integration**: Read-only environmental badges on device cards.
 
-### 🛡️ 4.2 Advanced Security Services
-- **Hub-Level Pin Codes**:
-  - Secondary auth layer for high-risk devices (Locks, Security Systems).
-- **Two-Factor Authentication (2FA)**:
-  - Implement TOTP-based login challenges for user accounts.
-- **Activity Feed**:
-  - Searchable history of every device change and login event.
+### 🏃 4.2 Motion Sensing
+- **Implementation**: Support for Matter `OccupancySensing` (PIR/Motion) clusters.
+- **UI Integration**: Active/Inactive state indicators for motion nodes.
 
 ---
 
-## Phase 4: Hub Performance & Pro Operations
-**Goal**: Finalize system-level management and harden the platform for production.
+## Phase 5: Settings & Notification System
+**Goal**: Finalize the core application settings menu and persistent alerting system, explicitly excluding external cloud services.
+**Status**: ⬜ Not Started
 
-### ⚙️ 4.1 Pro Operations
-- **System Maintenance**:
-  - Database vacuuming, Matter backup/restore, and OTA update orchestration.
-- **Performance Hardening**:
-  - API rate limiting, WebSocket heartbeats, and database indexing optimizations.
-- **Error Reliability**:
-  - Implement API middleware that catches `setMatterX` failures (timeouts/offline) and broadcasts explicit notifications to the UI via `notification.service.js` instead of swallowing 500 errors.
+### ⚙️ 5.1 Local Application Settings
+- **Implementation**: Complete all device, profile, and system settings pages (`Settings.tsx`, `profile/*`).
+- **Exclusions**: Cloud syncing and Subscription UI elements are explicitly skipped/disabled for this local-first version.
 
----
-
-## Phase 5: Extended Device Ecosystem (Consolidated)
-**Goal**: Extend the core hub to support switches, perimeter security, home comfort hardware, and multimedia in one single final phase.
-
-### 🔌 5.1 Advanced Switches & Multi-Gang Logic
-- **Multi-Gang Switch Logic**: 
-  - Support devices with multiple Application Endpoints in the commissioning flow.
-  - **Backend DB Migration**: Add an `endpoint_number` column to the `device_features` schema.
-  - **Backend Refactor**: Update `matterController.js` to target specific endpoints instead of returning the first matching cluster (`findClusterOnAnyEndpoint`).
-  - **UI**: Dynamic grid of "Switch Tiles" nested within a single physical device card.
-
-### 🔒 5.2 Locks, Shades & Multimedia
-- **Matter Door Locks**: Move `Lock.tsx` from Mock Redux store to `deviceApiSlice` (Server-backed).
-- **Curtains/Blinds**: Map `position` attribute to vertical lift or horizontal tilt.
-- **Mechanism**: Support for "Go to Lift Value" commands (0-100%).
-- **CCTV Integration**: Support for RTSP-to-WebRTC or HLS stream visualization.
-- **WiFi Hub Management**: Manage SSIDs and list active clients via supported Router clusters.
+### 🔔 5.2 Notification Engine Completion
+- **Implementation**: Finalize the persistent alerting system.
+- **UI Integration**: Complete the `Notifications.tsx` history view and unread badging system.
 
 ---
 
-## Phase 6: Visual Excellence & UI Polish
-**Goal**: Elevate the user experience with high-fidelity components and interactive performance optimizations.
+## Phase 6: Statistics Implementation
+**Goal**: Provide historical data visualization for device usages and sensor readings.
+**Status**: ⬜ Not Started
 
-### ✨ 6.1 Premium Haptics & Visual Effects
-- **Micro-Animations**:
-  - Implement framer-motion based transitions for all page entries and exit.
-- **Dynamic Icons**:
-  - SVG components that reflect hardware state (e.g. spinning fan icon, glowing light).
+### 📊 6.1 Historical Data & Metrics
+- **Backend Logging**: Implement time-series storage for state changes and sensor readings.
+- **Frontend Dashboard**: Complete the `Statistics.tsx` page with interactive charts (e.g., 24h temperature trends, daily power-on durations).
 
 ---
 
-## Phase 7: Precision Sensing & Environmental Intelligence
-**Goal**: Integrate comprehensive environmental monitoring and establish the foundation for event-driven automation.
+## Phase 7: Extended Device & Sensor Ecosystem
+**Goal**: Complete the smart home footprint by adding all remaining device types and advanced sensors.
+**Status**: ⬜ Not Started
 
-### 🌡️ 7.1 Environmental Monitoring (Climatic)
-- **Temperature & Humidity**:
-  - Implement full support for Matter `TemperatureMeasurement` and `RelativeHumidityMeasurement` clusters.
-  - **Dashboard Cards**: Design high-density "Sensor Chips" for the Home view to show ambient conditions at a glance.
-  - **Historical Graphs**: Integrate `Statistics.tsx` with sensor logs to visualize 24h temperature trends.
-- **Atmospheric Pressure**: Support for `PressureMeasurement` for localized weather insights.
+### 🔌 7.1 Complex Hardware Support
+- **Advanced Devices**: Support for Multi-Gang Switches, Matter Door Locks, and Window Coverings (Curtains/Blinds).
+- **Advanced Sensors**: Support for Contact Sensors (Doors/Windows), Atmospheric Pressure, and Air Quality (CO2/VOC) monitoring.
+- **Final Automation**: Event-driven Trigger Foundations bridging Phase 4 sensors to Phase 2 devices.
 
-### 🏃 7.2 Safety & Occupancy Sensing
-- **Occupancy & Motion**:
-  - Support for Matter `OccupancySensing` (PIR/Ultrasonic/Microwave).
-  - **Instant Notifications**: Trigger high-priority push notifications (via `notification.service.js`) when motion is detected in "Away Mode."
-- **Contact Sensors (Doors/Windows)**:
-  - Support for `BooleanState` cluster (Contact/No Contact).
-  - Visualization: Real-time map view of open entry points in the home.
-
-### 🍃 7.3 Air Quality & Health
-- **CO2 and VOC Monitoring**: 
-  - Support for `CarbonDioxideMeasurement` and `TotalVolatileOrganicCompounds` clusters.
-  - **Alert Thresholds**: User-programmable yellow/red zones for unhealthy indoor environments.
-
-### 🤖 7.4 Trigger Foundations
-- **Event-Driven Hub**:
-  - Create a "Rules Engine" core that evaluates sensor states to trigger device actions (e.g., "If Temperature > 28°C AND Room is Occupied -> Turn ON Fan").
-
+---
 
 ## 🧪 Future Research & Intelligent Pairing
 *Ideas currently under investigation for later implementation.*
@@ -148,4 +104,3 @@ This document provides a high-fidelity breakdown of the development phases requi
 - **Proposal**: Eliminate manual "Device Type" selection during pairing.
 - **Mechanism**: Extract the `DeviceTypeId` (e.g., `0x0100` for Light, `0x002B` for Fan) directly from Matter hardware endpoints during commissioning.
 - **Inference Mapping**: Use an internal lookup table to auto-provision the correct UI template based on the hardware's self-reported type.
-- **Conflict Handling**: Implement a "Ranked Type" system to choose the best category for hybrid devices (e.g., choosing `light` if a complex hub reports both light and switch capabilities).

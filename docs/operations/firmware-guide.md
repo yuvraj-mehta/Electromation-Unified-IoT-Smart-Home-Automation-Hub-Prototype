@@ -72,4 +72,4 @@ Use `idf.py menuconfig` to customize the behavior without modifying code. Key op
 | `CONFIG_RESET_BTN_GPIO`| 0 | GPIO for the factory reset button. |
 
 ---
-**Next Step**: Learn how the firmware bridges Matter to hardware in the **[Firmware Architecture Deep-Dive](file:///Users/yuvrajmehta/Desktop/home-automation-matter/docs/study-material/09-firmware-architecture.md)**.
+**Next Step**: Learn how the firmware bridges Matter to hardware in the **[Matter Onboarding Guide](matter-onboarding.md)**.

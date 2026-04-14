@@ -1,4 +1,4 @@
-import { Search, Lightbulb, Tv, Settings2, Lock, Navigation2, Camera, PowerSquare, Fan as FanIcon, Wifi, X, Plus, Loader2 } from 'lucide-react';
+import { Search, Lightbulb, Tv, Settings2, Lock, Navigation2, Camera, PowerSquare, Fan as FanIcon, Wifi, X, Plus, Loader2, Activity } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSelector, useDispatch } from 'react-redux';
@@ -11,7 +11,7 @@ import { useState } from 'react';
 const typeIconMap: Record<string, React.ElementType> = {
   light: Lightbulb, fan: FanIcon, tv: Tv, router: Wifi,
   curtains: Settings2, lock: Lock, sprinkler: Navigation2,
-  cctv: Camera, switches: PowerSquare,
+  cctv: Camera, switches: PowerSquare, sensor: Activity,
 };
 
 export default function Home() {
@@ -222,6 +222,15 @@ export default function Home() {
                                 <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
                                 Offline
                               </span>
+                            ) : dev.type === 'sensor' ? (
+                              <div className="flex flex-col items-end">
+                                {getFeature(dev, 'temperature') && (
+                                  <span className="text-sm font-bold block leading-tight">{getFeature(dev, 'temperature')?.current_value}°C</span>
+                                )}
+                                {getFeature(dev, 'motion') && (
+                                  <span className="text-xs font-semibold block text-blue-500 uppercase tracking-wider">{getFeature(dev, 'motion')?.current_value === 'ON' ? 'Motion' : 'Clear'}</span>
+                                )}
+                              </div>
                             ) : getFeature(dev, 'power') ? (
                               <motion.button
                                 onClick={e => handlePowerToggle(e, dev)}

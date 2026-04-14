@@ -16,6 +16,7 @@ import type { RootState } from '../../store/store';
 import Light from './Light';
 import Fan from './Fan';
 import Switches from './Switches';
+import Sensor from './Sensor';
 import DevicePlaceholder from './DevicePlaceholder';
 
 
@@ -41,6 +42,10 @@ export default function DeviceRouter() {
 
   if (device.type === 'switches') {
     return <Switches deviceId={device.id} />;
+  }
+
+  if (device.type === 'sensor') {
+    return <Sensor deviceId={device.id} />;
   }
 
   // All other device types → future work notice

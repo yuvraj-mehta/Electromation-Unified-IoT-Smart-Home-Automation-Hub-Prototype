@@ -1,9 +1,9 @@
 import { motion } from 'framer-motion';
-import { Trash2, Zap, Edit2 } from 'lucide-react';
+import { Trash2, Zap, Edit2, Sun, Sunset, Clock, Layers } from 'lucide-react';
 import { useSelector } from 'react-redux';
 import type { RootState } from '../../store/store';
 import type { Schedule } from '../../api/types';
-import { formatTime, timeAgo, deviceIcon, formatActionValue, DAY_LABELS } from './utils';
+import { formatTime, triggerIcon, timeAgo, deviceIcon, formatActionValue, DAY_LABELS } from './utils';
 
 // ── Toggle Switch ────────────────────────────────────────────────────────────
 
@@ -41,49 +41,49 @@ export default function ScheduleCard({
   onDelete: (id: string) => void;
 }) {
   const enabled = Boolean(schedule.is_enabled);
-
-  // Build a display list of actions from the device's features in Redux
   const devicesMap = useSelector((s: RootState) => s.deviceApi.devices);
-  const device     = devicesMap[schedule.device_id];
 
   const actions = schedule.actions?.length
     ? schedule.actions
     : schedule.feature_id
-      ? [{ feature_id: schedule.feature_id, value: schedule.value ?? '' }]
+      ? [{ device_id: schedule.device_id, feature_id: schedule.feature_id, value: schedule.value ?? '' }]
       : [];
 
-  const actionLabels = actions.map(a => {
-    const feat = device?.features?.find(f => f.id === a.feature_id);
-    const name = feat?.name ?? a.feature_id.slice(0, 8);
-    const val  = feat ? formatActionValue(feat.type, a.value) : a.value;
-    return `${name}: ${val}`;
-  });
+  const isRoutine = actions.some(a => a.device_id && a.device_id !== actions[0].device_id) || actions.length > 2;
+  const primaryDevice = devicesMap[schedule.device_id || actions[0]?.device_id];
 
   return (
     <motion.div
       layout
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, x: -24 }}
-      transition={{ duration: 0.25 }}
-      className={`bg-white rounded-2xl p-5 shadow-sm border transition-all duration-300 ${
-        enabled ? 'border-gray-100' : 'border-gray-100 opacity-60'
+      initial={{ opacity: 0, scale: 0.98 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.95 }}
+      transition={{ duration: 0.2 }}
+      className={`bg-white rounded-[24px] p-5 shadow-sm border transition-all duration-300 ${
+        enabled ? 'border-gray-100 hover:shadow-md' : 'border-gray-50 opacity-60'
       }`}
     >
       {/* Top row */}
       <div className="flex items-start justify-between gap-3 mb-4">
         <div className="flex items-center gap-3 min-w-0">
-          <div className={`w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0 transition-colors ${
-            enabled ? 'bg-blue-50 text-[#2e5bf0]' : 'bg-gray-100 text-gray-400'
+          <div className={`w-11 h-11 rounded-[14px] flex items-center justify-center flex-shrink-0 transition-colors ${
+            enabled ? 'bg-blue-50 text-[#2e5bf0]' : 'bg-gray-50 text-gray-300'
           }`}>
-            {deviceIcon(device?.type || schedule.device_type)}
+            {isRoutine ? <Layers size={22} /> : deviceIcon(primaryDevice?.type || schedule.device_type)}
           </div>
           <div className="min-w-0">
-            <p className="font-semibold text-gray-900 text-sm truncate">{schedule.name}</p>
-            <p className="text-xs text-gray-400 truncate">{device?.name || schedule.device_name}</p>
+            <div className="flex items-center gap-1.5 min-w-0">
+              <p className="font-bold text-gray-900 text-[15px] truncate">{schedule.name}</p>
+              {schedule.is_one_off && (
+                <span className="flex-shrink-0 text-[9px] font-bold bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-md uppercase tracking-tighter">Once</span>
+              )}
+            </div>
+            <p className="text-[11px] text-gray-400 truncate">
+              {isRoutine ? `${actions.length} devices in routine` : primaryDevice?.name || schedule.device_name}
+            </p>
           </div>
         </div>
-        <div className="flex items-center gap-2 flex-shrink-0">
+        <div className="flex items-center gap-1 flex-shrink-0">
           <ToggleSwitch
             enabled={enabled}
             onChange={(v) => onToggle(schedule.id, v)}
@@ -91,59 +91,72 @@ export default function ScheduleCard({
           {onEdit && (
             <button
               onClick={() => onEdit(schedule)}
-              className="w-8 h-8 flex items-center justify-center rounded-xl text-gray-300 hover:text-blue-500 hover:bg-blue-50 transition-colors"
-              aria-label="Edit schedule"
+              className="w-8 h-8 flex items-center justify-center rounded-full text-gray-300 hover:text-blue-500 hover:bg-blue-50 transition-colors"
             >
               <Edit2 size={15} />
             </button>
           )}
           <button
             onClick={() => onDelete(schedule.id)}
-            className="w-8 h-8 flex items-center justify-center rounded-xl text-gray-300 hover:text-red-500 hover:bg-red-50 transition-colors"
-            aria-label="Delete schedule"
+            className="w-8 h-8 flex items-center justify-center rounded-full text-gray-300 hover:text-red-500 hover:bg-red-50 transition-colors"
           >
             <Trash2 size={15} />
           </button>
         </div>
       </div>
 
-      {/* Time display */}
-      <div className="mb-3">
-        <p className={`text-3xl font-bold tracking-tight leading-none ${
-          enabled ? 'text-gray-900' : 'text-gray-400'
-        }`}>
-          {formatTime(schedule.time_of_day)}
-        </p>
-        <div className="flex gap-1 mt-2">
-          {DAY_LABELS.map((d, i) => (
-            <span
-              key={d}
-              className={`text-[10px] font-bold w-7 h-5 flex items-center justify-center rounded-md transition-colors ${
-                schedule.days_of_week.includes(i)
-                  ? enabled ? 'bg-[#2e5bf0] text-white' : 'bg-gray-300 text-white'
-                  : 'bg-gray-100 text-gray-400'
-              }`}
-            >
-              {d[0]}
-            </span>
-          ))}
+      {/* Trigger Display */}
+      <div className="mb-4 flex items-center gap-3">
+        <div className="flex items-center gap-2">
+          {triggerIcon(schedule.type || 'time')}
+          <span className={`text-2xl font-black tracking-tight ${enabled ? 'text-gray-900' : 'text-gray-400'}`}>
+            {schedule.type === 'sunrise' || schedule.type === 'sunset' 
+              ? (schedule.type === 'sunrise' ? 'Sunrise' : 'Sunset') 
+              : formatTime(schedule.time_of_day)}
+          </span>
         </div>
+        
+        {schedule.type !== 'timer' && (
+          <div className="flex gap-0.5 ml-auto">
+            {DAY_LABELS.map((d, i) => (
+              <div
+                key={d}
+                className={`text-[9px] font-black w-6 h-4 flex items-center justify-center rounded-[4px] transition-colors ${
+                  schedule.days_of_week.includes(i)
+                    ? enabled ? 'bg-[#2e5bf0] text-white shadow-sm shadow-blue-100' : 'bg-gray-200 text-white'
+                    : 'text-gray-200'
+                }`}
+              >
+                {d[0]}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
-      {/* Action badges */}
-      <div className="flex flex-wrap gap-1.5">
-        {actionLabels.map((label, i) => (
-          <span
-            key={i}
-            className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-xl ${
-              enabled ? 'bg-blue-50 text-[#2e5bf0]' : 'bg-gray-100 text-gray-400'
-            }`}
-          >
-            <Zap size={10} />
-            {label}
-          </span>
-        ))}
-        <span className="ml-auto text-[10px] text-gray-400 font-medium self-center">
+      {/* Action Row */}
+      <div className="flex flex-wrap gap-1.5 pt-3 border-t border-gray-50">
+        {actions.slice(0, 3).map((a, i) => {
+          const dev = devicesMap[a.device_id];
+          const feat = dev?.features?.find(f => f.id === a.feature_id);
+          const val  = feat ? formatActionValue(feat.type, a.value) : a.value;
+          
+          return (
+            <span
+              key={i}
+              className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-1 rounded-lg ${
+                enabled ? 'bg-blue-50/50 text-[#2e5bf0]' : 'bg-gray-50 text-gray-400'
+              }`}
+            >
+              <Zap size={8} fill="currentColor" />
+              {isRoutine ? `${dev?.name || 'Device'}: ${val}` : `${feat?.name || 'Action'}: ${val}`}
+            </span>
+          );
+        })}
+        {actions.length > 3 && (
+          <span className="text-[10px] font-bold text-gray-300 self-center">+{actions.length - 3} more</span>
+        )}
+        <span className="ml-auto text-[10px] text-gray-300 font-bold self-center uppercase tracking-tighter">
           {timeAgo(schedule.last_fired_at)}
         </span>
       </div>
