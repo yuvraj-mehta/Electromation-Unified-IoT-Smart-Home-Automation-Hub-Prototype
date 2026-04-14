@@ -50,7 +50,7 @@ This document provides a high-fidelity breakdown of the development phases requi
 
 ## Phase 4: Core Sensor Integration
 **Goal**: Introduce real-world environmental feedback into the hub by supporting initial core sensor hardware.
-**Status**: ⬜ Not Started
+**Status**: ✅ COMPLETED
 
 ### 🌡️ 4.1 Temperature & Humidity
 - **Implementation**: Full backend and frontend support for Matter `TemperatureMeasurement` and `RelativeHumidityMeasurement` clusters.
