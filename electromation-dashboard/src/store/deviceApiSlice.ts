@@ -44,8 +44,13 @@ export const createDevice = createAsyncThunk(
   'deviceApi/create',
   async (
     data: {
-      name: string; type: string; brand?: string;
-      room_id?: string; matter_node_id?: string; nickname?: string; icon?: string;
+      name: string;
+      type?: string;           // optional — server infers from clusters when matter_node_id present
+      brand?: string;
+      room_id?: string;
+      matter_node_id?: string;
+      nickname?: string;
+      icon?: string;
     },
     { rejectWithValue },
   ) => {

@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Check, Plus, Trash2, Sun, Sunset, Clock, Layers } from 'lucide-react';
+import { Check, Plus, Trash2, Sun, Sunset, Clock, Layers, AlertTriangle, Zap } from 'lucide-react';
 import type { RootState } from '../../store/store';
 import type { DeviceFeature, Schedule } from '../../api/types';
 import { defaultValue, DAY_LABELS } from './utils';
@@ -214,6 +214,58 @@ export default function NewScheduleDrawer({ onClose, onSave, saving, initialDevi
     setActions(newActions);
   };
 
+  /**
+   * Conflict detection — runs on every action change.
+   * Returns { conflicts: string[], autoPowerDevices: string[] }
+   */
+  const conflictReport = useMemo(() => {
+    const conflicts: string[] = [];
+    const autoPowerDevices: string[] = [];
+
+    // Group actions by (device_id, feature_id)
+    const countMap = new Map<string, { count: number; deviceName: string }>();
+    for (const action of actions) {
+      const key = `${action.device_id}::${action.feature_id}`;
+      const dev = devicesMap[action.device_id];
+      const devName = dev?.name ?? 'Unknown Device';
+      const feat = dev?.features?.find(f => f.id === action.feature_id);
+      const featName = feat?.name ?? action.feature_id;
+      if (countMap.has(key)) {
+        countMap.get(key)!.count++;
+      } else {
+        countMap.set(key, { count: 1, deviceName: `${devName} → ${featName}` });
+      }
+    }
+
+    for (const [, info] of countMap) {
+      if (info.count > 1) {
+        conflicts.push(info.deviceName);
+      }
+    }
+
+    // Detect devices that need auto power-ON
+    const deviceIds = [...new Set(actions.map(a => a.device_id))];
+    for (const device_id of deviceIds) {
+      const actionsForDev = actions.filter(a => a.device_id === device_id);
+      const dev = devicesMap[device_id];
+
+      const hasPower = actionsForDev.some(a => {
+        const feat = dev?.features?.find(f => f.id === a.feature_id);
+        return feat?.type === 'power';
+      });
+      const needsPower = actionsForDev.some(a => {
+        const feat = dev?.features?.find(f => f.id === a.feature_id);
+        return ['brightness', 'color', 'speed'].includes(feat?.type ?? '');
+      });
+
+      if (needsPower && !hasPower && dev) {
+        autoPowerDevices.push(dev.name);
+      }
+    }
+
+    return { conflicts, autoPowerDevices };
+  }, [actions, devicesMap]);
+
   function toggleDay(d: number) {
     setDays(prev => prev.includes(d) ? prev.filter(x => x !== d) : [...prev, d].sort());
   }
@@ -396,6 +448,46 @@ export default function NewScheduleDrawer({ onClose, onSave, saving, initialDevi
                 + Add Device
               </button>
             </div>
+
+            {/* ── Conflict banners ── */}
+            <AnimatePresence>
+              {conflictReport.conflicts.length > 0 && (
+                <motion.div
+                  key="conflict-warn"
+                  initial={{ opacity: 0, y: -8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  className="flex items-start gap-2.5 bg-red-50 border border-red-200 rounded-2xl px-4 py-3 mb-3"
+                >
+                  <AlertTriangle size={15} className="text-red-500 mt-0.5 shrink-0" />
+                  <div>
+                    <p className="text-xs font-bold text-red-600">Conflicting actions detected</p>
+                    <p className="text-[10px] text-red-500 mt-0.5">
+                      These features have duplicate commands — only the <strong>last one</strong> will execute:{' '}
+                      {conflictReport.conflicts.join(', ')}
+                    </p>
+                  </div>
+                </motion.div>
+              )}
+              {conflictReport.autoPowerDevices.length > 0 && (
+                <motion.div
+                  key="auto-power-info"
+                  initial={{ opacity: 0, y: -8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  className="flex items-start gap-2.5 bg-blue-50 border border-blue-100 rounded-2xl px-4 py-3 mb-3"
+                >
+                  <Zap size={15} className="text-[#2e5bf0] mt-0.5 shrink-0" />
+                  <div>
+                    <p className="text-xs font-bold text-[#2e5bf0]">Auto Power ON will be injected</p>
+                    <p className="text-[10px] text-blue-500 mt-0.5">
+                      These devices will be turned ON automatically before the action runs:{' '}
+                      {conflictReport.autoPowerDevices.join(', ')}
+                    </p>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
             
             <div className="flex flex-col gap-3">
               <AnimatePresence initial={false}>

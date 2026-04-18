@@ -1,10 +1,15 @@
 import { Home, Plus, Bell, Settings } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { useSelector } from 'react-redux';
+import type { RootState } from '../store/store';
 
 export default function BottomNav() {
   const location = useLocation();
   const currentPath = location.pathname;
+  const unreadCount = useSelector((s: RootState) =>
+    s.notifications.items.filter(n => !n.is_read).length
+  );
 
   const tabs = [
     { id: 'home', icon: Home, label: 'Home', path: '/' },
@@ -35,10 +40,16 @@ export default function BottomNav() {
                   transition={{ type: 'spring', stiffness: 300, damping: 30 }}
                 />
               )}
-              <tab.icon 
-                size={22} 
-                className={`relative z-10 transition-colors duration-200 ${isActive ? 'text-white' : 'text-gray-900'}`} 
-                strokeWidth={isActive ? 2.5 : 2} 
+              {/* Unread badge — only on the notifications tab */}
+              {tab.id === 'notifications' && unreadCount > 0 && (
+                <span className="absolute top-1.5 right-1.5 min-w-[16px] h-4 bg-red-500 rounded-full text-white text-[0.5rem] font-bold flex items-center justify-center px-1 z-20 leading-none">
+                  {unreadCount > 9 ? '9+' : unreadCount}
+                </span>
+              )}
+              <tab.icon
+                size={22}
+                className={`relative z-10 transition-colors duration-200 ${isActive ? 'text-white' : 'text-gray-900'}`}
+                strokeWidth={isActive ? 2.5 : 2}
               />
             </Link>
           );

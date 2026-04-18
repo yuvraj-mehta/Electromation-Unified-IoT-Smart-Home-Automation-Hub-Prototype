@@ -30,7 +30,7 @@ export interface CommissionResponse {
 export interface CommissionRequest {
   pairingCode: string;  // 11-digit Matter pairing code e.g. "20202021"
   name: string;
-  type: string;         // device type hint: 'light', 'fan', etc.
+  type?: string;        // optional hint — server infers type from cluster manifest
 }
 
 export const matterApi = {

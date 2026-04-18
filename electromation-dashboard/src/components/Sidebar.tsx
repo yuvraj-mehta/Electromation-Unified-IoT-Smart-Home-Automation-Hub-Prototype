@@ -1,6 +1,8 @@
 import { Link, useLocation } from 'react-router-dom';
 import { Home, Bell, Settings, Plus, BarChart2, Clock } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { useSelector } from 'react-redux';
+import type { RootState } from '../store/store';
 
 const NAV = [
   { icon: Home,     label: 'Home',         path: '/' },
@@ -12,6 +14,13 @@ const NAV = [
 
 export default function Sidebar() {
   const { pathname } = useLocation();
+  const user = useSelector((s: RootState) => s.auth.user);
+  const unreadCount = useSelector((s: RootState) =>
+    s.notifications.items.filter(n => !n.is_read).length
+  );
+  const initials = user
+    ? (user.firstname[0] + (user.lastname?.[0] ?? '')).toUpperCase()
+    : '?';
 
   function isActive(path: string) {
     if (path === '/')
@@ -54,7 +63,15 @@ export default function Sidebar() {
                 transition={{ type: 'spring', stiffness: 380, damping: 34 }}
               />
             )}
-            <Icon size={19} strokeWidth={isActive(path) ? 2.5 : 2} className="relative z-10 flex-shrink-0" />
+            <span className="relative z-10 flex-shrink-0">
+              <Icon size={19} strokeWidth={isActive(path) ? 2.5 : 2} />
+              {/* Unread badge on Notifications */}
+              {path === '/notifications' && unreadCount > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 min-w-[15px] h-[15px] bg-red-500 rounded-full text-white text-[0.475rem] font-bold flex items-center justify-center px-0.5 leading-none">
+                  {unreadCount > 9 ? '9+' : unreadCount}
+                </span>
+              )}
+            </span>
             <span className="text-sm font-semibold relative z-10">{label}</span>
           </Link>
         ))}
@@ -76,11 +93,13 @@ export default function Sidebar() {
       <div className="px-5 py-5 border-t border-gray-100">
         <Link to="/profile" className="flex items-center gap-3 p-2 rounded-2xl hover:bg-gray-50 transition-colors">
           <div className="w-9 h-9 bg-[#93c5fd] rounded-full flex items-center justify-center text-blue-800 font-bold text-sm flex-shrink-0">
-            D
+            {initials}
           </div>
           <div className="min-w-0">
-            <p className="text-[0.8125rem] font-semibold text-gray-900 truncate">Yuvraj Johnson</p>
-            <p className="text-[0.6875rem] text-gray-400 font-medium">Premium Plan</p>
+            <p className="text-[0.8125rem] font-semibold text-gray-900 truncate">
+              {user ? `${user.firstname} ${user.lastname ?? ''}`.trim() : 'Guest'}
+            </p>
+            <p className="text-[0.6875rem] text-gray-400 font-medium">Smart Home</p>
           </div>
         </Link>
       </div>

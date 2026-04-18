@@ -293,21 +293,21 @@ export default function Home() {
                                 <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
                                 Offline
                               </span>
-                            ) : dev.type === "sensor" ? (
-                              <div className="flex flex-col items-end">
+                            ) : (getFeature(dev, "temperature") || getFeature(dev, "motion") || getFeature(dev, "humidity")) ? (
+                              <div className="flex flex-col items-end gap-0.5">
                                 {getFeature(dev, "temperature") && (
                                   <span className="text-sm font-bold block leading-tight">
-                                    {
-                                      getFeature(dev, "temperature")
-                                        ?.current_value
-                                    }
-                                    °C
+                                    {getFeature(dev, "temperature")?.current_value}°C
+                                  </span>
+                                )}
+                                {getFeature(dev, "humidity") && (
+                                  <span className="text-xs font-semibold block leading-tight opacity-80">
+                                    {getFeature(dev, "humidity")?.current_value}%
                                   </span>
                                 )}
                                 {getFeature(dev, "motion") && (
-                                  <span className="text-xs font-semibold block text-blue-500 uppercase tracking-wider">
-                                    {getFeature(dev, "motion")
-                                      ?.current_value === "ON"
+                                  <span className="text-xs font-semibold block text-blue-300 uppercase tracking-wider">
+                                    {getFeature(dev, "motion")?.current_value === "ON"
                                       ? "Occupied"
                                       : "Clear"}
                                   </span>
