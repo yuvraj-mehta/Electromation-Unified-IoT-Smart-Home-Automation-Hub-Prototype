@@ -1,37 +1,34 @@
-# Matter Dimmable Light Firmware
+# PIR Sensor Firmware
 
-Professional firmware for an ESP32-based light controller with native Matter support. This device implements the standard Matter Dimmable Light device type with power and brightness control.
+Professional firmware for an ESP32-based PIR occupancy sensor with native Matter support. This device implements the Matter OccupancySensing device type and reports occupancy changes over Matter.
 
 ## 🛠 Technical Specifications
 
 ### Hardware Mapping
-| Component | GPIO | Details |
-|-----------|------|---------|
-| PWM Output| Pin 2 | Drives the LED for dimming demonstration |
-| Button    | Boot | Configured for factory reset / local toggle |
 
-### PWM Configuration
-- **Frequency**: 5000Hz (Configurable via Kconfig)
-- **Resolution**: 8-bit (0-255)
-- **Active Level**: High
+| Component         | GPIO | Details                                       |
+| ----------------- | ---- | --------------------------------------------- |
+| PIR trigger input | Boot | Simulated occupancy trigger for local testing |
+| Boot button       | Boot | Configured for factory reset                  |
 
 ### Matter Data Model
-- **Device Type**: Dimmable Light (0x0101)
+
+- **Device Type**: Occupancy Sensor (0x0107)
 - **Endpoint ID**: 1
 - **Supported Clusters**:
-    - **OnOff (0x0006)**: Global power control.
-    - **LevelControl (0x0008)**: Brightness control.
+  - **OccupancySensing (0x0406)**: Occupancy state reporting.
 - **Key Attributes**:
-    - `OnOff` (0x0000): Boolean (ON/OFF).
-    - `CurrentLevel` (0x0000): 0-254 scaled to PWM duty cycle.
+  - `Occupancy` (0x0000): Boolean occupancy state.
 
 ## 🚀 Getting Started
 
 ### Prerequisites
+
 - ESP-IDF v5.1.x
 - ESP-Matter SDK
 
 ### Build and Flash
+
 ```bash
 # Export environments
 . $HOME/esp-idf/export.sh
@@ -42,6 +39,7 @@ idf.py build erase-flash flash monitor
 ```
 
 ## 🔋 Commissioning
+
 Use the Electromation Hub or any Matter-enabled controller to commission the device.
 
 - **Setup Passcode**: `20202021`
@@ -49,9 +47,11 @@ Use the Electromation Hub or any Matter-enabled controller to commission the dev
 - **Pairing Code**: `06491170201` (Manual)
 
 ## 🔄 Operation
-- **Power**: Toggling the dashboard button will enable/disable the PWM output.
-- **Brightness**: Adjusting the dial (0-100%) will change the PWM duty cycle accordingly (remapped from Matter's 0-254 range).
-- **Auto-Power**: Like standard smart bulbs, setting a brightness > 0% while the light is "Off" will automatically turn the light "On."
+
+- **Occupancy**: Pressing the physical button toggles the simulated PIR occupancy state between occupied and unoccupied.
+- **Matter state**: The device reports occupancy through the Matter `OccupancySensing` cluster.
+- **Commissioning**: Use a Matter controller or the Electromation Hub to commission the device and observe occupancy updates.
 
 ---
+
 **Main Documentation**: [Firmware Guide](file:///Users/yuvrajmehta/Desktop/home-automation-matter/docs/operations/firmware-guide.md)

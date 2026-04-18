@@ -26,12 +26,12 @@ static bool s_is_occupied = false;
 
 static void app_driver_motion_toggle(void *arg, void *data)
 {
-    ESP_LOGI(TAG, "Hardware Motion Triggered! Toggling Occupancy state!");
+    ESP_LOGI(TAG, "Hardware PIR Triggered! Toggling Occupancy state!");
     s_is_occupied = !s_is_occupied;
 
     // Report real-time state change across Matter fabric
     esp_matter_attr_val_t val = esp_matter_bitmap8(s_is_occupied ? 1 : 0);
-    
+
     attribute::update(motion_endpoint_id, OccupancySensing::Id, OccupancySensing::Attributes::Occupancy::Id, &val);
 }
 
@@ -40,8 +40,10 @@ esp_err_t app_driver_attribute_update(app_driver_handle_t driver_handle, uint16_
 {
     // A physical sensor natively outputs data, meaning it's primarily Read-Only across the fabric.
     // If the hub somehow forces an Occupancy state write, update local tracker.
-    if (endpoint_id == motion_endpoint_id && cluster_id == OccupancySensing::Id) {
-        if (attribute_id == OccupancySensing::Attributes::Occupancy::Id) {
+    if (endpoint_id == motion_endpoint_id && cluster_id == OccupancySensing::Id)
+    {
+        if (attribute_id == OccupancySensing::Attributes::Occupancy::Id)
+        {
             s_is_occupied = (val->val.u8 == 1);
             ESP_LOGI(TAG, "Occupancy state updated externally across fabric: %d", s_is_occupied);
         }
@@ -67,8 +69,9 @@ app_driver_handle_t app_driver_motion_init()
     const button_config_t btn_cfg = {0};
     const button_gpio_config_t btn_gpio_cfg = button_driver_get_config();
 
-    if (iot_button_new_gpio_device(&btn_cfg, &btn_gpio_cfg, &handle) != ESP_OK) {
-        ESP_LOGE(TAG, "Failed to create PIR simulation button device");
+    if (iot_button_new_gpio_device(&btn_cfg, &btn_gpio_cfg, &handle) != ESP_OK)
+    {
+        ESP_LOGE(TAG, "Failed to create PIR sensor simulation button device");
         return NULL;
     }
 
@@ -83,7 +86,7 @@ app_driver_handle_t app_driver_button_init()
     /* Reused for Factory Reset hooks initialized by `app_reset_button_register` */
     button_handle_t handle = NULL;
     // We disable the secondary factory reset button mapping for this custom sensor to avoid double-firing.
-    
+
     // We mock the return to let the framework compile cleanly while hijacking the real button logic for sensors above.
     return (app_driver_handle_t)handle;
 }

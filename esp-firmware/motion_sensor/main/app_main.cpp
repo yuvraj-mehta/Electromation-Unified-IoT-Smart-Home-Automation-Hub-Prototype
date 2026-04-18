@@ -65,7 +65,8 @@ static const uint16_t s_decryption_key_len = decryption_key_end - decryption_key
 
 static void app_event_cb(const ChipDeviceEvent *event, intptr_t arg)
 {
-    switch (event->Type) {
+    switch (event->Type)
+    {
     case chip::DeviceLayer::DeviceEventType::kInterfaceIpAddressChanged:
         ESP_LOGI(TAG, "Interface IP Address changed");
         break;
@@ -96,18 +97,22 @@ static void app_event_cb(const ChipDeviceEvent *event, intptr_t arg)
         ESP_LOGI(TAG, "Commissioning window closed");
         break;
 
-    case chip::DeviceLayer::DeviceEventType::kFabricRemoved: {
+    case chip::DeviceLayer::DeviceEventType::kFabricRemoved:
+    {
         ESP_LOGI(TAG, "Fabric removed successfully");
-        if (chip::Server::GetInstance().GetFabricTable().FabricCount() == 0) {
-            chip::CommissioningWindowManager  &commissionMgr = chip::Server::GetInstance().GetCommissioningWindowManager();
+        if (chip::Server::GetInstance().GetFabricTable().FabricCount() == 0)
+        {
+            chip::CommissioningWindowManager &commissionMgr = chip::Server::GetInstance().GetCommissioningWindowManager();
             constexpr auto kTimeoutSeconds = chip::System::Clock::Seconds16(k_timeout_seconds);
-            if (!commissionMgr.IsCommissioningWindowOpen()) {
+            if (!commissionMgr.IsCommissioningWindowOpen())
+            {
                 /* After removing last fabric, this example does not remove the Wi-Fi credentials
                  * and still has IP connectivity so, only advertising on DNS-SD.
                  */
                 CHIP_ERROR err = commissionMgr.OpenBasicCommissioningWindow(kTimeoutSeconds,
                                                                             chip::CommissioningWindowAdvertisement::kDnssdOnly);
-                if (err != CHIP_NO_ERROR) {
+                if (err != CHIP_NO_ERROR)
+                {
                     ESP_LOGE(TAG, "Failed to open commissioning window, err:%" CHIP_ERROR_FORMAT, err.Format());
                 }
             }
@@ -154,7 +159,8 @@ static esp_err_t app_attribute_update_cb(attribute::callback_type_t type, uint16
 {
     esp_err_t err = ESP_OK;
 
-    if (type == PRE_UPDATE) {
+    if (type == PRE_UPDATE)
+    {
         /* Driver update */
         app_driver_handle_t driver_handle = (app_driver_handle_t)priv_data;
         err = app_driver_attribute_update(driver_handle, endpoint_id, cluster_id, attribute_id, val);
@@ -167,7 +173,8 @@ static void log_manual_pairing_code()
 {
     chip::PayloadContents payload;
     CHIP_ERROR err = GetPayloadContents(payload, chip::RendezvousInformationFlags(chip::RendezvousInformationFlag::kNone));
-    if (err != CHIP_NO_ERROR) {
+    if (err != CHIP_NO_ERROR)
+    {
         ESP_LOGE(TAG, "Failed to read Matter setup payload, err:%" CHIP_ERROR_FORMAT, err.Format());
         return;
     }
@@ -175,7 +182,8 @@ static void log_manual_pairing_code()
     char pairing_code_buffer[chip::kManualSetupLongCodeCharLength + 1] = {};
     chip::MutableCharSpan pairing_code(pairing_code_buffer);
     err = GetManualPairingCode(pairing_code, payload);
-    if (err != CHIP_NO_ERROR) {
+    if (err != CHIP_NO_ERROR)
+    {
         ESP_LOGE(TAG, "Failed to generate manual pairing code, err:%" CHIP_ERROR_FORMAT, err.Format());
         return;
     }
@@ -192,10 +200,13 @@ extern "C" void app_main()
 
     MEMORY_PROFILER_DUMP_HEAP_STAT("Bootup");
 
-    /* Initialize driver hooks. We map the physical boot button as our simulated Motion PIR trigger. */
+    /* Initialize driver hooks. We map the physical boot button as our simulated PIR trigger. */
     app_driver_handle_t motion_handle = app_driver_motion_init();
     app_driver_handle_t button_handle = app_driver_button_init();
-    app_reset_button_register(button_handle);
+    if (button_handle)
+    {
+        app_reset_button_register(button_handle);
+    }
 
     /* Create a Matter node and add the mandatory Root Node device type on endpoint 0 */
     node::config_t node_config;
@@ -206,18 +217,35 @@ extern "C" void app_main()
 
     MEMORY_PROFILER_DUMP_HEAP_STAT("node created");
 
-    /* Motion Sensor Configuration */
-    occupancy_sensor::config_t motion_config;
-    motion_config.occupancy_sensing.occupancy = 0; // Starts Unoccupied
-    motion_config.occupancy_sensing.occupancy_sensor_type = 0; // PIR
-    motion_config.occupancy_sensing.occupancy_sensor_type_bitmap = 1; // PIR bitmap
+    /* PIR Sensor — manually build the endpoint to avoid the OccupancySensingCluster
+     * C++ server class which is not compiled into the pre-built libCHIP.a on this SDK version.
+     * We use the raw endpoint + cluster APIs which only need ZAP attribute code (already in libCHIP.a). */
+    endpoint_t *endpoint = endpoint::create(node, ENDPOINT_FLAG_NONE, motion_handle);
+    ABORT_APP_ON_FAILURE(endpoint != nullptr, ESP_LOGE(TAG, "Failed to create raw PIR sensor endpoint"));
 
-    // endpoint handles can be used to add/modify clusters.
-    endpoint_t *endpoint = occupancy_sensor::create(node, &motion_config, ENDPOINT_FLAG_NONE, motion_handle);
-    ABORT_APP_ON_FAILURE(endpoint != nullptr, ESP_LOGE(TAG, "Failed to create motion sensor endpoint"));
+    /* Add the Occupancy Sensor device type (0x0107) to the endpoint descriptor */
+    endpoint::add_device_type(endpoint, ESP_MATTER_OCCUPANCY_SENSOR_DEVICE_TYPE_ID, 1);
+
+    /* Add mandatory Descriptor cluster (required on every endpoint) */
+    cluster_t *descriptor_cluster = cluster::descriptor::create(endpoint, nullptr, CLUSTER_FLAG_SERVER);
+    ABORT_APP_ON_FAILURE(descriptor_cluster != nullptr, ESP_LOGE(TAG, "Failed to create descriptor cluster"));
+
+    /* Add Identify cluster (required by Matter spec for most device types) */
+    cluster::identify::config_t identify_config;
+    cluster_t *identify_cluster = cluster::identify::create(endpoint, &identify_config, CLUSTER_FLAG_SERVER);
+    ABORT_APP_ON_FAILURE(identify_cluster != nullptr, ESP_LOGE(TAG, "Failed to create identify cluster"));
+
+    /* Add OccupancySensing cluster using the attribute-level API (avoids triggering integration.cpp init) */
+    cluster::occupancy_sensing::config_t occ_config;
+    occ_config.feature_flags = 0x01;             // Bit 0: Passive Infrared (PIR) - Mandatory to have at least one feature bit set
+    occ_config.occupancy = 0;                    // Starts Unoccupied
+    occ_config.occupancy_sensor_type = 0;        // PIR
+    occ_config.occupancy_sensor_type_bitmap = 1; // PIR bitmap
+    cluster_t *occ_cluster = cluster::occupancy_sensing::create(endpoint, &occ_config, CLUSTER_FLAG_SERVER);
+    ABORT_APP_ON_FAILURE(occ_cluster != nullptr, ESP_LOGE(TAG, "Failed to create occupancy_sensing cluster"));
 
     motion_endpoint_id = endpoint::get_id(endpoint);
-    ESP_LOGI(TAG, "Motion Sensor created with endpoint_id %d", motion_endpoint_id);
+    ESP_LOGI(TAG, "PIR Sensor created with endpoint_id %d", motion_endpoint_id);
 
 #if CHIP_DEVICE_CONFIG_ENABLE_THREAD && CHIP_DEVICE_CONFIG_ENABLE_WIFI_STATION
     // Enable secondary network interface
@@ -237,7 +265,7 @@ extern "C" void app_main()
 #endif
 
 #ifdef CONFIG_ENABLE_SET_CERT_DECLARATION_API
-    auto * dac_provider = get_dac_provider();
+    auto *dac_provider = get_dac_provider();
 #ifdef CONFIG_SEC_CERT_DAC_PROVIDER
     static_cast<ESP32SecureCertDACProvider *>(dac_provider)->SetCertificationDeclaration(cdSpan);
 #elif defined(CONFIG_FACTORY_PARTITION_DAC_PROVIDER)
@@ -271,7 +299,8 @@ extern "C" void app_main()
     esp_matter::console::init();
 #endif
 
-    while (true) {
+    while (true)
+    {
         MEMORY_PROFILER_DUMP_HEAP_STAT("Idle");
         vTaskDelay(10000 / portTICK_PERIOD_MS);
     }

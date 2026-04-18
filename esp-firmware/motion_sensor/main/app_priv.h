@@ -44,9 +44,9 @@ typedef void *app_driver_handle_t;
  */
 app_driver_handle_t app_driver_light_init();
 
-/** Initialize the motion sensor driver
+/** Initialize the PIR sensor driver
  *
- * This initializes the motion sensor driver associated with the selected board.
+ * This initializes the PIR sensor driver associated with the selected board.
  *
  * @return Handle on success.
  * @return NULL in case of failure.
@@ -79,9 +79,9 @@ app_driver_handle_t app_driver_button_init();
 esp_err_t app_driver_attribute_update(app_driver_handle_t driver_handle, uint16_t endpoint_id, uint32_t cluster_id,
                                       uint32_t attribute_id, esp_matter_attr_val_t *val);
 
-/** Set defaults for motion sensor
+/** Set defaults for PIR sensor
  *
- * Set the default values for the motion sensor based on the current Matter state.
+ * Set the default values for the PIR sensor based on the current Matter state.
  *
  * @param[in] endpoint_id Endpoint ID of the sensor.
  *
@@ -91,18 +91,20 @@ esp_err_t app_driver_attribute_update(app_driver_handle_t driver_handle, uint16_
 esp_err_t app_driver_motion_set_defaults(uint16_t endpoint_id);
 
 #if CHIP_DEVICE_CONFIG_ENABLE_THREAD
-#define ESP_OPENTHREAD_DEFAULT_RADIO_CONFIG()                                           \
-    {                                                                                   \
-        .radio_mode = RADIO_MODE_NATIVE,                                                \
+#define ESP_OPENTHREAD_DEFAULT_RADIO_CONFIG() \
+    {                                         \
+        .radio_mode = RADIO_MODE_NATIVE,      \
     }
 
-#define ESP_OPENTHREAD_DEFAULT_HOST_CONFIG()                                            \
-    {                                                                                   \
-        .host_connection_mode = HOST_CONNECTION_MODE_NONE,                              \
+#define ESP_OPENTHREAD_DEFAULT_HOST_CONFIG()               \
+    {                                                      \
+        .host_connection_mode = HOST_CONNECTION_MODE_NONE, \
     }
 
-#define ESP_OPENTHREAD_DEFAULT_PORT_CONFIG()                                            \
-    {                                                                                   \
-        .storage_partition_name = "nvs", .netif_queue_size = 10, .task_queue_size = 10, \
+#define ESP_OPENTHREAD_DEFAULT_PORT_CONFIG() \
+    {                                        \
+        .storage_partition_name = "nvs",     \
+        .netif_queue_size = 10,              \
+        .task_queue_size = 10,               \
     }
 #endif

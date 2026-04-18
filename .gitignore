@@ -1,11 +1,33 @@
-node_modules/
-dist/
-data/*.db
-.env
-*.zip
+# OS / editor
 .DS_Store
-build/
-.build/
+.idea/
+.vscode/
+
+# Node / frontend / backend
+**/node_modules/
+**/dist/
+**/dist-ssr/
+**/build/
+**/.build/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Databases and local data artifacts
+*.db
+*.db-shm
+*.db-wal
+*.duckdb.wal
+
+# Archives
+*.zip
 
 # ESP-IDF build artifacts
 esp-firmware/*/build/
@@ -15,14 +37,8 @@ esp-firmware/*/sdkconfig
 esp-firmware/*/sdkconfig.old
 esp-firmware/*/dependencies.lock
 
-# GSD Plugin
+# Local AI / tooling work directories
 .agent/
 .agents/
 .gemini/
 .gsd/
-adapters/
-scripts/
-PROJECT_RULES.md
-GSD-STYLE.md
-model_capabilities.yaml
-docs/plugins/

@@ -1,48 +1,75 @@
-import { Search, Lightbulb, Tv, Settings2, Lock, Navigation2, Camera, PowerSquare, Fan as FanIcon, Wifi, X, Plus, Loader2, Activity } from 'lucide-react';
-import { Link, useLocation } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import { useSelector, useDispatch } from 'react-redux';
-import type { AppDispatch, RootState } from '../store/store';
-import { setFeatureValue } from '../store/deviceApiSlice';
-import type { Device } from '../api/types';
-import { getFeature, isPowerOn } from '../api/types';
-import { useState } from 'react';
+import {
+  Search,
+  Lightbulb,
+  Tv,
+  Settings2,
+  Lock,
+  Navigation2,
+  Camera,
+  PowerSquare,
+  Fan as FanIcon,
+  Wifi,
+  X,
+  Plus,
+  Loader2,
+  Activity,
+} from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
+import { motion, AnimatePresence } from "framer-motion";
+import { useSelector, useDispatch } from "react-redux";
+import type { AppDispatch, RootState } from "../store/store";
+import { setFeatureValue } from "../store/deviceApiSlice";
+import type { Device } from "../api/types";
+import { getFeature, isPowerOn } from "../api/types";
+import { useState } from "react";
 
 const typeIconMap: Record<string, React.ElementType> = {
-  light: Lightbulb, fan: FanIcon, tv: Tv, router: Wifi,
-  curtains: Settings2, lock: Lock, sprinkler: Navigation2,
-  cctv: Camera, switches: PowerSquare, sensor: Activity,
+  light: Lightbulb,
+  fan: FanIcon,
+  tv: Tv,
+  router: Wifi,
+  curtains: Settings2,
+  lock: Lock,
+  sprinkler: Navigation2,
+  cctv: Camera,
+  switches: PowerSquare,
+  sensor: Activity,
 };
 
 export default function Home() {
-  const dispatch   = useDispatch<AppDispatch>();
-  const location   = useLocation();
+  const dispatch = useDispatch<AppDispatch>();
+  const location = useLocation();
   const targetRoom = location.state?.targetRoom as string | undefined;
 
   // ── Server-wired data ──────────────────────────────────────────────
-  const user        = useSelector((s: RootState) => s.auth.user);
-  const devices     = useSelector((s: RootState) => Object.values(s.deviceApi.devices));
-  const rooms       = useSelector((s: RootState) => s.rooms.rooms);
-  const apiLoading  = useSelector((s: RootState) => s.deviceApi.loading);
+  const user = useSelector((s: RootState) => s.auth.user);
+  const devices = useSelector((s: RootState) =>
+    Object.values(s.deviceApi.devices),
+  );
+  const rooms = useSelector((s: RootState) => s.rooms.rooms);
+  const apiLoading = useSelector((s: RootState) => s.deviceApi.loading);
 
   // ── Tab state ──────────────────────────────────────────────────────
-  const [activeTab,    setActiveTab]    = useState(targetRoom || rooms[0]?.name || '');
-  const [searchQuery,  setSearchQuery]  = useState('');
+  const [activeTab, setActiveTab] = useState(
+    targetRoom || rooms[0]?.name || "",
+  );
+  const [searchQuery, setSearchQuery] = useState("");
 
   // Update active tab when rooms load
-  const currentTab = activeTab || rooms[0]?.name || '';
+  const currentTab = activeTab || rooms[0]?.name || "";
 
-  const runningCount = devices.filter(d => isPowerOn(d)).length;
+  const runningCount = devices.filter((d) => isPowerOn(d)).length;
 
   const q = searchQuery.trim().toLowerCase();
   const displayedDevices = q
-    ? devices.filter(d =>
-        d.name.toLowerCase().includes(q) ||
-        (d.brand ?? '').toLowerCase().includes(q) ||
-        d.type.toLowerCase().includes(q)
+    ? devices.filter(
+        (d) =>
+          d.name.toLowerCase().includes(q) ||
+          (d.brand ?? "").toLowerCase().includes(q) ||
+          d.type.toLowerCase().includes(q),
       )
-    : devices.filter(d => {
-        const room = rooms.find(r => r.id === d.room_id);
+    : devices.filter((d) => {
+        const room = rooms.find((r) => r.id === d.room_id);
         return room?.name === currentTab;
       });
 
@@ -52,37 +79,51 @@ export default function Home() {
   const handlePowerToggle = async (e: React.MouseEvent, dev: Device) => {
     e.preventDefault();
     e.stopPropagation();
-    const powerFeature = getFeature(dev, 'power');
+    const powerFeature = getFeature(dev, "power");
     if (!powerFeature) return;
-    const newValue = powerFeature.current_value === 'ON' ? 'OFF' : 'ON';
-    dispatch(setFeatureValue({ deviceId: dev.id, featureId: powerFeature.id, value: newValue }));
+    const newValue = powerFeature.current_value === "ON" ? "OFF" : "ON";
+    dispatch(
+      setFeatureValue({
+        deviceId: dev.id,
+        featureId: powerFeature.id,
+        value: newValue,
+      }),
+    );
   };
 
   // ── Avatar initials ────────────────────────────────────────────────
   const initials = user
-    ? (user.firstname[0] + (user.lastname?.[0] ?? '')).toUpperCase()
-    : '?';
-  const displayName = user ? user.firstname : 'there';
+    ? (user.firstname[0] + (user.lastname?.[0] ?? "")).toUpperCase()
+    : "?";
+  const displayName = user ? user.firstname : "there";
 
   return (
     <div className="flex flex-col min-h-screen animate-in fade-in duration-300 pb-32 md:pb-8">
-
       {/* ── Header ─────────────────────────────────────────────────────── */}
       <div className="bg-[#2e5bf0] pt-14 md:pt-8 rounded-b-[32px] px-6 md:px-10 pb-8 text-white relative shadow-md z-10">
         <div className="flex justify-between items-start mb-6 max-w-4xl md:mx-auto">
           <div>
             <p className="text-blue-100 text-[0.8125rem] font-medium mb-1">
-              {new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+              {new Date().toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+                year: "numeric",
+              })}
             </p>
-            <h1 className="text-[1.75rem] md:text-[2rem] font-bold tracking-tight leading-tight">Hi, {displayName} 👋</h1>
+            <h1 className="text-[1.75rem] md:text-[2rem] font-bold tracking-tight leading-tight">
+              Hi, {displayName} 👋
+            </h1>
             <div className="flex items-center gap-2 mt-1">
               <div className="w-2 h-2 bg-green-400 rounded-full" />
-              <span className="text-blue-50 text-[0.8125rem] font-medium">{runningCount} devices running</span>
+              <span className="text-blue-50 text-[0.8125rem] font-medium">
+                {runningCount} devices running
+              </span>
             </div>
           </div>
           <Link to="/profile">
             <motion.div
-              whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
               className="w-12 h-12 bg-white rounded-full overflow-hidden border-2 border-white/20 relative cursor-pointer"
             >
               {user?.profile_picture ? (
@@ -108,7 +149,7 @@ export default function Home() {
             id="home-search"
             type="text"
             value={searchQuery}
-            onChange={e => setSearchQuery(e.target.value)}
+            onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search device, room, type..."
             className="flex-1 bg-transparent border-none focus:outline-none text-gray-900 placeholder-gray-400 text-[0.9375rem] font-medium"
           />
@@ -118,7 +159,7 @@ export default function Home() {
                 initial={{ opacity: 0, scale: 0.7 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.7 }}
-                onClick={() => setSearchQuery('')}
+                onClick={() => setSearchQuery("")}
                 className="p-1 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors flex-shrink-0"
               >
                 <X size={14} className="text-gray-500" />
@@ -133,20 +174,23 @@ export default function Home() {
         {!isSearching && rooms.length > 0 && (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
+            animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             className="overflow-hidden"
           >
             <div className="flex overflow-x-auto hide-scrollbar px-6 md:px-10 pt-6 pb-2 gap-6 items-center border-b border-gray-200 max-w-4xl md:mx-auto md:w-full">
-              {rooms.map(room => (
+              {rooms.map((room) => (
                 <button
                   key={room.id}
                   onClick={() => setActiveTab(room.name)}
-                  className={`whitespace-nowrap pb-3 text-[0.9375rem] font-semibold tracking-wide relative transition-colors ${room.name === currentTab ? 'text-blue-600' : 'text-gray-500 hover:text-gray-800'}`}
+                  className={`whitespace-nowrap pb-3 text-[0.9375rem] font-semibold tracking-wide relative transition-colors ${room.name === currentTab ? "text-blue-600" : "text-gray-500 hover:text-gray-800"}`}
                 >
                   {room.name}
                   {room.name === currentTab && (
-                    <motion.div layoutId="tab-indicator" className="absolute bottom-0 left-0 w-full h-[3px] bg-blue-600 rounded-t-lg" />
+                    <motion.div
+                      layoutId="tab-indicator"
+                      className="absolute bottom-0 left-0 w-full h-[3px] bg-blue-600 rounded-t-lg"
+                    />
                   )}
                 </button>
               ))}
@@ -159,8 +203,13 @@ export default function Home() {
       {isSearching && (
         <div className="px-6 md:px-10 pt-5 pb-1 max-w-4xl md:mx-auto md:w-full">
           <p className="text-[0.8125rem] font-medium text-gray-500">
-            {displayedDevices.length === 0 ? 'No results' : `${displayedDevices.length} result${displayedDevices.length !== 1 ? 's' : ''}`}{' '}
-            for <span className="text-[#2e5bf0] font-semibold">"{searchQuery}"</span>
+            {displayedDevices.length === 0
+              ? "No results"
+              : `${displayedDevices.length} result${displayedDevices.length !== 1 ? "s" : ""}`}{" "}
+            for{" "}
+            <span className="text-[#2e5bf0] font-semibold">
+              "{searchQuery}"
+            </span>
           </p>
         </div>
       )}
@@ -181,13 +230,20 @@ export default function Home() {
                 <Search size={24} className="text-gray-300" />
               </div>
               <p className="text-[0.9375rem] font-semibold text-gray-500">
-                {isSearching ? `No devices match "${searchQuery}"` : 'No devices in this room'}
+                {isSearching
+                  ? `No devices match "${searchQuery}"`
+                  : "No devices in this room"}
               </p>
               <p className="text-[0.8125rem] mt-1 text-gray-400">
-                {isSearching ? 'Try searching by name, brand, or type' : 'Tap + to add your first device'}
+                {isSearching
+                  ? "Try searching by name, brand, or type"
+                  : "Tap + to add your first device"}
               </p>
               {!isSearching && (
-                <Link to="/add/device" className="mt-5 flex items-center gap-2 px-5 py-2.5 bg-[#2e5bf0] text-white rounded-full text-sm font-medium shadow hover:bg-blue-700 transition-colors">
+                <Link
+                  to="/add/device"
+                  className="mt-5 flex items-center gap-2 px-5 py-2.5 bg-[#2e5bf0] text-white rounded-full text-sm font-medium shadow hover:bg-blue-700 transition-colors"
+                >
                   <Plus size={16} /> Add Device
                 </Link>
               )}
@@ -196,9 +252,9 @@ export default function Home() {
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
               <AnimatePresence mode="popLayout">
                 {displayedDevices.map((dev, i) => {
-                  const Icon    = typeIconMap[dev.type] ?? Lightbulb;
-                  const isOn    = isPowerOn(dev);
-                  const room    = rooms.find(r => r.id === dev.room_id);
+                  const Icon = typeIconMap[dev.type] ?? Lightbulb;
+                  const isOn = isPowerOn(dev);
+                  const room = rooms.find((r) => r.id === dev.room_id);
 
                   return (
                     <motion.div
@@ -207,47 +263,87 @@ export default function Home() {
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, scale: 0.9 }}
-                      transition={{ delay: isSearching ? 0 : i * 0.05, duration: 0.25 }}
+                      transition={{
+                        delay: isSearching ? 0 : i * 0.05,
+                        duration: 0.25,
+                      }}
                     >
-                      <Link to={`/device/${dev.id}`} className="block outline-none">
+                      <Link
+                        to={`/device/${dev.id}`}
+                        className="block outline-none"
+                      >
                         <motion.div
-                          whileHover={{ scale: 1.04, boxShadow: isOn ? '0 12px 28px rgba(46,91,240,0.35)' : '0 8px 24px rgba(0,0,0,0.06)' }}
+                          whileHover={{
+                            scale: 1.04,
+                            boxShadow: isOn
+                              ? "0 12px 28px rgba(46,91,240,0.35)"
+                              : "0 8px 24px rgba(0,0,0,0.06)",
+                          }}
                           whileTap={{ scale: 0.96 }}
-                          className={`rounded-3xl p-5 border soft-shadow flex flex-col justify-between aspect-[4/5] transition-colors duration-300 ${isOn ? 'bg-[#2e5bf0] border-[#2e5bf0] text-white shadow-[0_8px_24px_rgba(46,91,240,0.4)]' : 'bg-white border-white text-gray-900'}`}
+                          className={`rounded-3xl p-5 border soft-shadow flex flex-col justify-between aspect-[4/5] transition-colors duration-300 ${isOn ? "bg-[#2e5bf0] border-[#2e5bf0] text-white shadow-[0_8px_24px_rgba(46,91,240,0.4)]" : "bg-white border-white text-gray-900"}`}
                         >
                           <div className="flex justify-between items-start">
-                            <Icon size={26} strokeWidth={2} className={isOn ? 'text-white' : 'text-gray-600'} />
+                            <Icon
+                              size={26}
+                              strokeWidth={2}
+                              className={isOn ? "text-white" : "text-gray-600"}
+                            />
                             {dev.is_online === 0 ? (
                               <span className="flex items-center gap-1.5 text-[0.625rem] font-bold text-red-500 uppercase tracking-widest bg-red-50 px-2.5 py-1 rounded-full border border-red-100 shadow-sm">
                                 <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
                                 Offline
                               </span>
-                            ) : dev.type === 'sensor' ? (
+                            ) : dev.type === "sensor" ? (
                               <div className="flex flex-col items-end">
-                                {getFeature(dev, 'temperature') && (
-                                  <span className="text-sm font-bold block leading-tight">{getFeature(dev, 'temperature')?.current_value}°C</span>
+                                {getFeature(dev, "temperature") && (
+                                  <span className="text-sm font-bold block leading-tight">
+                                    {
+                                      getFeature(dev, "temperature")
+                                        ?.current_value
+                                    }
+                                    °C
+                                  </span>
                                 )}
-                                {getFeature(dev, 'motion') && (
-                                  <span className="text-xs font-semibold block text-blue-500 uppercase tracking-wider">{getFeature(dev, 'motion')?.current_value === 'ON' ? 'Motion' : 'Clear'}</span>
+                                {getFeature(dev, "motion") && (
+                                  <span className="text-xs font-semibold block text-blue-500 uppercase tracking-wider">
+                                    {getFeature(dev, "motion")
+                                      ?.current_value === "ON"
+                                      ? "Occupied"
+                                      : "Clear"}
+                                  </span>
                                 )}
                               </div>
-                            ) : getFeature(dev, 'power') ? (
+                            ) : getFeature(dev, "power") ? (
                               <motion.button
-                                onClick={e => handlePowerToggle(e, dev)}
+                                onClick={(e) => handlePowerToggle(e, dev)}
                                 whileTap={{ scale: 0.9 }}
-                                className={`w-11 h-6 rounded-full p-1 flex items-center transition-colors ${isOn ? 'bg-blue-400/50' : 'bg-gray-200 shadow-inner'}`}
+                                className={`w-11 h-6 rounded-full p-1 flex items-center transition-colors ${isOn ? "bg-blue-400/50" : "bg-gray-200 shadow-inner"}`}
                               >
                                 <motion.div
-                                  layout initial={false} animate={{ x: isOn ? 20 : 0 }}
-                                  transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+                                  layout
+                                  initial={false}
+                                  animate={{ x: isOn ? 20 : 0 }}
+                                  transition={{
+                                    type: "spring",
+                                    stiffness: 500,
+                                    damping: 30,
+                                  }}
                                   className="w-4 h-4 rounded-full bg-white shadow-sm"
                                 />
                               </motion.button>
                             ) : null}
                           </div>
                           <div className="mt-8">
-                            <h3 className={`font-semibold text-base mb-0.5 ${isOn ? 'text-white' : 'text-gray-900'}`}>{dev.name}</h3>
-                            <p className={`text-[0.75rem] font-medium ${isOn ? 'text-blue-100' : 'text-gray-400'}`}>{dev.brand}</p>
+                            <h3
+                              className={`font-semibold text-base mb-0.5 ${isOn ? "text-white" : "text-gray-900"}`}
+                            >
+                              {dev.name}
+                            </h3>
+                            <p
+                              className={`text-[0.75rem] font-medium ${isOn ? "text-blue-100" : "text-gray-400"}`}
+                            >
+                              {dev.brand}
+                            </p>
                             {/* Room badge when searching */}
                             {isSearching && room && (
                               <span className="inline-block mt-2 text-[0.625rem] font-semibold px-2 py-0.5 rounded-full bg-white/20 text-white/80">

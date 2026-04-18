@@ -6,3 +6,8 @@ if (CONFIG_ENABLE_SET_CERT_DECLARATION_API)
 endif()
 
 target_compile_options(${COMPONENT_LIB} PRIVATE "-DCHIP_HAVE_CONFIG_H")
+target_link_options(${COMPONENT_LIB} PUBLIC "-Wl,-u,_ZN4chip3app8Clusters23OccupancySensingClusterC1ERKNS2_6ConfigE")
+target_link_options(${COMPONENT_LIB} PUBLIC "-Wl,-u,_ZN4chip3app8Clusters23OccupancySensingClusterC2ERKNS2_6ConfigE")
+target_link_options(${COMPONENT_LIB} PUBLIC "-Wl,-u,_ZN4chip3app8Clusters23OccupancySensingClusterD1Ev")
+target_link_options(${COMPONENT_LIB} PUBLIC "-Wl,-u,_ZN4chip3app8Clusters23OccupancySensingClusterD2Ev")
+target_link_options(${COMPONENT_LIB} PUBLIC "-Wl,--wrap,_Z50ESPMatterOccupancySensingClusterServerInitCallbackt")
