@@ -7,5 +7,8 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',  // force IPv4 wildcard — fixes "refused to connect" on macOS
     port: 5173,
+    fs: {
+      allow: ['..'],
+    },
   },
 })

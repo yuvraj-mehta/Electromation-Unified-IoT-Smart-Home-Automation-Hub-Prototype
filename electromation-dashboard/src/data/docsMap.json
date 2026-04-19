@@ -1,0 +1,149 @@
+{
+  "sections": [
+    {
+      "title": "Architecture",
+      "items": [
+        {
+          "id": "sys-design",
+          "title": "System Design",
+          "path": "../../developer-docs/system-architecture/system-design.md"
+        },
+        {
+          "id": "matter-discovery",
+          "title": "Matter Discovery",
+          "path": "../../developer-docs/system-architecture/matter-discovery.md"
+        },
+        {
+          "id": "ui-performance",
+          "title": "UI & Performance",
+          "path": "../../developer-docs/system-architecture/ui-performance.md"
+        }
+      ]
+    },
+    {
+      "title": "Backend & API",
+      "items": [
+        {
+          "id": "backend-internals",
+          "title": "Backend Internals",
+          "path": "../../developer-docs/backend/server-internals.md"
+        },
+        {
+          "id": "api-reference",
+          "title": "API Reference",
+          "path": "../../developer-docs/api/api-reference.md"
+        },
+        {
+          "id": "team-api-reference",
+          "title": "Team API Reference",
+          "path": "../../docs/team-docs/shared/api-reference.md"
+        }
+      ]
+    },
+    {
+      "title": "Data & Automation",
+      "items": [
+        {
+          "id": "db-schema",
+          "title": "Database Schema",
+          "path": "../../developer-docs/database/schema-reference.md"
+        },
+        {
+          "id": "db-flow",
+          "title": "Data Flow",
+          "path": "../../developer-docs/database/data-flow.md"
+        },
+        {
+          "id": "automations",
+          "title": "Automation Engine",
+          "path": "../../developer-docs/features/automations.md"
+        },
+        {
+          "id": "notifications",
+          "title": "Notifications",
+          "path": "../../developer-docs/features/notifications.md"
+        }
+      ]
+    },
+    {
+      "title": "Operations & Firmware",
+      "items": [
+        {
+          "id": "local-setup",
+          "title": "Local Development Setup",
+          "path": "../../developer-docs/setup/local-development.md"
+        },
+        {
+          "id": "firmware",
+          "title": "Firmware Guide",
+          "path": "../../developer-docs/operations/firmware-guide.md"
+        },
+        {
+          "id": "matter-onboarding",
+          "title": "Matter Onboarding",
+          "path": "../../developer-docs/operations/matter-onboarding.md"
+        },
+        {
+          "id": "firmware-dimmable",
+          "title": "Dimmable Light Firmware",
+          "path": "../../developer-docs/esp-firmware/dimmable-light.md"
+        },
+        {
+          "id": "firmware-fan",
+          "title": "Fan Firmware",
+          "path": "../../developer-docs/esp-firmware/fan.md"
+        },
+        {
+          "id": "firmware-motion",
+          "title": "Motion Sensor Firmware",
+          "path": "../../developer-docs/esp-firmware/motion-sensor.md"
+        }
+      ]
+    },
+    {
+      "title": "Project Governance",
+      "items": [
+        {
+          "id": "dev-docs-home",
+          "title": "Developer Docs Home",
+          "path": "../../developer-docs/README.md"
+        },
+        {
+          "id": "project-status",
+          "title": "Project Status",
+          "path": "../../developer-docs/project-status.md"
+        },
+        {
+          "id": "roadmap",
+          "title": "Detailed Roadmap",
+          "path": "../../developer-docs/roadmap/detailed-roadmap.md"
+        },
+        {
+          "id": "startup",
+          "title": "Startup Handover",
+          "path": "../../developer-docs/industrial/startup-handover.md"
+        }
+      ]
+    },
+    {
+      "title": "Team & Academic",
+      "items": [
+        {
+          "id": "team-onboarding",
+          "title": "Team Onboarding",
+          "path": "../../docs/team-docs/onboarding.md"
+        },
+        {
+          "id": "nitp-report",
+          "title": "Minor Project Report",
+          "path": "../../docs/academic/minor-project-report.md"
+        },
+        {
+          "id": "data-theory",
+          "title": "Data & Sync Theory",
+          "path": "../../docs/academic/data-theory.md"
+        }
+      ]
+    }
+  ]
+}

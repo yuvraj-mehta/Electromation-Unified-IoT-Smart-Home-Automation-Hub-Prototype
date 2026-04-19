@@ -40,5 +40,5 @@ The Hub can now execute device commands automatically at a configured time of da
 
 ---
 
-**Previous Milestone**: **[Phase 2: Hardware Depth & Hardening](file:///Users/yuvrajmehta/Desktop/electromation/docs/roadmap/phase-2-summary.md)**.
-**Next Milestone**: **[Phase 4: Energy Insights & Hub Intelligence](file:///Users/yuvrajmehta/Desktop/electromation/docs/roadmap/detailed-roadmap.md#phase-4-energy-insights--hub-intelligence)**.
+**Previous Milestone**: **[Phase 2: Hardware Depth & Hardening](./phase-2-summary.md)**.
+**Next Milestone**: **[Phase 4: Core Sensor Integration](./phase-4-summary.md)**.

@@ -30,9 +30,10 @@ export default function Notifications() {
     dispatch(fetchNotifications() as any);
   }, [dispatch]);
 
-  const unreadCount = notifications.filter(n => !n.is_read).length;
+  const safeNotifications = Array.isArray(notifications) ? notifications : [];
+  const unreadCount = safeNotifications.filter(n => !n.is_read).length;
 
-  const filtered = notifications.filter(n => {
+  const filtered = safeNotifications.filter(n => {
     if (activeFilter === 'All')    return true;
     if (activeFilter === 'Unread') return !n.is_read;
     return n.category === activeFilter.toLowerCase();
@@ -64,7 +65,7 @@ export default function Notifications() {
               {unreadCount > 0 ? `${unreadCount} unread notification${unreadCount !== 1 ? 's' : ''}` : 'All caught up!'}
             </span>
           </div>
-          <span className="text-blue-200 font-medium" style={{ fontSize: 'var(--fs-item-sub)' }}>{notifications.length} total</span>
+          <span className="text-blue-200 font-medium" style={{ fontSize: 'var(--fs-item-sub)' }}>{safeNotifications.length} total</span>
         </div>
       </PageHeader>
 
@@ -87,7 +88,7 @@ export default function Notifications() {
         {/* List */}
         <div className="pt-4 grid grid-cols-1 xl:grid-cols-2 gap-3">
           <AnimatePresence initial={false} mode="popLayout">
-            {loading && notifications.length === 0 ? (
+            {loading && safeNotifications.length === 0 ? (
               <div className="col-span-2 flex justify-center py-20">
                 <div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
               </div>
@@ -137,7 +138,18 @@ export default function Notifications() {
                         <h3 className={`app-item-title ${alert.is_read ? 'text-gray-600' : 'text-gray-900'}`}>
                           {alert.title}
                         </h3>
-                        <span className="text-gray-400 whitespace-nowrap mt-0.5" style={{ fontSize: 'var(--fs-badge)' }}>{new Date(alert.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                        <span className="text-gray-400 whitespace-nowrap mt-0.5" style={{ fontSize: 'var(--fs-badge)' }}>
+                          {(() => {
+                            try {
+                              if (!alert.created_at) return '';
+                              const d = new Date(alert.created_at);
+                              if (isNaN(d.getTime())) return '';
+                              return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                            } catch {
+                              return '';
+                            }
+                          })()}
+                        </span>
                       </div>
                       <p className="app-item-subtitle mt-0.5 line-clamp-2">{alert.message}</p>
                       <div className="flex items-center gap-2 mt-2.5">
@@ -173,7 +185,7 @@ export default function Notifications() {
           </AnimatePresence>
         </div>
 
-        {notifications.length > 0 && (
+        {safeNotifications.length > 0 && (
           <motion.div layout className="mt-5 mb-2">
             <button
               onClick={() => dispatch(clearAllNotificationsThunk() as any)}

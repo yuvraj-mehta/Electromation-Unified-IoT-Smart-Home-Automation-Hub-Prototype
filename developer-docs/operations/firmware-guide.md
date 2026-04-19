@@ -36,6 +36,28 @@ This guide describes how to build and flash the Matter-compatible light firmware
 - **Dashboard Feature**: Dedicated PIR sensor page with occupancy-first status cards.
 - **Implementation Note**: Uses a simulated PIR trigger via the boot button for local testing.
 
+### 5. `lock` (Matter Door Lock)
+
+- **Capabilities**: Lock/Unlock state + latch control.
+- **Matter Cluster**: DoorLock (0x0101).
+- **Dashboard Feature**: Security-first lock toggle with biometric confirmation prompt.
+- **Implementation Note**: Drives a high-torque servo motor. Uses a 2-second pulse to ensure latch engagement before entering low-power sleep.
+
+---
+
+## 🔌 Hardware Pinout Configuration (Default)
+
+The following GPIO assignments are optimized for the **ESP32-DevKitC**. Verify your schematic before flashing.
+
+| Component | Function | GPIO | Logic |
+|:---|:---|:---|:---|
+| **Status LED** | System Boot/Pairing Indicator | 2 | Active High |
+| **Reset Button** | Factory Reset (Hold 5s) | 0 | Pull-up |
+| **Light PWM** | LED Dimming Output | 5 | Active High |
+| **Fan PWM** | Motor Speed Control | 18 | Active High |
+| **PIR Input** | Motion Detection (Digital) | 27 | Interrupt Driven |
+| **Lock Servo** | PWM Signal (50Hz) | 13 | Pulse-coded |
+
 ---
 
 ## 🛠️ Flashing Instructions
@@ -88,16 +110,27 @@ For safety (especially with Fans), the firmware defaults to **OFF** upon boot, r
 - `OccupancySensing.Occupancy = 0` is treated as `OFF` and rendered as `Clear`.
 - PIR motion firmware uses occupancy reporting only (no writable power/brightness attributes).
 
-## 🛠️ Kconfig Customization
+## 🛠️ Debugging & Troubleshooting Flow
 
-Use `idf.py menuconfig` to customize the behavior without modifying code. Key options are under **"Electromation Configuration"**:
+If a device fails to appear on the Dashboard after flashing, follow this systematic audit:
 
-| Option                   | Default | Description                          |
-| :----------------------- | :------ | :----------------------------------- |
-| `CONFIG_FAN_PWM_GPIO`    | 2       | The GPIO pin for PWM output.         |
-| `CONFIG_FAN_PWM_FREQ`    | 5000    | PWM frequency in Hz.                 |
-| `CONFIG_FAN_ACTIVE_HIGH` | True    | Set to false for active-low drivers. |
-| `CONFIG_RESET_BTN_GPIO`  | 0       | GPIO for the factory reset button.   |
+### 1. UART Console Audit
+Monitor the output (`idf.py monitor`) and look for the following "Hot" messages:
+- `E (xxx) CHIP: Secure Session establishment failed`: This indicates an old commission attempt exists. **Fix**: Run `idf.py erase-flash`.
+- `I (xxx) CHIP-ID: Found device in NVS`: Device successfully loaded previous Wi-Fi credentials.
+- `I (xxx) CHIP-DL: BLE advertisement started`: Device is waiting for the Hub to initiate commissioning.
+
+### 2. mDNS Discovery Check
+The Hub uses mDNS to find commissioned devices.
+- Run `avahi-browse -rt _matter._tcp` on the Hub console.
+- If the device is not listed, verify it is on the **same 2.4GHz SSID** as the Hub.
+
+### 3. Verification Commands (CLI)
+Once paired, you can ping the device using its Matter Node ID via the Hub's terminal:
+```bash
+# Get node status
+matter-tool status --node-id 3
+```
 
 ---
 

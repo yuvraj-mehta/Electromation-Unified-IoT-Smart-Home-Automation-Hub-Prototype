@@ -24,6 +24,14 @@ class ElecWsClient {
     const token = tokenStore.getAccess();
     if (!token) return;
 
+    // 🛡️ Connection Guard: Avoid redundant connections if already open or connecting
+    if (this.ws?.readyState === WebSocket.OPEN || this.ws?.readyState === WebSocket.CONNECTING) {
+      console.log('[WS] Already connected or connecting, skipping.');
+      return;
+    }
+
+    // Ensure clean state if we were closed/disconnected
+    this.disconnect();
     this.shouldReconnect = true;
     const url = `${WS_URL}?token=${token}`;
     this.ws = new WebSocket(url);

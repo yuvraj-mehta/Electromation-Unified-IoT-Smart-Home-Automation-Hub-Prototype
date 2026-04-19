@@ -49,6 +49,7 @@ import NotFound from './pages/NotFound';
 
 // Automations
 import Automations from './pages/Automations';
+import DeveloperPortal from './pages/DeveloperPortal';
 
 export default function App() {
   const dispatch       = useDispatch<AppDispatch>();
@@ -74,7 +75,7 @@ export default function App() {
         dispatch(setWsConnected(false));
       } else if (event.type === 'DEVICE_STATE_CHANGED' && event.deviceId && event.features) {
         dispatch(wsUpdateDevice({ deviceId: event.deviceId, features: event.features }));
-      } else if (event.type === 'DEVICE_FEATURE_UPDATED' && event.deviceId && event.featureId) {
+      } else if (event.type === 'DEVICE_FEATURE_UPDATED' && event.deviceId && event.featureId && event.value !== undefined && event.last_updated !== undefined) {
         dispatch(wsUpdateFeature({ 
           deviceId: event.deviceId, 
           featureId: event.featureId, 
@@ -97,10 +98,17 @@ export default function App() {
         <Route path="/login"  element={isAuthenticated ? <Navigate to="/" replace /> : <Login />} />
         <Route path="/signup" element={isAuthenticated ? <Navigate to="/" replace /> : <Signup />} />
 
-        {/* Dashboard Routes with Bottom Nav */}
+        <Route path="/developer" element={<DeveloperPortal />} />
+
+        {/* Public Routes with MainLayout (Sidebar visible) */}
+        <Route element={<MainLayout />}>
+        </Route>
+
+        {/* Protected Dashboard Routes with Bottom Nav */}
         <Route element={isAuthenticated ? <MainLayout /> : <Navigate to="/login" replace />}>
           <Route path="/" element={<Home />} />
           <Route path="/notifications" element={<Notifications />} />
+          {/* ... remaining routes ... */}
 
           {/* ── SETTINGS (blue "Settings" header) ─────────────────────── */}
           <Route path="/settings" element={<Settings />} />

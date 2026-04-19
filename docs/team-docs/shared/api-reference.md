@@ -10,7 +10,7 @@ Base URL: `http://localhost:5002/api/v1`
 
 ## Authentication (`/auth`)
 
-### POST `/auth/register`
+### POST `/auth/signup`
 Create a new user account.
 ```json
 // Request body
@@ -38,14 +38,15 @@ Log in with email and password.
 // Response 200 — same as /register
 ```
 
-### POST `/auth/refresh`
+### POST `/auth/token`
 Get a new access token using a refresh token.
 ```json
 // Request body
-{ "refreshToken": "abc..." }
+{ "refresh_token": "abc..." }
+// Note: Code expects snake_case "refresh_token"
 
 // Response 200
-{ "accessToken": "eyJnew..." }
+{ "accessToken": "eyJnew...", "refreshToken": "abc..." }
 ```
 
 ### POST `/auth/logout` 🔒
@@ -233,11 +234,17 @@ Get notification history (up to 200, newest first).
 ]
 ```
 
+### PATCH `/notifications/mark-all-read`
+Mark all notifications for the current user as read.
+
 ### PATCH `/notifications/:id/read`
-Mark a notification as read.
+Mark a specific notification as read.
 
 ### DELETE `/notifications`
-Clear all notifications for the current user.
+Clear ALL notification history for the current user.
+
+### DELETE `/notifications/:id`
+Remove a single notification record.
 
 ---
 

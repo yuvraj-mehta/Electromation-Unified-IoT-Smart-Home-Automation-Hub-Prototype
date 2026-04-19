@@ -64,4 +64,4 @@ The platform is built on a "Hardened Local-First" architecture, now augmented wi
 All goals for Phase 1 (Foundation), Phase 2 (Hardware), Phase 3 (Basic Scheduling), and Phase 4 (Advanced Automations) are formally marked as **✅ COMPLETED**.
 
 > [!IMPORTANT]
-> The Electromation Hub is now an intelligent local controller. All future work is categorized under **Phase 5 (Ecosystem Expansion)** as defined in the **[Detailed Roadmap](file:///Users/yuvrajmehta/Desktop/electromation/docs/roadmap/detailed-roadmap.md)**.
+> The Electromation Hub is now an intelligent local controller. All future work is categorized under **Phase 5 (Ecosystem Expansion)** as defined in the **[Detailed Roadmap](./roadmap/detailed-roadmap.md)**.

@@ -5,17 +5,19 @@ This document summarizes the technical outcomes of Phase 2, marking a milestone 
 ---
 
 ## 🌀 Hardware Ecosystem Expansion
-- **Fan Control (Discrete Speed)**: 
+
+- **Fan Control (Discrete Speed)**:
   - Implemented the `SpeedDial.tsx` component with Off/Low/Med/High/Max presets.
   - Developed the **Cluster Mapping Layer** to translate Matter `LevelControl` values (0-254) into discrete percentage steps (0-100%).
-- **Premium Dials**: 
+- **Premium Dials**:
   - Finalized the **ColorPickerCard.tsx** (HSB wheel) and synchronized it with the `ColorControl` Matter backend.
-- **Universal Transitions**: 
+- **Universal Transitions**:
   - Standardized a **500ms Atmospheric Transition** across all light and fan hardware.
 
 ---
 
 ## 🛡️ Architectural Hardening (Ver 2.5)
+
 - **High-Availability Boot**:
   - Decoupled `initMatter` from the Express listener to ensure the API is reachable within milliseconds of startup.
   - Implemented **503 Readiness Middleware** to guide clients during background hardware discovery.
@@ -30,10 +32,12 @@ This document summarizes the technical outcomes of Phase 2, marking a milestone 
 ---
 
 ## ✅ Current Milestone Status
+
 - **Core Devices**: 100% Functional (Lights, Fans, Switches).
 - **Hardening**: 100% Verified (GSR/Audit 1.0 - 10.0 Cleared).
 - **Documentation**: 100% Synchronized (Gold Master Status).
 
 ---
-**Next Milestone**: ✅ **[Phase 3: Time-Based Automations](file:///Users/yuvrajmehta/Desktop/electromation/docs/roadmap/phase-3-summary.md)** — COMPLETED.
-**Up Next**: **[Phase 4: Energy Insights & Hub Intelligence](file:///Users/yuvrajmehta/Desktop/electromation/docs/roadmap/detailed-roadmap.md#phase-4-energy-insights--hub-intelligence)**.
+
+**Next Milestone**: ✅ **[Phase 3: Time-Based Automations](./phase-3-summary.md)** — COMPLETED.
+**Up Next**: **[Phase 4: Energy Insights & Hub Intelligence](./detailed-roadmap.md#phase-4-core-sensor-integration)**.
