@@ -124,8 +124,8 @@ export default function Notifications() {
                     exit={{ opacity: 0, scale: 0.92, x: 40, transition: { duration: 0.2 } }}
                     transition={{ duration: 0.28, ease: 'easeOut' }}
                     onClick={() => !alert.is_read && dispatch(markReadThunk(alert.id) as any)}
-                    className={`bg-white rounded-[24px] p-5 flex gap-4 items-start relative overflow-hidden cursor-pointer group transition-shadow hover:shadow-md ${
-                      !alert.is_read ? 'border-l-4 border-[#2e5bf0] shadow-sm' : 'border border-gray-100 soft-shadow'
+                    className={`bg-white rounded-[24px] p-5 flex gap-4 items-start relative overflow-hidden cursor-pointer group transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_30px_rgba(0,0,0,0.08)] ${
+                      !alert.is_read ? 'border-l-4 border-[#2e5bf0] shadow-sm' : 'border border-gray-100 shadow-[0_4px_20px_rgba(0,0,0,0.04)]'
                     }`}
                   >
                     <div className={`app-icon-bubble ${categoryStyles.bg} ${categoryStyles.color}`}>

@@ -35,7 +35,7 @@ export default function Switches({ deviceId }: SwitchesProps) {
             key={s.id}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-white rounded-[24px] soft-shadow p-5 flex items-center justify-between"
+            className="bg-white rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.04)] p-5 flex items-center justify-between"
           >
             <div className="flex items-center gap-4">
               {/* Icon Bubble */}

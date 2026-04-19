@@ -66,14 +66,14 @@ export default function Light({ deviceId }: LightProps) {
 
           {/* Scene Modes (wired ✅ — sets brightness via API) */}
           {brightnessFeature && (
-            <div className="bg-white rounded-[32px] soft-shadow p-6">
+            <div className="bg-white rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.04)] p-6">
               <h3 className="text-gray-900 font-semibold text-[0.9375rem] mb-4">Scene Modes</h3>
               <div className="grid grid-cols-4 gap-3">
                 {scenes.map((scene) => (
                   <button
                     key={scene.name}
                     onClick={() => applyScene(scene.value, scene.color)}
-                    className="flex flex-col items-center gap-2 py-4 px-2 rounded-2xl border-2 border-gray-100 bg-gray-50 hover:border-[#2e5bf0]/40 hover:bg-blue-50 transition-all active:scale-95"
+                    className="flex flex-col items-center gap-2 py-4 px-2 rounded-[20px] border-2 border-transparent bg-gray-50 hover:border-[#2e5bf0]/40 hover:bg-blue-50 hover:-translate-y-0.5 hover:shadow-[0_4px_12px_rgba(46,91,240,0.1)] transition-all active:scale-95"
                   >
                     <span className="text-2xl">{scene.emoji}</span>
                     <span className="text-gray-700 text-[0.75rem] font-semibold">{scene.name}</span>

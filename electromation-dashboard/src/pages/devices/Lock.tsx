@@ -22,7 +22,7 @@ export default function Lock({ deviceId }: LockProps) {
       <div className="mx-6 mt-2">
         <motion.div 
           layout
-          className={`rounded-[32px] p-8 flex flex-col items-center justify-center transition-colors duration-500 ${
+          className={`rounded-[24px] p-8 flex flex-col items-center justify-center transition-colors duration-500 ${
             isLocked ? 'bg-[#FFF0F0]' : 'bg-[#F0FFF4]'
           }`}
         >
@@ -68,7 +68,7 @@ export default function Lock({ deviceId }: LockProps) {
       <div className="mx-6 mt-6">
         <h3 className="text-[0.9375rem] font-medium text-gray-900 mb-4 px-2">Remote Control</h3>
         
-        <div className="bg-white rounded-[32px] soft-shadow p-6 flex gap-4">
+        <div className="bg-white rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.04)] p-6 flex gap-4">
           <motion.button
             whileTap={{ scale: 0.95 }}
             onClick={() => dispatch(setDeviceTrait({ id: deviceId, trait: 'isLocked', val: true }))}
@@ -100,7 +100,7 @@ export default function Lock({ deviceId }: LockProps) {
       </div>
 
       {/* PIN Management */}
-      <div className="mx-6 mt-6 bg-white rounded-[24px] soft-shadow p-6 flex items-center gap-4">
+      <div className="mx-6 mt-6 bg-white rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.04)] p-6 flex items-center gap-4">
         <KeyRound size={24} className="text-blue-600" />
         <span className="text-[0.9375rem] font-medium text-gray-900">PIN Management</span>
       </div>

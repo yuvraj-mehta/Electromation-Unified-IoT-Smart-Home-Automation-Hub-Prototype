@@ -104,7 +104,7 @@ export default function Automations() {
             animate={{ opacity: 1, y: 0 }}
             className="flex flex-col items-center justify-center py-20 text-center"
           >
-            <div className="w-20 h-20 rounded-3xl bg-blue-50 flex items-center justify-center mb-5 shadow-sm">
+            <div className="w-20 h-20 rounded-[24px] bg-blue-50 flex items-center justify-center mb-5 shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
               <Clock size={36} className="text-[#2e5bf0]/50" />
             </div>
             <h2 className="text-lg font-bold text-gray-800 mb-2">No schedules yet</h2>

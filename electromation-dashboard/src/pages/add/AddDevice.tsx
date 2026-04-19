@@ -57,7 +57,7 @@ const FEATURE_META: Record<
 function DetectedFeaturesPanel({ features }: { features: DeviceFeature[] }) {
   if (!features || features.length === 0) return null;
   return (
-    <div className="bg-white rounded-[24px] p-6 soft-shadow border border-gray-100 mb-5">
+    <div className="bg-white rounded-[24px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.04)] border border-gray-100 mb-5">
       <h3 className="text-gray-700 font-semibold text-[0.875rem] mb-3">
         Detected Capabilities
       </h3>
@@ -275,7 +275,7 @@ export default function AddDevice() {
               </div>
             </div>
 
-            <div className="bg-white rounded-[24px] p-6 soft-shadow border border-gray-100">
+            <div className="bg-white rounded-[24px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.04)] border border-gray-100">
               <div className="mb-5">
                 <label className="block text-gray-600 font-medium text-[0.9375rem] mb-2 pl-1">
                   Device Name <span className="text-red-400">*</span>
@@ -368,7 +368,7 @@ export default function AddDevice() {
                   </div>
                 </div>
 
-                <div className="bg-white rounded-[24px] p-6 soft-shadow border border-gray-100">
+                <div className="bg-white rounded-[24px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.04)] border border-gray-100">
                   <h2 className="app-section-title mb-5">Enter Matter Pairing Code</h2>
 
                   <div className="mb-2">
@@ -414,7 +414,7 @@ export default function AddDevice() {
                 </div>
 
                 {/* Device name summary */}
-                <div className="mt-4 flex items-center gap-3 bg-white rounded-2xl px-4 py-3 soft-shadow border border-gray-100">
+                <div className="mt-4 flex items-center gap-3 bg-white rounded-2xl px-4 py-3 shadow-[0_4px_20px_rgba(0,0,0,0.04)] border border-gray-100">
                   <Lightbulb size={18} className="text-[#2e5bf0] shrink-0" />
                   <div>
                     <p className="text-[0.8125rem] text-gray-400 font-medium">Commissioning as</p>
@@ -511,7 +511,7 @@ export default function AddDevice() {
             )}
 
             {/* Room Assignment */}
-            <div className="bg-white rounded-[24px] p-6 soft-shadow border border-gray-100">
+            <div className="bg-white rounded-[24px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.04)] border border-gray-100">
               <h3 className="app-section-title mb-4">Assign to Room</h3>
               {rooms.length === 0 ? (
                 <p className="text-gray-400 text-sm text-center py-4">

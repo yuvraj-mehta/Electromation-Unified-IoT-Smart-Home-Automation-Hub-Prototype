@@ -38,9 +38,9 @@ export default function Curtains({ deviceId }: CurtainsProps) {
       <div className="max-w-3xl md:mx-auto md:px-10 md:py-6 md:w-full">
       
       {/* Status Card */}
-      <div className="mx-6 mt-2 bg-[#F3F7FA] rounded-3xl p-6 flex items-center justify-between">
+      <div className="mx-6 mt-2 bg-[#F3F7FA] rounded-[24px] p-6 flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center soft-shadow">
+          <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
             <div className="w-4 h-4 rounded-full border-2 border-blue-600 flex items-center justify-center">
               <div className="w-1.5 h-1.5 bg-blue-600 rounded-full" />
             </div>
@@ -54,7 +54,7 @@ export default function Curtains({ deviceId }: CurtainsProps) {
       </div>
 
       {/* Manual Control D-Pad */}
-      <div className="mx-6 mt-4 bg-white rounded-3xl soft-shadow p-6 flex flex-col items-center">
+      <div className="mx-6 mt-4 bg-white rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.04)] p-6 flex flex-col items-center">
         <h3 className="text-[0.9375rem] font-medium text-gray-900 mb-8 self-center">Manual Control</h3>
         
         <div className="relative w-48 h-48 flex items-center justify-center">
@@ -101,7 +101,7 @@ export default function Curtains({ deviceId }: CurtainsProps) {
       </div>
 
       {/* Automatic Mode Toggle */}
-      <div className="mx-6 mt-4 bg-white rounded-3xl soft-shadow p-5 flex items-center justify-between">
+      <div className="mx-6 mt-4 bg-white rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.04)] p-5 flex items-center justify-between">
         <div className="flex items-center gap-4">
           <div className="w-10 h-10 rounded-full border border-gray-200 flex items-center justify-center">
              <div className="w-4 h-4 rounded-full border-2 border-gray-400" />
@@ -128,7 +128,7 @@ export default function Curtains({ deviceId }: CurtainsProps) {
       </div>
       
       {/* Schedule Placeholder */}
-      <div className="mx-6 mt-4 bg-white rounded-3xl soft-shadow p-6 mb-8 opacity-50">
+      <div className="mx-6 mt-4 bg-white rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.04)] p-6 mb-8 opacity-50">
         <h3 className="text-lg font-medium text-gray-900">Schedule</h3>
         <div className="h-10" />
       </div>

@@ -47,7 +47,7 @@ export default function AddRoom() {
         {/* Room Details */}
         <motion.div
           initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
-          className="bg-white rounded-[24px] p-6 soft-shadow border border-gray-100"
+          className="bg-white rounded-[24px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.04)] border border-gray-100"
         >
           <h2 className="app-section-title mb-4">Room Details</h2>
           <label className="block app-item-subtitle mb-2 pl-1">
@@ -67,7 +67,7 @@ export default function AddRoom() {
         {/* Room Type */}
         <motion.div
           initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
-          className="bg-white rounded-[24px] p-6 soft-shadow border border-gray-100 flex flex-col"
+          className="bg-white rounded-[24px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.04)] border border-gray-100 flex flex-col"
         >
           <h2 className="app-section-title mb-6">Room Type</h2>
 

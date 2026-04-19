@@ -49,7 +49,7 @@ export default function DeviceAutomationsCard({ deviceId }: { deviceId: string }
   }
 
   return (
-    <div className="bg-white rounded-[32px] soft-shadow p-6 mt-6 md:mt-0">
+    <div className="bg-white rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.04)] p-6 mt-6 md:mt-0">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-gray-900 font-semibold text-[0.9375rem] flex items-center gap-2">
           <Clock size={18} className="text-[#2e5bf0]" />

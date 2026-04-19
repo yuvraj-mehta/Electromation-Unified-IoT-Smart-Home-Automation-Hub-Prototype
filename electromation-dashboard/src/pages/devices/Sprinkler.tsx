@@ -22,7 +22,7 @@ export default function Sprinkler({ deviceId }: SprinklerProps) {
       <div className="max-w-3xl md:mx-auto md:px-10 md:py-6 md:w-full">
 
       {/* Main Status Block */}
-      <div className="mx-6 mt-2 bg-white rounded-3xl soft-shadow p-6">
+      <div className="mx-6 mt-2 bg-white rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.04)] p-6">
         <div className="flex items-center gap-4 mb-6">
           <div className="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-blue-600/20">
             <Droplets size={32} />
@@ -50,7 +50,7 @@ export default function Sprinkler({ deviceId }: SprinklerProps) {
       </div>
 
       {/* Manual Control Toggle */}
-      <div className="mx-6 mt-4 bg-white rounded-3xl soft-shadow p-6 flex flex-col justify-center">
+      <div className="mx-6 mt-4 bg-white rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.04)] p-6 flex flex-col justify-center">
         <div className="flex items-center justify-between">
           <div>
             <h3 className="text-base font-medium text-gray-900">Manual Control</h3>
@@ -73,7 +73,7 @@ export default function Sprinkler({ deviceId }: SprinklerProps) {
       </div>
 
       {/* Automatic Mode Toggle */}
-      <div className="mx-6 mt-4 bg-white rounded-3xl soft-shadow p-6 flex flex-col justify-center mb-8">
+      <div className="mx-6 mt-4 bg-white rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.04)] p-6 flex flex-col justify-center mb-8">
         <div className="flex items-center justify-between">
           <div>
             <h3 className="text-base font-medium text-gray-900">Automatic Mode</h3>

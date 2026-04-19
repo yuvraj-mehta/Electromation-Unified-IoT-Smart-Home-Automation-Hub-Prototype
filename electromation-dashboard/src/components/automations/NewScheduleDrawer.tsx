@@ -132,6 +132,11 @@ interface Action {
   value: string;
 }
 
+interface DeviceTarget {
+  deviceId: string;
+  features: Record<string, string>;
+}
+
 interface DrawerProps {
   onClose: () => void;
   onSave: (payload: {
@@ -159,112 +164,61 @@ export default function NewScheduleDrawer({ onClose, onSave, saving, initialDevi
   const [timeValue,   setTimeValue]   = useState(scheduleToEdit?.time_of_day || '07:00');
   const [isOneOff,    setIsOneOff]    = useState(Boolean(scheduleToEdit?.is_one_off));
   
-  // Actions list
-  const [actions, setActions] = useState<Action[]>(() => {
+  // Target Device State model
+  const [targets, setTargets] = useState<DeviceTarget[]>(() => {
     if (scheduleToEdit?.actions?.length) {
-      return scheduleToEdit.actions.map(a => ({
-        device_id:  a.device_id || scheduleToEdit.device_id || '',
-        feature_id: a.feature_id,
-        value:      a.value
-      }));
+      const grouped = scheduleToEdit.actions.reduce((acc, a) => {
+        const id = a.device_id || scheduleToEdit.device_id || '';
+        let t = acc.find(x => x.deviceId === id);
+        if (!t) { t = { deviceId: id, features: {} }; acc.push(t); }
+        t.features[a.feature_id] = a.value;
+        return acc;
+      }, [] as DeviceTarget[]);
+      return grouped;
     }
     if (initialDeviceId) {
       const dev = devicesMap[initialDeviceId];
-      const firstFeat = dev?.features?.find(f => !f.read_only);
-      if (firstFeat) {
-        return [{ device_id: initialDeviceId, feature_id: firstFeat.id, value: defaultValue(firstFeat) }];
+      const feats = dev?.features?.filter(f => !f.read_only) || [];
+      const initFeats: Record<string, string> = {};
+      feats.forEach(f => { initFeats[f.id] = defaultValue(f); });
+      if (feats.length > 0) {
+        return [{ deviceId: initialDeviceId, features: initFeats }];
       }
     }
     return [];
   });
 
-  const addAction = () => {
+  const addTarget = () => {
     const firstDev = devices[0];
-    const firstFeat = firstDev?.features?.find(f => !f.read_only);
-    if (!firstDev || !firstFeat) return;
-    setActions([...actions, { device_id: firstDev.id, feature_id: firstFeat.id, value: defaultValue(firstFeat) }]);
+    if (!firstDev) return;
+    const feats = firstDev?.features?.filter(f => !f.read_only) || [];
+    const initFeats: Record<string, string> = {};
+    feats.forEach(f => { initFeats[f.id] = defaultValue(f); });
+    setTargets([...targets, { deviceId: firstDev.id, features: initFeats }]);
   };
 
-  const removeAction = (index: number) => {
-    setActions(actions.filter((_, i) => i !== index));
+  const removeTarget = (index: number) => {
+    setTargets(targets.filter((_, i) => i !== index));
   };
 
-  const updateAction = (index: number, patch: Partial<Action>) => {
-    const newActions = [...actions];
-    newActions[index] = { ...newActions[index], ...patch };
-    
-    // If device changed, must update feature_id too
-    if (patch.device_id) {
-      const dev = devicesMap[patch.device_id];
-      const feat = dev?.features?.find(f => !f.read_only);
-      if (feat) {
-        newActions[index].feature_id = feat.id;
-        newActions[index].value = defaultValue(feat);
-      }
-    }
-    // If feature changed, must reset value to default
-    else if (patch.feature_id) {
-      const dev = devicesMap[newActions[index].device_id];
-      const feat = dev?.features?.find(f => f.id === patch.feature_id);
-      if (feat) {
-        newActions[index].value = defaultValue(feat);
-      }
-    }
-    
-    setActions(newActions);
+  const updateTargetDevice = (index: number, newDeviceId: string) => {
+    const newTargets = [...targets];
+    const dev = devicesMap[newDeviceId];
+    const feats = dev?.features?.filter(f => !f.read_only) || [];
+    const initFeats: Record<string, string> = {};
+    feats.forEach(f => { initFeats[f.id] = defaultValue(f); });
+    newTargets[index] = { deviceId: newDeviceId, features: initFeats };
+    setTargets(newTargets);
   };
 
-  /**
-   * Conflict detection — runs on every action change.
-   * Returns { conflicts: string[], autoPowerDevices: string[] }
-   */
-  const conflictReport = useMemo(() => {
-    const conflicts: string[] = [];
-    const autoPowerDevices: string[] = [];
-
-    // Group actions by (device_id, feature_id)
-    const countMap = new Map<string, { count: number; deviceName: string }>();
-    for (const action of actions) {
-      const key = `${action.device_id}::${action.feature_id}`;
-      const dev = devicesMap[action.device_id];
-      const devName = dev?.name ?? 'Unknown Device';
-      const feat = dev?.features?.find(f => f.id === action.feature_id);
-      const featName = feat?.name ?? action.feature_id;
-      if (countMap.has(key)) {
-        countMap.get(key)!.count++;
-      } else {
-        countMap.set(key, { count: 1, deviceName: `${devName} → ${featName}` });
-      }
-    }
-
-    for (const [, info] of countMap) {
-      if (info.count > 1) {
-        conflicts.push(info.deviceName);
-      }
-    }
-
-    // Detect devices that need auto power-ON
-    const deviceIds = [...new Set(actions.map(a => a.device_id))];
-    for (const device_id of deviceIds) {
-      const actionsForDev = actions.filter(a => a.device_id === device_id);
-      const dev = devicesMap[device_id];
-
-      const hasPower = actionsForDev.some(a => {
-        const feat = dev?.features?.find(f => f.id === a.feature_id);
-        return feat?.type === 'power';
-      });
-      const needsPower = actionsForDev.some(a => {
-        const feat = dev?.features?.find(f => f.id === a.feature_id);
-        return ['brightness', 'color', 'speed'].includes(feat?.type ?? '');
-      });
-
-      if (needsPower && !hasPower && dev) {
-        autoPowerDevices.push(dev.name);
-      }
-    }
-
-    return { conflicts, autoPowerDevices };
-  }, [actions, devicesMap]);
+  const updateTargetFeature = (index: number, featureId: string, value: string) => {
+    const newTargets = [...targets];
+    newTargets[index] = {
+      ...newTargets[index],
+      features: { ...newTargets[index].features, [featureId]: value }
+    };
+    setTargets(newTargets);
+  };
 
   function toggleDay(d: number) {
     setDays(prev => prev.includes(d) ? prev.filter(x => x !== d) : [...prev, d].sort());
@@ -272,19 +226,34 @@ export default function NewScheduleDrawer({ onClose, onSave, saving, initialDevi
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!name || actions.length === 0 || (triggerType === 'time' && days.length === 0)) return;
+    if (!name || targets.length === 0 || (triggerType === 'time' && days.length === 0)) return;
+
+    // Flatten Device Targets -> Action Array for the backend
+    const finalActions: Action[] = [];
+    targets.forEach(t => {
+      const dev = devicesMap[t.deviceId];
+      const pFeat = dev?.features?.find(f => f.type === 'power');
+      // If Power = OFF, strip all sub-attributes!
+      const isOff = pFeat && t.features[pFeat.id] === 'OFF';
+
+      Object.entries(t.features).forEach(([featId, val]) => {
+        const featType = dev?.features?.find(f => f.id === featId)?.type;
+        if (isOff && featType !== 'power') return; // Mask out UI sliders natively
+        finalActions.push({ device_id: t.deviceId, feature_id: featId, value: val });
+      });
+    });
     
     onSave({ 
       name, 
       type: triggerType, 
-      actions, 
+      actions: finalActions, 
       days_of_week: days, 
       time_of_day: timeValue,
       is_one_off: isOneOff 
     });
   }
 
-  const canSubmit = name && actions.length > 0 && (triggerType !== 'time' || days.length > 0);
+  const canSubmit = name && targets.length > 0 && (triggerType !== 'time' || days.length > 0);
 
   return (
     <motion.div
@@ -299,7 +268,7 @@ export default function NewScheduleDrawer({ onClose, onSave, saving, initialDevi
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: 80, opacity: 0 }}
         transition={{ type: 'spring', stiffness: 350, damping: 32 }}
-        className="bg-[#F8F9FD] w-full max-w-xl rounded-t-[32px] md:rounded-[32px] shadow-2xl max-h-[92vh] flex flex-col overflow-hidden"
+        className="bg-[#F8F9FD] w-full max-w-xl rounded-t-[24px] md:rounded-[24px] shadow-2xl max-h-[92vh] flex flex-col overflow-hidden"
       >
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-5 bg-white border-b border-gray-100">
@@ -315,7 +284,7 @@ export default function NewScheduleDrawer({ onClose, onSave, saving, initialDevi
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto px-6 py-6 flex flex-col gap-6">
 
           {/* Routine Name */}
-          <div className="bg-white p-5 rounded-[24px] shadow-sm border border-gray-100">
+          <div className="bg-white p-5 rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.04)] border border-gray-100">
             <label className="block text-[11px] font-bold text-gray-400 mb-2 uppercase tracking-widest">Routine Name</label>
             <input
               type="text"
@@ -327,7 +296,7 @@ export default function NewScheduleDrawer({ onClose, onSave, saving, initialDevi
           </div>
 
           {/* Trigger Section */}
-          <div className="bg-white p-5 rounded-[24px] shadow-sm border border-gray-100">
+          <div className="bg-white p-5 rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.04)] border border-gray-100">
             <label className="block text-[11px] font-bold text-gray-400 mb-4 uppercase tracking-widest">When should it run?</label>
             
             <div className="grid grid-cols-4 gap-2 mb-6">
@@ -436,65 +405,28 @@ export default function NewScheduleDrawer({ onClose, onSave, saving, initialDevi
             </label>
           </div>
 
-          {/* Actions Section */}
+          {/* Target Devices Section */}
           <div>
             <div className="flex items-center justify-between mb-3 px-1">
-              <label className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">Execute Actions</label>
+              <label className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">Execute Targets</label>
               <button 
                 type="button" 
-                onClick={addAction}
+                onClick={addTarget}
                 className="text-[10px] font-bold text-[#2e5bf0] bg-blue-50 px-3 py-1.5 rounded-lg hover:bg-blue-100 transition-colors"
               >
                 + Add Device
               </button>
             </div>
 
-            {/* ── Conflict banners ── */}
-            <AnimatePresence>
-              {conflictReport.conflicts.length > 0 && (
-                <motion.div
-                  key="conflict-warn"
-                  initial={{ opacity: 0, y: -8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  className="flex items-start gap-2.5 bg-red-50 border border-red-200 rounded-2xl px-4 py-3 mb-3"
-                >
-                  <AlertTriangle size={15} className="text-red-500 mt-0.5 shrink-0" />
-                  <div>
-                    <p className="text-xs font-bold text-red-600">Conflicting actions detected</p>
-                    <p className="text-[10px] text-red-500 mt-0.5">
-                      These features have duplicate commands — only the <strong>last one</strong> will execute:{' '}
-                      {conflictReport.conflicts.join(', ')}
-                    </p>
-                  </div>
-                </motion.div>
-              )}
-              {conflictReport.autoPowerDevices.length > 0 && (
-                <motion.div
-                  key="auto-power-info"
-                  initial={{ opacity: 0, y: -8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  className="flex items-start gap-2.5 bg-blue-50 border border-blue-100 rounded-2xl px-4 py-3 mb-3"
-                >
-                  <Zap size={15} className="text-[#2e5bf0] mt-0.5 shrink-0" />
-                  <div>
-                    <p className="text-xs font-bold text-[#2e5bf0]">Auto Power ON will be injected</p>
-                    <p className="text-[10px] text-blue-500 mt-0.5">
-                      These devices will be turned ON automatically before the action runs:{' '}
-                      {conflictReport.autoPowerDevices.join(', ')}
-                    </p>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-            
             <div className="flex flex-col gap-3">
               <AnimatePresence initial={false}>
-                {actions.map((action, idx) => {
-                  const dev = devicesMap[action.device_id];
+                {targets.map((target, idx) => {
+                  const dev = devicesMap[target.deviceId];
                   const writableFeats = (dev?.features ?? []).filter(f => !f.read_only);
-                  const selectedFeat = writableFeats.find(f => f.id === action.feature_id);
+
+                  // Detect Power state for masking UI
+                  const powerFeat = writableFeats.find(f => f.type === 'power');
+                  const powerIsOff = powerFeat && target.features[powerFeat.id] === 'OFF';
 
                   return (
                     <motion.div
@@ -502,63 +434,56 @@ export default function NewScheduleDrawer({ onClose, onSave, saving, initialDevi
                       initial={{ opacity: 0, scale: 0.95 }}
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, height: 0 }}
-                      className="bg-white rounded-[24px] p-5 shadow-sm border border-gray-100 relative group"
+                      className="bg-white rounded-[24px] p-5 shadow-[0_4px_20px_rgba(0,0,0,0.04)] border border-gray-100 relative group overflow-hidden"
                     >
                       <button 
                         type="button" 
-                        onClick={() => removeAction(idx)}
-                        className="absolute top-4 right-4 text-gray-300 hover:text-red-500 transition-colors"
+                        onClick={() => removeTarget(idx)}
+                        className="absolute top-4 right-4 text-gray-300 hover:text-red-500 transition-colors z-10"
                       >
                         <Trash2 size={16} />
                       </button>
 
-                      <div className="flex flex-col gap-4">
-                        {/* Device & Feature Picker */}
-                        <div className="grid grid-cols-2 gap-3">
-                          <div>
-                            <p className="text-[9px] font-bold text-gray-400 uppercase mb-1 px-1">Device</p>
-                            <select
-                              value={action.device_id}
-                              onChange={e => updateAction(idx, { device_id: e.target.value })}
-                              className="w-full bg-gray-50 border-0 rounded-xl text-xs font-bold py-2 focus:ring-1 focus:ring-blue-100"
-                            >
-                              {devices.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
-                            </select>
-                          </div>
-                          <div>
-                            <p className="text-[9px] font-bold text-gray-400 uppercase mb-1 px-1">Action</p>
-                            <select
-                              value={action.feature_id}
-                              onChange={e => updateAction(idx, { feature_id: e.target.value })}
-                              className="w-full bg-gray-50 border-0 rounded-xl text-xs font-bold py-2 focus:ring-1 focus:ring-blue-100"
-                            >
-                              {writableFeats.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
-                            </select>
-                          </div>
+                      <div className="flex flex-col gap-5">
+                        <div className="pr-8">
+                          <p className="text-[9px] font-bold text-gray-400 uppercase mb-1 px-1">Target Device</p>
+                          <select
+                            value={target.deviceId}
+                            onChange={e => updateTargetDevice(idx, e.target.value)}
+                            className="w-full bg-gray-50 border-0 rounded-xl text-sm font-bold text-gray-800 py-3 px-4 focus:ring-1 focus:ring-blue-100"
+                          >
+                            {devices.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
+                          </select>
                         </div>
 
-                        {/* Value Control */}
-                        {selectedFeat ? (
-                          <div className="pt-1">
-                            <FeatureValueControl
-                              feature={selectedFeat}
-                              value={action.value}
-                              onChange={v => updateAction(idx, { value: v })}
-                            />
-                          </div>
-                        ) : (
-                          <p className="text-[10px] text-gray-400 italic">Select an attribute to configure</p>
-                        )}
+                        {/* Attribute Controls */}
+                        <div className="flex flex-col gap-5 bg-gray-50/50 -mx-5 px-5 pt-5 pb-2 border-t border-gray-50">
+                          {writableFeats.map(feat => {
+                            // Suppress sub-attributes if Power is universally commanded OFF
+                            if (powerIsOff && feat.type !== 'power') return null;
+
+                            return (
+                              <div key={feat.id}>
+                                <p className="text-[10px] font-bold text-gray-400 uppercase mb-2 px-1 tracking-wider">{feat.name}</p>
+                                <FeatureValueControl
+                                  feature={feat}
+                                  value={target.features[feat.id] || defaultValue(feat)}
+                                  onChange={v => updateTargetFeature(idx, feat.id, v)}
+                                />
+                              </div>
+                            );
+                          })}
+                        </div>
                       </div>
                     </motion.div>
                   );
                 })}
               </AnimatePresence>
               
-              {actions.length === 0 && (
+              {targets.length === 0 && (
                 <div className="bg-dashed border-2 border-dashed border-gray-200 rounded-[24px] py-10 flex flex-col items-center justify-center text-gray-400 gap-2">
                   <Layers size={32} className="opacity-20" />
-                  <p className="text-xs font-medium">No actions added yet</p>
+                  <p className="text-xs font-medium">No devices configured</p>
                 </div>
               )}
             </div>
@@ -571,7 +496,7 @@ export default function NewScheduleDrawer({ onClose, onSave, saving, initialDevi
             type="button"
             onClick={handleSubmit}
             disabled={!canSubmit || saving}
-            className="w-full py-4 rounded-3xl bg-[#2e5bf0] text-white font-bold text-sm shadow-[0_12px_24px_rgba(46,91,240,0.3)] disabled:opacity-40 disabled:shadow-none hover:bg-[#2550d4] active:scale-[0.98] transition-all"
+            className="w-full py-4 rounded-[24px] bg-[#2e5bf0] text-white font-bold text-sm shadow-[0_12px_24px_rgba(46,91,240,0.3)] disabled:opacity-40 disabled:shadow-none hover:bg-[#2550d4] active:scale-[0.98] transition-all"
           >
             {saving ? 'Saving…' : (scheduleToEdit ? 'Save Changes' : 'Activate Routine')}
           </button>

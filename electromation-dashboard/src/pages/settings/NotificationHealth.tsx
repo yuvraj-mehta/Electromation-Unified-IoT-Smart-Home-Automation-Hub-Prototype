@@ -2,14 +2,12 @@ import { Bell, Activity, Download } from 'lucide-react';
 
 export default function NotificationHealth() {
   return (
-    <div className="flex flex-col gap-4">
-      {/* Section Header */}
-      <div className="flex items-center gap-2 mb-2">
-        <Bell size={20} className="text-[#2e5bf0]" />
-        <h2 className="app-section-title">Notifications & Health</h2>
-      </div>
-
-      <div className="bg-white rounded-[20px] shadow-sm overflow-hidden">
+    <div className="flex flex-col h-full animate-in fade-in slide-in-from-bottom-2 duration-300 gap-6">
+      <div className="bg-white rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.04)] overflow-hidden">
+        {/* Section Header */}
+        <div className="px-6 pt-6 pb-2">
+          <h2 className="app-section-title">Notifications &amp; Health</h2>
+        </div>
         {/* Notification Settings */}
         <div className="flex items-center gap-4 px-5 py-4 border-b border-gray-100">
           <div className="app-icon-bubble bg-orange-100 text-orange-500 shrink-0">

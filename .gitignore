@@ -42,3 +42,6 @@ esp-firmware/*/dependencies.lock
 .agents/
 .gemini/
 .gsd/
+
+
+ui/

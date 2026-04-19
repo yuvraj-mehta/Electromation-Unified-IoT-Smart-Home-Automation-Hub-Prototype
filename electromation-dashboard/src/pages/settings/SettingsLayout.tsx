@@ -14,7 +14,7 @@ export default function SettingsLayout() {
   return (
     <div className="min-h-screen bg-[#EEF0F8] flex flex-col pb-32 md:pb-10">
       <PageHeader title="Settings" right={<AvatarRight />} />
-      <div className="flex-1 max-w-3xl md:mx-auto md:w-full">
+      <div className="flex-1 px-5 md:px-10 pt-6 pb-4 max-w-3xl md:mx-auto md:w-full">
         <Outlet />
       </div>
     </div>

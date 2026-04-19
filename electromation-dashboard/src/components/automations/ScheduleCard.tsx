@@ -19,7 +19,7 @@ function ToggleSwitch({ enabled, onChange }: { enabled: boolean; onChange: (v: b
       <motion.div
         layout
         transition={{ type: 'spring', stiffness: 500, damping: 35 }}
-        className={`absolute top-0.5 w-5 h-5 bg-white rounded-full shadow-sm ${
+        className={`absolute top-0.5 w-5 h-5 bg-white rounded-full shadow-[0_4px_20px_rgba(0,0,0,0.04)] ${
           enabled ? 'left-5' : 'left-0.5'
         }`}
       />
@@ -59,7 +59,7 @@ export default function ScheduleCard({
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.95 }}
       transition={{ duration: 0.2 }}
-      className={`bg-white rounded-[24px] p-5 shadow-sm border transition-all duration-300 ${
+      className={`bg-white rounded-[24px] p-5 border shadow-[0_4px_20px_rgba(0,0,0,0.04)] hover:-translate-y-0.5 hover:shadow-[0_8px_30px_rgba(0,0,0,0.08)] transition-all duration-300 ${
         enabled ? 'border-gray-100 hover:shadow-md' : 'border-gray-50 opacity-60'
       }`}
     >
@@ -123,7 +123,7 @@ export default function ScheduleCard({
                 key={d}
                 className={`text-[9px] font-black w-6 h-4 flex items-center justify-center rounded-[4px] transition-colors ${
                   schedule.days_of_week.includes(i)
-                    ? enabled ? 'bg-[#2e5bf0] text-white shadow-sm shadow-blue-100' : 'bg-gray-200 text-white'
+                    ? enabled ? 'bg-[#2e5bf0] text-white shadow-[0_4px_20px_rgba(0,0,0,0.04)] shadow-blue-100' : 'bg-gray-200 text-white'
                     : 'text-gray-200'
                 }`}
               >

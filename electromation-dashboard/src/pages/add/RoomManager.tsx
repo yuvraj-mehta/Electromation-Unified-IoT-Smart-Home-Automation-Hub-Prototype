@@ -49,7 +49,7 @@ export default function RoomManager() {
               transition={{ delay: i * 0.05, duration: 0.3 }}
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
-              className="flex flex-col bg-white rounded-3xl overflow-hidden soft-shadow border border-gray-100 text-left outline-none tap-highlight-transparent h-[160px]"
+              className="flex flex-col bg-white rounded-[24px] overflow-hidden shadow-[0_4px_20px_rgba(0,0,0,0.04)] border border-gray-100 text-left outline-none tap-highlight-transparent h-[160px]"
             >
               <div className={`w-full h-[110px] bg-gradient-to-br ${bg} p-4 relative overflow-hidden flex flex-col justify-between`}>
                 <h3 className="font-semibold text-gray-900 z-10 leading-tight" style={{ fontSize: 'var(--fs-item-title)' }}>
@@ -78,7 +78,7 @@ export default function RoomManager() {
           transition={{ delay: rooms.length * 0.05, duration: 0.3 }}
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.97 }}
-          className="flex flex-col rounded-3xl overflow-hidden soft-shadow bg-[#eaedf5] text-left outline-none tap-highlight-transparent h-[160px] border border-blue-200"
+          className="flex flex-col rounded-[24px] overflow-hidden shadow-[0_4px_20px_rgba(0,0,0,0.04)] bg-[#eaedf5] text-left outline-none tap-highlight-transparent h-[160px] border border-blue-200"
         >
           <div className="w-full h-[110px] p-4 flex flex-col items-center justify-center gap-2 relative">
             <h3 className="font-semibold tracking-tight text-gray-900 absolute top-4 left-4" style={{ fontSize: 'var(--fs-item-title)' }}>New Room</h3>

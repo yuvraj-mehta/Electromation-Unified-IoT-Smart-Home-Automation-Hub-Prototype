@@ -18,19 +18,13 @@ export default function DeviceSystem() {
   ];
 
   return (
-    <div className="flex flex-col gap-4">
-      {/* Section Header */}
-      <div className="flex items-center gap-2 mb-2">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2e5bf0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
-        </svg>
-        <h2 className="app-section-title">Device &amp; System</h2>
-      </div>
+    <div className="flex flex-col h-full animate-in fade-in slide-in-from-bottom-2 duration-300 gap-6">
+
 
       {/* Live device stats */}
       <div className="grid grid-cols-3 gap-3">
         {stats.map(({ label, value, icon: Icon, bg, color }) => (
-          <div key={label} className={`bg-white rounded-[20px] p-4 shadow-sm border border-gray-100 flex flex-col items-center gap-2`}>
+          <div key={label} className={`bg-white rounded-[24px] p-4 shadow-[0_4px_20px_rgba(0,0,0,0.04)] border border-transparent flex flex-col items-center gap-2`}>
             <div className={`app-icon-bubble ${bg} ${color}`}>
               <Icon size={18} strokeWidth={2} />
             </div>
@@ -49,7 +43,11 @@ export default function DeviceSystem() {
         </div>
       )}
 
-      <div className="bg-white rounded-[20px] shadow-sm overflow-hidden border border-gray-100">
+      <div className="bg-white rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.04)] overflow-hidden">
+        {/* Section Header */}
+        <div className="px-6 pt-6 pb-2">
+          <h2 className="app-section-title">Device &amp; System</h2>
+        </div>
         {/* Access & Sharing */}
         <div className="flex items-center gap-4 px-5 py-4 border-b border-gray-100">
           <div className="app-icon-bubble bg-blue-100 text-blue-500 shrink-0">

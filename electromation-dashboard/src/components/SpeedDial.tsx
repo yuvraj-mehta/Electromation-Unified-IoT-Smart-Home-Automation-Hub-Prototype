@@ -127,7 +127,7 @@ export default function SpeedDial({ deviceId, label = 'Fan Speed', featureType =
       <div
         ref={containerRef}
         {...bind()}
-        className="bg-white rounded-[32px] soft-shadow p-7 touch-none cursor-grab active:cursor-grabbing select-none"
+        className="bg-white rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.04)] p-7 touch-none cursor-grab active:cursor-grabbing select-none"
       >
         <div className="relative w-full" style={{ aspectRatio: '1/1' }}>
           <svg viewBox="0 0 200 200" className="w-full h-full overflow-visible">

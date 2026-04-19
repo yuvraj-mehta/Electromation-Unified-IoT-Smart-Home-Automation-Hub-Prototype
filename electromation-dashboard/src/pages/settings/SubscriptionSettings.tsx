@@ -2,7 +2,7 @@ import { Crown, Calendar, BarChart3 } from 'lucide-react';
 
 export default function SubscriptionSettings() {
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col h-full animate-in fade-in slide-in-from-bottom-2 duration-300 gap-6">
       {/* ── Future Update Banner ─────────────────────────────────────────── */}
       <div className="flex items-start gap-3 bg-amber-50 border border-amber-200 rounded-[18px] px-4 py-3.5">
         <span className="text-amber-500 mt-0.5 text-lg leading-none">🚧</span>
@@ -14,15 +14,11 @@ export default function SubscriptionSettings() {
         </div>
       </div>
 
-      {/* Section Header */}
-      <div className="flex items-center gap-2 mb-2">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2e5bf0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="1" y="4" width="22" height="16" rx="2" ry="2" /><line x1="1" y1="10" x2="23" y2="10" />
-        </svg>
-        <h2 className="app-section-title">Subscription & Plans</h2>
-      </div>
-
-      <div className="bg-white rounded-[20px] shadow-sm overflow-hidden">
+      <div className="bg-white rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.04)] overflow-hidden">
+        {/* Section Header */}
+        <div className="px-6 pt-6 pb-2">
+          <h2 className="app-section-title">Subscription &amp; Plans</h2>
+        </div>
         {/* Premium Plan Banner */}
         <div className="bg-[#2e5bf0] px-5 py-5">
           <div className="flex items-center justify-between">

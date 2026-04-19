@@ -47,7 +47,7 @@ export default function Fan({ deviceId }: FanProps) {
         <div className="flex flex-col gap-4 px-6 md:px-0 mt-4 md:mt-4">
           {/* Mode row (only if we have speed) */}
           {speedFeature && (
-            <div className="bg-white rounded-[32px] soft-shadow px-6 py-4 flex items-center gap-4">
+            <div className="bg-white rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.04)] px-6 py-4 flex items-center gap-4">
               <div className="w-12 h-12 bg-gray-50 rounded-full flex items-center justify-center text-gray-400">
                 <AlignJustify size={20} />
               </div>
@@ -62,7 +62,7 @@ export default function Fan({ deviceId }: FanProps) {
 
           {/* Speed presets */}
           {speedFeature && (
-            <div className="bg-white rounded-[32px] soft-shadow p-6">
+            <div className="bg-white rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.04)] p-6">
               <h3 className="text-gray-900 font-semibold text-[0.9375rem] mb-4">Speed Presets</h3>
               <div className="grid grid-cols-4 gap-3">
                 {speedPresets.filter(p => p.value > 0).map(p => {

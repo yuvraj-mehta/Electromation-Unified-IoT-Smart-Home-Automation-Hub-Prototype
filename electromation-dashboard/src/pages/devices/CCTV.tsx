@@ -21,7 +21,7 @@ export default function CCTV({ deviceId }: CCTVProps) {
       <div className="max-w-3xl md:mx-auto md:px-10 md:py-4 md:w-full">
 
       {/* Segmented Controls */}
-      <div className="mx-6 mt-2 bg-[#f0f2f8] rounded-full p-1.5 flex soft-shadow relative">
+      <div className="mx-6 mt-2 bg-[#f0f2f8] rounded-full p-1.5 flex shadow-[0_4px_20px_rgba(0,0,0,0.04)] relative">
         {(['live', 'recordings'] as const).map((tab) => (
           <button
             key={tab}
@@ -54,7 +54,7 @@ export default function CCTV({ deviceId }: CCTVProps) {
             className="mt-6"
           >
             {/* Live Camera Grid Mock */}
-            <div className="mx-6 rounded-[24px] overflow-hidden soft-shadow bg-gray-900 aspect-[4/5] relative flex flex-col">
+            <div className="mx-6 rounded-[24px] overflow-hidden shadow-[0_4px_20px_rgba(0,0,0,0.04)] bg-gray-900 aspect-[4/5] relative flex flex-col">
               
               {/* Camera 01 (Top Full) */}
               <div className="relative flex-1 bg-gradient-to-b from-[#2a3038] to-[#1e2329]">
@@ -102,7 +102,7 @@ export default function CCTV({ deviceId }: CCTVProps) {
             </div>
 
             {/* Actions Block */}
-            <div className="mx-6 mt-6 bg-white rounded-[32px] soft-shadow p-6 flex justify-between items-center">
+            <div className="mx-6 mt-6 bg-white rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.04)] p-6 flex justify-between items-center">
               <div className="flex flex-col items-center gap-2 cursor-pointer" onClick={() => dispatch(setDeviceTrait({ id: deviceId, trait: 'isRecording', val: !isRecording }))}>
                 <div className={`w-14 h-14 rounded-full flex items-center justify-center transition-colors ${
                   isRecording ? 'bg-red-50 text-red-500' : 'bg-gray-50 text-gray-500'
@@ -137,7 +137,7 @@ export default function CCTV({ deviceId }: CCTVProps) {
           >
             {/* Mock Recordings List */}
             {[1, 2, 3].map((item) => (
-              <div key={item} className="bg-white rounded-[24px] soft-shadow p-4 flex gap-4 items-center">
+              <div key={item} className="bg-white rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.04)] p-4 flex gap-4 items-center">
                 <div className="w-24 h-16 bg-gray-200 rounded-xl relative overflow-hidden">
                   <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
                     <Play fill="white" className="text-white opacity-80" size={20} />

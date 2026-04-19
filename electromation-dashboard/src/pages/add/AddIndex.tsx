@@ -20,7 +20,7 @@ export default function AddIndex() {
           <motion.div
             whileHover={{ scale: 1.02, boxShadow: "0 12px 24px rgba(0,0,0,0.06)" }}
             whileTap={{ scale: 0.98 }}
-            className="bg-white rounded-[24px] p-5 soft-shadow border border-gray-100 flex items-center gap-4 group transition-colors"
+            className="bg-white rounded-[24px] p-5 shadow-[0_4px_20px_rgba(0,0,0,0.04)] border border-gray-100 flex items-center gap-4 group transition-colors"
           >
             <div className="app-icon-bubble bg-blue-50 text-blue-600">
               <DoorOpen size={24} strokeWidth={2.5} />
@@ -39,7 +39,7 @@ export default function AddIndex() {
           <motion.div
             whileHover={{ scale: 1.02, boxShadow: "0 12px 24px rgba(0,0,0,0.06)" }}
             whileTap={{ scale: 0.98 }}
-            className="bg-white rounded-[24px] p-5 soft-shadow border border-gray-100 flex items-center gap-4 group transition-colors"
+            className="bg-white rounded-[24px] p-5 shadow-[0_4px_20px_rgba(0,0,0,0.04)] border border-gray-100 flex items-center gap-4 group transition-colors"
           >
             <div className="app-icon-bubble bg-blue-50 text-blue-600">
               <Smartphone size={24} strokeWidth={2.5} />

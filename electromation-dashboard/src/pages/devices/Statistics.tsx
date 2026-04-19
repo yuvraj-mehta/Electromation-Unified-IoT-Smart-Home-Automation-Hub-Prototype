@@ -66,7 +66,7 @@ export default function Statistics() {
         </div>
       </div>
 
-      <div className="mx-6 bg-white rounded-[32px] soft-shadow p-6">
+      <div className="mx-6 bg-white rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.04)] p-6">
         <div className="flex justify-between items-center mb-6">
           <h3 className="text-gray-900 font-semibold text-lg">Weekly Usage</h3>
           <span className="text-sm font-medium text-blue-600 bg-blue-50 px-3 py-1 rounded-full">This Week</span>

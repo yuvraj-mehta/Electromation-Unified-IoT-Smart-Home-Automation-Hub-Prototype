@@ -25,7 +25,7 @@ export default function Sensor({ deviceId }: SensorProps) {
 
       <div className="flex-1 max-w-4xl md:mx-auto md:w-full px-6 md:px-10 mt-6 space-y-6">
         <div
-          className={`rounded-[32px] soft-shadow p-6 md:p-8 border ${statusTone}`}
+          className={`rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.04)] p-6 md:p-8 border ${statusTone}`}
         >
           <div className="flex items-start justify-between gap-4">
             <div>
@@ -72,7 +72,7 @@ export default function Sensor({ deviceId }: SensorProps) {
         </div>
 
         {motionFeature && (
-          <div className="bg-white border border-gray-100 rounded-[32px] soft-shadow p-6 flex items-center gap-4">
+          <div className="bg-white border border-gray-100 rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.04)] p-6 flex items-center gap-4">
             <div
               className={`w-12 h-12 rounded-2xl flex items-center justify-center ${isOccupied ? "bg-blue-50 text-blue-600" : "bg-gray-50 text-gray-500"}`}
             >

@@ -85,8 +85,8 @@ export default function Login() {
         {/* Form sheet */}
         <div className="bg-[#EEF0F8] flex-1 rounded-t-[32px] md:rounded-none px-6 md:px-10 pt-6 pb-8 flex flex-col md:justify-start md:max-w-lg">
           {/* Toggle Pill */}
-          <div className="flex bg-[#eef2f9] rounded-full p-1 mb-8">
-            <button className="flex-1 py-3 bg-white shadow-sm rounded-full text-center text-[0.9375rem] font-medium text-gray-900 transition-all">
+          <div className="flex bg-[#eef2f9] rounded-full p-1.5 mb-8">
+            <button className="flex-1 py-3 bg-white shadow-sm rounded-full text-center text-[0.9375rem] font-bold text-gray-900 transition-all">
               Login
             </button>
             <Link to="/signup" className="flex-1 py-3 text-center text-[0.9375rem] font-medium text-gray-500 rounded-full hover:text-gray-700 transition-all">
@@ -130,7 +130,7 @@ export default function Login() {
                   onChange={e => { setEmail(e.target.value); dispatch(clearError()); }}
                   placeholder="you@example.com"
                   autoComplete="email"
-                  className="w-full bg-[#e6ebf4] border border-transparent rounded-[16px] py-4 pl-12 pr-4 text-[0.9375rem] text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#2e5bf0]/50 transition-all"
+                  className="w-full bg-white border border-gray-200 rounded-[14px] py-4 pl-12 pr-4 text-[0.9375rem] text-gray-900 placeholder-gray-400 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all font-medium"
                 />
               </div>
             </div>
@@ -149,7 +149,7 @@ export default function Login() {
                   onChange={e => { setPassword(e.target.value); dispatch(clearError()); }}
                   placeholder="Enter password"
                   autoComplete="current-password"
-                  className="w-full bg-[#e6ebf4] border border-transparent rounded-[16px] py-4 pl-12 pr-12 text-[0.9375rem] text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#2e5bf0]/50 transition-all"
+                  className="w-full bg-white border border-gray-200 rounded-[14px] py-4 pl-12 pr-12 text-[0.9375rem] text-gray-900 placeholder-gray-400 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all font-medium"
                 />
                 <button
                   type="button"

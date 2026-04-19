@@ -6,7 +6,7 @@ export default function CloudSettings() {
   const [recordingMode, setRecordingMode] = useState<'event' | 'schedule'>('event');
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col h-full animate-in fade-in slide-in-from-bottom-2 duration-300 gap-6">
       {/* ── Future Update Banner ─────────────────────────────────────────── */}
       <div className="flex items-start gap-3 bg-amber-50 border border-amber-200 rounded-[18px] px-4 py-3.5">
         <span className="text-amber-500 mt-0.5 text-lg leading-none">🚧</span>
@@ -18,15 +18,11 @@ export default function CloudSettings() {
         </div>
       </div>
 
-      {/* Section Header */}
-      <div className="flex items-center gap-2 mb-2">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2e5bf0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" />
-        </svg>
-        <h2 className="app-section-title">Cloud Settings</h2>
-      </div>
-
-      <div className="bg-white rounded-[20px] shadow-sm overflow-hidden">
+      <div className="bg-white rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.04)] overflow-hidden">
+        {/* Section Header */}
+        <div className="px-6 pt-6 pb-2">
+          <h2 className="app-section-title">Cloud Settings</h2>
+        </div>
         {/* Cloud Credentials */}
         <div className="flex items-center gap-4 px-5 py-4 border-b border-gray-100">
           <div className="app-icon-bubble bg-purple-100 text-purple-500 shrink-0">

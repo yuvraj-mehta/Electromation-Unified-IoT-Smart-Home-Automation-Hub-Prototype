@@ -61,7 +61,7 @@ export default function Settings() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
           {settingsOptions.map((opt) => (
             <Link key={opt.id} to={`/settings/${opt.id}`}
-              className="bg-white rounded-[20px] px-5 py-4 flex items-center gap-4 shadow-sm hover:shadow-md transition-shadow group"
+              className="bg-white rounded-[24px] px-5 py-4 flex items-center gap-4 shadow-[0_4px_20px_rgba(0,0,0,0.04)] hover:shadow-[0_8px_30px_rgba(0,0,0,0.08)] hover:-translate-y-0.5 transition-all duration-300 group"
             >
               <div className={`app-icon-bubble ${opt.iconBg} ${opt.iconColor}`}>
                 <opt.icon size={22} strokeWidth={2} />
@@ -79,7 +79,7 @@ export default function Settings() {
 
         {/* Logout */}
         <button onClick={handleLogout}
-          className="w-full mt-3 bg-red-50 border border-red-100 rounded-[20px] px-5 py-4 flex items-center gap-4 shadow-sm hover:bg-red-100/60 transition-colors group"
+          className="w-full mt-5 bg-red-50 border border-red-100 rounded-[24px] px-5 py-4 flex items-center gap-4 shadow-[0_4px_20px_rgba(0,0,0,0.04)] hover:shadow-[0_8px_30px_rgba(239,68,68,0.15)] hover:-translate-y-0.5 transition-all duration-300 group"
         >
           <div className="app-icon-bubble bg-red-100 text-red-500">
             <LogOut size={22} strokeWidth={2} />

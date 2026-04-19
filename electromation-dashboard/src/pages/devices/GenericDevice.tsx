@@ -50,7 +50,7 @@ const scenes = [
 function TemperatureCard({ feature }: { feature: DeviceFeature }) {
   const val = feature.current_value ?? '—';
   return (
-    <div className="bg-white border border-gray-100 rounded-[32px] soft-shadow p-6">
+    <div className="bg-white border border-gray-100 rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.04)] p-6">
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="text-[0.75rem] font-semibold uppercase tracking-[0.24em] text-orange-500">
@@ -86,7 +86,7 @@ function HumidityCard({ feature }: { feature: DeviceFeature }) {
   const val = feature.current_value ?? '—';
   const pct = Number(val);
   return (
-    <div className="bg-white border border-gray-100 rounded-[32px] soft-shadow p-6">
+    <div className="bg-white border border-gray-100 rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.04)] p-6">
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="text-[0.75rem] font-semibold uppercase tracking-[0.24em] text-blue-500">
@@ -128,7 +128,7 @@ function MotionCard({ feature }: { feature: DeviceFeature }) {
     : 'border-gray-100 bg-white';
 
   return (
-    <div className={`rounded-[32px] soft-shadow p-6 border ${statusTone}`}>
+    <div className={`rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.04)] p-6 border ${statusTone}`}>
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="text-[0.75rem] font-semibold uppercase tracking-[0.24em] text-blue-500">
@@ -164,7 +164,7 @@ function MotionCard({ feature }: { feature: DeviceFeature }) {
           </p>
         </div>
       </div>
-      <div className="mt-3 bg-white border border-gray-100 rounded-2xl soft-shadow px-4 py-3 flex items-center gap-3">
+      <div className="mt-3 bg-white border border-gray-100 rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.04)] px-4 py-3 flex items-center gap-3">
         <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${isOccupied ? 'bg-blue-50 text-blue-600' : 'bg-gray-50 text-gray-500'}`}>
           <ShieldAlert size={20} />
         </div>
@@ -246,7 +246,7 @@ export default function GenericDevice({ deviceId }: GenericDeviceProps) {
 
               {/* Scene Modes — when brightness exists */}
               {brightnessFeature && (
-                <div className="bg-white rounded-[32px] soft-shadow p-6">
+                <div className="bg-white rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.04)] p-6">
                   <h3 className="text-gray-900 font-semibold text-[0.9375rem] mb-4">Scene Modes</h3>
                   <div className="grid grid-cols-4 gap-3">
                     {scenes.map((scene) => (
@@ -269,7 +269,7 @@ export default function GenericDevice({ deviceId }: GenericDeviceProps) {
 
               {/* Speed Presets — when speed exists */}
               {speedFeature && (
-                <div className="bg-white rounded-[32px] soft-shadow p-6">
+                <div className="bg-white rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.04)] p-6">
                   <h3 className="text-gray-900 font-semibold text-[0.9375rem] mb-4">Speed Presets</h3>
                   <div className="grid grid-cols-4 gap-3">
                     {speedPresets.filter((p) => p.value > 0).map((p) => {

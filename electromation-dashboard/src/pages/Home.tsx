@@ -100,7 +100,7 @@ export default function Home() {
   return (
     <div className="flex flex-col min-h-screen animate-in fade-in duration-300 pb-32 md:pb-8">
       {/* ── Header ─────────────────────────────────────────────────────── */}
-      <div className="bg-[#2e5bf0] pt-14 md:pt-8 rounded-b-[32px] px-6 md:px-10 pb-8 text-white relative shadow-md z-10">
+      <div className="bg-[#2e5bf0] pt-14 md:pt-8 rounded-b-[24px] px-6 md:px-10 pb-8 text-white relative shadow-md z-10">
         <div className="flex justify-between items-start mb-6 max-w-4xl md:mx-auto">
           <div>
             <p className="text-blue-100 text-[0.8125rem] font-medium mb-1">
@@ -280,7 +280,7 @@ export default function Home() {
                               : "0 8px 24px rgba(0,0,0,0.06)",
                           }}
                           whileTap={{ scale: 0.96 }}
-                          className={`rounded-3xl p-5 border soft-shadow flex flex-col justify-between aspect-[4/5] transition-colors duration-300 ${isOn ? "bg-[#2e5bf0] border-[#2e5bf0] text-white shadow-[0_8px_24px_rgba(46,91,240,0.4)]" : "bg-white border-white text-gray-900"}`}
+                          className={`rounded-[24px] p-5 border shadow-[0_4px_20px_rgba(0,0,0,0.04)] hover:-translate-y-0.5 hover:shadow-[0_8px_30px_rgba(0,0,0,0.08)] flex flex-col justify-between aspect-[4/5] transition-all duration-300 ${isOn ? "bg-[#2e5bf0] border-[#2e5bf0] text-white shadow-[0_8px_24px_rgba(46,91,240,0.4)]" : "bg-white border-white text-gray-900"}`}
                         >
                           <div className="flex justify-between items-start">
                             <Icon

@@ -25,7 +25,7 @@ export default function Router({ deviceId }: RouterProps) {
       <div className="max-w-3xl md:mx-auto md:px-10 md:py-6 md:w-full">
 
         {/* Status Card */}
-        <div className="mx-6 mt-2 bg-white rounded-[32px] soft-shadow p-6 flex items-center justify-between">
+        <div className="mx-6 mt-2 bg-white rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.04)] p-6 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <div className={`w-14 h-14 rounded-full flex items-center justify-center transition-colors ${isOn ? 'bg-blue-50 text-blue-600' : 'bg-gray-50 text-gray-400'}`}>
               <Wifi size={24} strokeWidth={2.5} />
@@ -52,7 +52,7 @@ export default function Router({ deviceId }: RouterProps) {
         </div>
 
         {/* Network Info */}
-        <div className="mx-6 mt-4 bg-white rounded-[32px] soft-shadow p-6">
+        <div className="mx-6 mt-4 bg-white rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.04)] p-6">
           <div className="flex items-center gap-3 mb-5">
             <Globe size={20} className="text-blue-600" />
             <h3 className="text-gray-900 font-semibold text-[0.9375rem]">Network Info</h3>
@@ -73,7 +73,7 @@ export default function Router({ deviceId }: RouterProps) {
         </div>
 
         {/* Connected Devices */}
-        <div className="mx-6 mt-4 bg-white rounded-[32px] soft-shadow p-6">
+        <div className="mx-6 mt-4 bg-white rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.04)] p-6">
           <div className="flex items-center gap-3 mb-5">
             <Signal size={20} className="text-blue-600" />
             <h3 className="text-gray-900 font-semibold text-[0.9375rem]">Connected Devices</h3>

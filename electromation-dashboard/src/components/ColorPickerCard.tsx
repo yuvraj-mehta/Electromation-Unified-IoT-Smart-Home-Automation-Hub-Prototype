@@ -41,7 +41,7 @@ export default function ColorPickerCard({ deviceId }: ColorPickerProps) {
   if (!colorFeature) return null;
 
   return (
-    <div className="bg-white rounded-[32px] soft-shadow p-6">
+    <div className="bg-white rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.04)] p-6">
       <div className="flex justify-between items-center mb-4">
         <h3 className="text-gray-900 font-semibold text-[0.9375rem]">Color</h3>
         <span className="text-[0.6875rem] font-bold text-gray-400 uppercase tracking-wider">{localColor}</span>

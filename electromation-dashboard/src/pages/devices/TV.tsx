@@ -22,7 +22,7 @@ export default function TV({ deviceId }: TVProps) {
       <div className="max-w-3xl md:mx-auto md:px-10 md:py-6 md:grid md:grid-cols-2 md:gap-6 md:items-start md:w-full">
 
       {/* Power Card */}
-      <div className="mx-6 mt-2 bg-white rounded-[32px] soft-shadow p-6 flex items-center justify-between">
+      <div className="mx-6 mt-2 bg-white rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.04)] p-6 flex items-center justify-between">
         <div className="flex items-center gap-4">
           <div className={`w-14 h-14 rounded-full flex items-center justify-center transition-colors ${isOn ? 'bg-blue-50 text-blue-600' : 'bg-gray-50 text-gray-400'}`}>
             <Tv size={24} strokeWidth={2.5} />
@@ -49,7 +49,7 @@ export default function TV({ deviceId }: TVProps) {
       </div>
 
       {/* Volume Control */}
-      <div className="mx-6 mt-4 bg-white rounded-[32px] soft-shadow p-6">
+      <div className="mx-6 mt-4 bg-white rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.04)] p-6">
         <div className="flex items-center gap-3 mb-4">
           <Volume2 size={20} className="text-blue-600" />
           <h3 className="text-gray-900 font-semibold text-[0.9375rem]">Volume</h3>
@@ -64,7 +64,7 @@ export default function TV({ deviceId }: TVProps) {
       </div>
 
       {/* Input Source */}
-      <div className="mx-6 mt-4 bg-white rounded-[32px] soft-shadow p-6">
+      <div className="mx-6 mt-4 bg-white rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.04)] p-6">
         <div className="flex items-center gap-3 mb-4">
           <SkipForward size={20} className="text-blue-600" />
           <h3 className="text-gray-900 font-semibold text-[0.9375rem]">Input Source</h3>

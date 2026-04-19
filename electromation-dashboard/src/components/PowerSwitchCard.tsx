@@ -24,7 +24,7 @@ export default function PowerSwitchCard({ deviceId }: PowerSwitchCardProps) {
   };
 
   return (
-    <div className="mx-6 md:mx-0 bg-white rounded-[32px] soft-shadow p-6 flex items-center justify-between mb-4 md:mb-0 overflow-hidden hover:shadow-lg transition-shadow">
+    <div className="mx-6 md:mx-0 bg-white rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.04)] p-6 flex items-center justify-between mb-4 md:mb-0 overflow-hidden hover:shadow-[0_8px_30px_rgba(0,0,0,0.08)] hover:-translate-y-0.5 transition-all duration-300">
       <div className="flex items-center gap-4">
         <div className={`w-14 h-14 rounded-full flex items-center justify-center transition-colors ${isOn ? 'bg-blue-50 text-blue-600' : 'bg-gray-50 text-gray-400'}`}>
           <Power size={24} strokeWidth={2.5} />
