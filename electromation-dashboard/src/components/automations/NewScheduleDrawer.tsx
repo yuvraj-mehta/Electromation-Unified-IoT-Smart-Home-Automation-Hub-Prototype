@@ -1,7 +1,7 @@
-import React, { useState, useMemo } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useSelector } from 'react-redux';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Check, Plus, Trash2, Sun, Sunset, Clock, Layers, AlertTriangle, Zap } from 'lucide-react';
+import { Plus, Trash2, Sun, Sunset, Clock, Layers } from 'lucide-react';
 import type { RootState } from '../../store/store';
 import type { DeviceFeature, Schedule } from '../../api/types';
 import { defaultValue, DAY_LABELS } from './utils';
@@ -224,7 +224,7 @@ export default function NewScheduleDrawer({ onClose, onSave, saving, initialDevi
     setDays(prev => prev.includes(d) ? prev.filter(x => x !== d) : [...prev, d].sort());
   }
 
-  function handleSubmit(e: React.FormEvent) {
+  function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (!name || targets.length === 0 || (triggerType === 'time' && days.length === 0)) return;
 

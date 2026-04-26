@@ -42,18 +42,7 @@ function arcPt(deg: number) {
   return { x: CX + R * Math.cos(rad), y: CY + R * Math.sin(rad) };
 }
 
-// ── Speed indicator dots (one per preset) ─────────────────────────────────────
-function PresetDot({ preset, active }: { preset: typeof PRESETS[0]; active: boolean }) {
-  const pct = preset.value / 100;
-  const pt  = arcPt(ROT + pct * SWEEP);
-  return (
-    <circle
-      cx={pt.x} cy={pt.y} r={active ? 5 : 3.5}
-      fill={active ? preset.color : '#cbd5e1'}
-      className="transition-all duration-200"
-    />
-  );
-}
+
 
 export default function SpeedDial({ deviceId, label = 'Fan Speed', featureType = 'speed' }: SpeedDialProps) {
   const dispatch     = useDispatch<AppDispatch>();

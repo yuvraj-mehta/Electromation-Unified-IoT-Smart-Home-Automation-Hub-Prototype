@@ -46,7 +46,7 @@ We utilize a **Bi-directional Gateway** implemented via the following pipeline:
 
 ## 3. SQLite Concurrency (WAL Mode)
 To support simultaneous automation triggers (node-cron) and user interactions, we operate SQLite in **WAL (Write-Ahead Logging)** mode. This allows:
-- **Reader non-blocking**: Dashboard "GET" requests do not block "PATCH" command persistence.
+- **Reader non-blocking**: Dashboard "GET" requests do not block "POST" command persistence.
 - **Checkpointing**: The system periodically merges changes into the main database file without interrupting the hardware loop.
 
 ---

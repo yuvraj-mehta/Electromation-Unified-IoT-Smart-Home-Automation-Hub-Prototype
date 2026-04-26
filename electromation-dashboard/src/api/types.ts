@@ -49,7 +49,7 @@ export interface Room {
 
 // ─── Devices ───────────────────────────────────────────────────────────────
 
-export type FeatureType = 'power' | 'brightness' | 'color' | 'speed' | 'position' | 'locked' | 'temperature' | 'humidity' | 'motion';
+export type FeatureType = 'power' | 'brightness' | 'color' | 'speed' | 'position' | 'locked' | 'temperature' | 'humidity' | 'motion' | 'level' | 'color_temperature';
 
 export interface DeviceFeature {
   id: string;

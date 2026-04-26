@@ -55,7 +55,7 @@ export const createDevice = createAsyncThunk(
     { rejectWithValue },
   ) => {
     try {
-      return await deviceApi.create(data);
+      return await deviceApi.create(data as any);
     } catch (e: any) {
       return rejectWithValue(e.message ?? 'Failed to create device');
     }

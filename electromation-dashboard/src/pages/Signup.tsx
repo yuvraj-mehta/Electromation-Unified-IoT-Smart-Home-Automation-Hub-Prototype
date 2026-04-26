@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { signupThunk, clearError } from '../store/authSlice';
 import type { AppDispatch, RootState } from '../store/store';
-import { Mail, Lock, Zap, User, Eye, EyeOff, AlertCircle } from 'lucide-react';
+import { Mail, Lock, Zap, User, Eye, EyeOff, AlertCircle, Code } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function Signup() {
@@ -66,7 +66,11 @@ export default function Signup() {
             ))}
           </div>
         </div>
-        <p className="text-blue-300 text-[0.8125rem] relative z-10">© 2026 Electromations. All rights reserved.</p>
+        <div className="flex gap-4 items-center relative z-10 pt-4 border-t border-white/10">
+          <p className="text-blue-300 text-[0.8125rem]">© 2026 Electromations. All rights reserved.</p>
+          <span className="w-1 h-1 rounded-full bg-blue-300/30" />
+          <Link to="/developer" target="_blank" className="text-blue-200 hover:text-white transition-colors text-[0.8125rem] font-medium">Developer Documentation</Link>
+        </div>
       </div>
 
       {/* Form panel */}
@@ -195,9 +199,15 @@ export default function Signup() {
               </button>
             </motion.form>
 
-            <p className="mt-8 text-center text-[0.8125rem] text-gray-500 pb-2">
-              By continuing, you agree to our <button className="text-[#2e5bf0] font-medium mx-1">Terms of Service</button> and <button className="text-[#2e5bf0] font-medium mx-1">Privacy Policy</button>
-            </p>
+            <div className="mt-8 flex flex-col items-center gap-2 pb-2">
+              <p className="text-center text-[0.8125rem] text-gray-500">
+                By continuing, you agree to our <button className="text-[#2e5bf0] font-medium mx-1">Terms of Service</button> and <button className="text-[#2e5bf0] font-medium mx-1">Privacy Policy</button>
+              </p>
+              <Link to="/developer" target="_blank" className="flex items-center gap-1.5 text-[#2e5bf0] text-[0.8125rem] font-semibold hover:underline">
+                <Code size={14} />
+                Documentation & API Portal
+              </Link>
+            </div>
           </div>
         </div>
       </div>

@@ -2,7 +2,7 @@
  * src/api/auth.api.ts — Auth endpoints
  */
 import { api } from './client';
-import type { AuthResponse, AuthUser, Session, AuthTokens } from './types';
+import type { AuthResponse, Session, AuthTokens } from './types';
 
 export const authApi = {
   /** Check if first-time setup is required (no user exists yet) */

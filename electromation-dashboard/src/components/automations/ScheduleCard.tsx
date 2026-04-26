@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Trash2, Zap, Edit2, Sun, Sunset, Clock, Layers } from 'lucide-react';
+import { Trash2, Zap, Edit2, Layers } from 'lucide-react';
 import { useSelector } from 'react-redux';
 import type { RootState } from '../../store/store';
 import type { Schedule } from '../../api/types';
@@ -50,7 +50,7 @@ export default function ScheduleCard({
       : [];
 
   const isRoutine = actions.some(a => a.device_id && a.device_id !== actions[0].device_id) || actions.length > 2;
-  const primaryDevice = devicesMap[schedule.device_id || actions[0]?.device_id];
+  const primaryDevice = devicesMap[(schedule.device_id || actions[0]?.device_id || '')];
 
   return (
     <motion.div
@@ -137,8 +137,8 @@ export default function ScheduleCard({
       {/* Action Row */}
       <div className="flex flex-wrap gap-1.5 pt-3 border-t border-gray-50">
         {actions.slice(0, 3).map((a, i) => {
-          const dev = devicesMap[a.device_id];
-          const feat = dev?.features?.find(f => f.id === a.feature_id);
+          const dev = devicesMap[a.device_id || ''];
+          const feat = dev?.features?.find((f: any) => f.id === a.feature_id);
           const val  = feat ? formatActionValue(feat.type, a.value) : a.value;
           
           return (

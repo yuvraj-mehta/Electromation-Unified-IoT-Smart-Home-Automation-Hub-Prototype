@@ -37,11 +37,11 @@ Electromation follows a three-tier, local-network architecture with no cloud dep
 \hline
 \textbf{Component} & \textbf{Technology} & \textbf{Version / Notes} \\
 \hline\hline
-Frontend Framework  & React + Vite         & React 18, Vite 5, TypeScript 5 \\
-State Management    & Redux Toolkit        & RTK Query for API caching \\
+Frontend Framework  & React + Vite         & React 19, Vite 8, TypeScript 5 \\
+State Management    & Redux Toolkit        & \texttt{createAsyncThunk} + native \texttt{fetch} \\
 UI Animation        & Framer Motion        & Gesture-aware transitions \\
-HTTP Client         & Axios                & Interceptor-based token refresh \\
-Backend Runtime     & Node.js              & v18 LTS \\
+HTTP Client         & Native Fetch API     & Token injected per-request via Redux thunks \\
+Backend Runtime     & Node.js              & v20+ (LTS recommended) \\
 Backend Framework   & Express.js           & v4, modular router structure \\
 Matter SDK          & matter.js            & CSA-compliant, embedded in server \\
 Database            & SQLite               & via \texttt{better-sqlite3} \\
@@ -59,9 +59,9 @@ The following sequence describes the complete data path when a user adjusts a de
 (e.g., changes the brightness of a light):
 
 \begin{enumerate}
-    \item User interacts with the \texttt{BrightnessDial} component in \texttt{Light.tsx}.
+    \item User interacts with the \texttt{BrightnessDial} component in \texttt{DeviceRouter.tsx}.
     \item A Redux Thunk dispatches an API call via \texttt{deviceApiSlice.ts}.
-    \item \texttt{PATCH /api/v1/devices/:id/features/:fid/value} is sent to the server.
+    \item \texttt{POST /api/v1/devices/:id/features/:featureId/value} is sent to the server.
     \item \texttt{DeviceService.setFeatureValue()} looks up the device's
     \texttt{matter\_node\_id} and target \texttt{matter\_cluster} in SQLite.
     \item \texttt{MatterController.setMatterBrightness()} invokes the Matter SDK.
@@ -74,7 +74,7 @@ The following sequence describes the complete data path when a user adjusts a de
 
 \subsection{Database Design}
 \label{subsec:db}
-The system uses SQLite for all persistent state. The schema consists of five tables:
+The system uses SQLite for all persistent state. The schema consists of eight tables:
 
 \begin{table}[H]
 \centering
@@ -88,7 +88,10 @@ The system uses SQLite for all persistent state. The schema consists of five tab
 \texttt{rooms}            & \texttt{id} (INTEGER) & Room names, per-user \\
 \texttt{devices}          & \texttt{id} (INTEGER) & Matter node ID, room FK, device type \\
 \texttt{device\_features} & \texttt{id} (INTEGER) & Per-trait value: power, brightness, color, speed \\
-\texttt{notifications}    & \texttt{id} (INTEGER) & Alert messages, per-user, capped at 200 \\
+\texttt{notifications}    & \texttt{id} (TEXT)    & Alert messages, per-user, capped at 200 \\
+\texttt{sessions}         & \texttt{id} (TEXT)    & Auth refresh token store, per-user \\
+\texttt{schedules}        & \texttt{id} (TEXT)    & Automation schedules and cron rules \\
+\texttt{job\_queue}       & \texttt{id} (TEXT)    & Transient one-off automation jobs \\
 \hline
 \end{tabular}
 \end{table}
@@ -96,7 +99,7 @@ The system uses SQLite for all persistent state. The schema consists of five tab
 \subsection{API Design}
 \label{subsec:api}
 The server exposes a versioned REST API at \texttt{/api/v1/}. All endpoints except
-\texttt{/auth/login} and \texttt{/auth/register} require a valid Bearer JWT.
+\texttt{/auth/login} and \texttt{/auth/signup} require a valid Bearer JWT.
 
 \begin{table}[H]
 \centering
@@ -106,12 +109,12 @@ The server exposes a versioned REST API at \texttt{/api/v1/}. All endpoints exce
 \hline
 \textbf{Method + Path} & \textbf{Description} & \textbf{Auth} \\
 \hline\hline
-\texttt{POST /auth/register}                          & Create new user account   & No  \\
-\texttt{POST /auth/login}                             & Get access + refresh tokens & No \\
-\texttt{POST /auth/refresh}                           & Rotate access token       & No  \\
-\texttt{GET  /devices}                                & List commissioned devices & Yes \\
-\texttt{POST /devices/commission}                     & Commission a new Matter device & Yes \\
-\texttt{PATCH /devices/:id/features/:fid/value}       & Set a device feature value & Yes \\
+\texttt{POST /auth/signup}                                    & Create new user account        & No  \\
+\texttt{POST /auth/login}                                     & Get access + refresh tokens    & No  \\
+\texttt{POST /auth/token}                                     & Rotate access token            & No  \\
+\texttt{GET  /devices}                                        & List commissioned devices      & Yes \\
+\texttt{POST /api/v1/matter/commission}                       & Commission a new Matter device & Yes \\
+\texttt{POST /devices/:id/features/:featureId/value}          & Set a device feature value     & Yes \\
 \texttt{GET  /rooms}                                  & List rooms for current user & Yes \\
 \texttt{POST /rooms}                                  & Create a room             & Yes \\
 \texttt{GET  /notifications}                          & Fetch notification history & Yes \\

@@ -15,24 +15,26 @@ the web dashboard, the hub server, and the ESP32 firmware.
 \subsubsection{Technology Choices}
 The dashboard is a Single Page Application (SPA) built with:
 \begin{itemize}
-    \item \textbf{React 18 + Vite 5}: Provides fast hot-module replacement during development
+    \item \textbf{React 19 + Vite 8}: Provides fast hot-module replacement during development
     and an optimized production bundle.
     \item \textbf{TypeScript 5}: Strict typing catches API contract mismatches at compile time.
     \item \textbf{Redux Toolkit}: Manages global state (auth, devices, rooms, notifications)
     in a predictable, immutable store.
     \item \textbf{Framer Motion}: Provides hardware-accelerated animations for device control
     interactions (dial rotations, color wheel animations).
-    \item \textbf{Axios}: HTTP client with interceptor middleware for automatic access token
-    injection and silent refresh-token rotation on \texttt{401} responses.
+    \item \textbf{Native Fetch API}: All API calls use the browser's built-in \texttt{fetch}.
+    Access tokens are injected per-request inside each Redux \texttt{createAsyncThunk} thunk.
 \end{itemize}
 
 \subsubsection{Store Architecture}
-The Redux store is divided into four slices:
+The Redux store is divided into seven slices:
 \begin{itemize}
     \item \texttt{authSlice}: Holds JWT access token, user profile; handles login/logout.
-    \item \texttt{deviceApiSlice}: Device list, feature values; thunks for API calls.
+    \item \texttt{deviceApiSlice}: Device list and feature values; thunks for all device API calls.
+    \item \texttt{deviceSlice}: Optimistic local device state for real-time UI updates.
     \item \texttt{roomSlice}: Room list and device-to-room assignments.
     \item \texttt{notificationSlice}: Alert history with type-based icon mapping.
+    \item \texttt{automationSlice}: Automation schedules; thunks for CRUD and toggle operations.
 \end{itemize}
 
 \subsubsection{Key UI Components}
@@ -42,8 +44,8 @@ The Redux store is divided into four slices:
     confirmation.
     \item \textbf{ColorPicker}: HSL color wheel for hue and saturation control on Matter lights.
     \item \textbf{SpeedDial}: Three discrete preset buttons (Low / Med / High) mapping to
-    Matter's \texttt{LevelControl} cluster values (85 / 170 / 254).
-    \item \textbf{WebSocket Client} (\texttt{websocket.ts}): Maintains a persistent connection,
+    percentage values (33\% / 66\% / 100\%) sent via the \texttt{FanControl} cluster.
+    \item \textbf{WebSocket Client} (\texttt{src/api/websocket.ts}): Maintains a persistent connection,
     handles reconnection, and dispatches Redux actions on incoming events.
 \end{itemize}
 
@@ -55,13 +57,13 @@ The Redux store is divided into four slices:
 \begin{verbatim}
 electromation-server/
 ├── src/
-│   ├── routes/          REST API route handlers
-│   ├── services/        Business logic (User, Device, Room, Notification)
+│   ├── api/             Route handlers and controllers
+│   ├── services/        Business logic (User, Device, Room, Notification, Automation)
 │   ├── matter/          Matter SDK wrapper (matterController.js)
-│   ├── middleware/       Auth guard, readiness check, error handler
-│   ├── db/              SQLite schema migrations and seed scripts
-│   ├── websocket/        Gateway management, sendToUser()
-│   └── app.js           Express app + server bootstrap
+│   ├── config/          Database singleton and sensor DB
+│   ├── db/              SQLite schema migrations
+│   ├── websocket/       Gateway management, sendToUser()
+│   └── server.js        Express app entry point + boot sequence
 \end{verbatim}
 
 \subsubsection{Matter SDK Integration}
@@ -69,31 +71,56 @@ The \texttt{matterController.js} module wraps the \texttt{matter.js} SDK and exp
 the following surface to the rest of the server:
 \begin{itemize}
     \item \texttt{initMatter()}: Starts the Matter commissioner stack.
-    \item \texttt{commissionDevice(pairingCode)}: Runs BLE pairing flow for a new device.
-    \item \texttt{setPower(nodeId, on)}: Sends an \texttt{OnOff} cluster command.
-    \item \texttt{setMatterBrightness(nodeId, level)}: Sends a \texttt{LevelControl} command.
-    \item \texttt{setMatterColor(nodeId, hue, saturation)}: Sends a \texttt{ColorControl}
-    command with enhanced hue and saturation values.
-    \item \texttt{setFanSpeed(nodeId, preset)}: Maps Low/Med/High to Matter level values.
-    \item Attribute change listeners that trigger WebSocket broadcasts on state updates.
+    \item \texttt{commissionDevice(pairingCode)}: Runs the PASE/CASE pairing flow for a new device.
+    \item \texttt{setMatterPower(nodeIdStr, status, endpointId)}: Sends an \texttt{OnOff} cluster command (\texttt{"ON"} or \texttt{"OFF"}).
+    \item \texttt{setMatterBrightness(nodeIdStr, value, endpointId)}: Sends a \texttt{LevelControl} command (0--100\%).
+    \item \texttt{setMatterColor(nodeIdStr, hexColor, endpointId)}: Converts a hex colour string to hue/saturation and sends a \texttt{ColorControl} command.
+    \item \texttt{setMatterFanSpeed(nodeIdStr, value, endpointId)}: Sets the \texttt{PercentSetting} attribute on the \texttt{FanControl} cluster (0--100\%).
+    \item \texttt{setMatterLock(nodeIdStr, value, endpointId)}: Sends \texttt{LockDoor} or \texttt{UnlockDoor} via the \texttt{DoorLock} cluster.
+    \item \texttt{setMatterWindowPosition(nodeIdStr, pct, endpointId)}: Sends \texttt{GoToLiftPercentage} via the \texttt{WindowCovering} cluster.
+    \item Attribute change listeners for all supported clusters; state updates are persisted to SQLite and broadcast via the WebSocket gateway.
 \end{itemize}
 
 \subsubsection{Parallel Boot Sequence (Code Outline)}
-\begin{lstlisting}[language=JavaScript, caption=Phase A/B Boot in app.js]
+\begin{lstlisting}[language=JavaScript, caption=Phase A/B Boot in server.js]
 // Phase A: Express + WebSocket start immediately
 const server = app.listen(PORT, () => {
   console.log(`API ready on :${PORT}`);
   initWebSocketGateway(server);
 });
 
-// Phase B: Matter SDK starts in background
-initMatter().then(() => {
-  app.locals.matterReady = true;
-  console.log('Matter stack online');
-}).catch(err => {
+// Phase B: Matter SDK starts in background.
+// Readiness is tracked via the exported getIsMatterReady() flag
+// inside matterController.js, checked by the readiness middleware.
+initMatter().catch(err => {
   console.error('Matter init failed:', err);
 });
 \end{lstlisting}
+
+% ============================================================
+\subsection{Automation Engine}
+% ============================================================
+The server includes a cron-based scheduling engine implemented in
+\texttt{automation.service.js}. Users can create time-triggered automations
+(fixed time, sunrise, sunset, or one-off timer) that apply one or more feature
+value updates across any commissioned device.
+
+\subsubsection{Data Model}
+Automations are persisted in two SQLite tables:
+\begin{itemize}
+    \item \texttt{schedules}: Stores the automation rule, including cron expression,
+    days-of-week filter, target actions (\texttt{JSON}), and enable/disable flag.
+    \item \texttt{job\_queue}: Stores pending one-off executions for timer-type
+    automations, polled every 30 seconds by \texttt{node-cron}.
+\end{itemize}
+
+\subsubsection{Dashboard Integration}
+The \texttt{automationSlice} in Redux manages the schedule list and exposes
+thunks for create, update, toggle, and delete operations. The \texttt{Automations.tsx}
+page renders the schedule list and provides a form for creating new rules.
+When a schedule fires, the server broadcasts a \texttt{SCHEDULE\_FIRED} WebSocket
+event, and the dashboard updates the schedule's \texttt{last\_fired\_at} timestamp
+in real time.
 
 % ============================================================
 \subsection{ESP32 Firmware}

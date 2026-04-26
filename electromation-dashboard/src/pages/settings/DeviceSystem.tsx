@@ -1,5 +1,5 @@
 import { useSelector } from 'react-redux';
-import { Cloud, Share2, Download, Wifi, WifiOff, Activity } from 'lucide-react';
+import { Share2, Download, Wifi, WifiOff, Activity } from 'lucide-react';
 import type { RootState } from '../../store/store';
 import { isPowerOn } from '../../api/types';
 
@@ -7,7 +7,7 @@ export default function DeviceSystem() {
   const devices = useSelector((s: RootState) => Object.values(s.deviceApi.devices));
 
   const total   = devices.length;
-  const online  = devices.filter(d => d.is_online === 1 || d.is_online === true).length;
+  const online  = devices.filter(d => d.is_online === 1).length;
   const running = devices.filter(d => isPowerOn(d)).length;
   const offline = total - online;
 

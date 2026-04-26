@@ -228,6 +228,7 @@ Hardware    & ESP32 DevKit (Wi-Fi + BLE) \\
     \begin{itemize}
         \item \textbf{\texttt{dimmable\_light}}: OnOff + LevelControl + ColorControl clusters.
         \item \textbf{\texttt{fan}}: OnOff + FanControl clusters with Low/Med/High presets.
+        \item \textbf{\texttt{motion\_sensor}}: OccupancySensing + IlluminanceMeasurement clusters.
         \item \textbf{\texttt{switch\_copy}}: Simple OnOff (reference implementation).
     \end{itemize}
     \item Built with \textbf{ESP-IDF v5 + Matter SDK} using CMake.
@@ -298,6 +299,7 @@ Hardware    & ESP32 DevKit (Wi-Fi + BLE) \\
 User registration \& login (JWT)         & \textcolor{green!70!black}{\textbf{Pass}} \\
 Commission Matter light via BLE          & \textcolor{green!70!black}{\textbf{Pass}} \\
 Commission Matter fan via BLE            & \textcolor{green!70!black}{\textbf{Pass}} \\
+Commission Matter motion sensor via BLE  & \textcolor{green!70!black}{\textbf{Pass}} \\
 Real-time power toggle (WS update)       & \textcolor{green!70!black}{\textbf{Pass}} \\
 Brightness control (0--100\%)            & \textcolor{green!70!black}{\textbf{Pass}} \\
 Colour control (HSL wheel)               & \textcolor{green!70!black}{\textbf{Pass}} \\
@@ -350,11 +352,11 @@ Home Assistant   & Yes & Yes & Partial & Yes & No  \\
 
 \begin{frame}{Future Scope}
 \begin{itemize}
-    \item \textbf{Phase 3 — Intelligence Layer}:
+    \item \textbf{Phase 3 — Intelligence Layer (Completed)}:
     \begin{itemize}
-        \item Automation rules engine (time-based + sensor-triggered)
-        \item Energy monitoring and per-device usage analytics
-        \item POMDP-based user preference learning (Li et al., 2022)
+        \item Advanced automation rules engine (time-based + sensor-triggered)
+        \item Multi-device routine orchestration using SQLite Job Queue
+        \item Real-time astronomical event calculation (Sunrise/Sunset)
     \end{itemize}
     \item \textbf{Phase 4 — Platform Expansion}:
     \begin{itemize}

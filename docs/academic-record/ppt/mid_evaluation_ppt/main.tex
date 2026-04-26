@@ -15,7 +15,7 @@
 \usepackage{xcolor}
 \usepackage{multicol}
 %============================================
-\title{Unified IoT Home Automation Hub}
+\title{Electromation: A Unified IoT Smart Home Automation Hub}
 \subtitle{\emph{B. Tech. Project Presentation}}
 \author[] {\footnotesize\emph{presented by}\\
 %============================================
@@ -201,12 +201,12 @@ Sachin Singh, Roll no. (2306114)\\
 
 \begin{itemize}
 
-    \item \textbf{Frontend} – Built using the Preact framework with HTML, CSS, and JavaScript.
+    \item \textbf{Frontend} – Built using the React 18 framework with HTML, CSS, and TypeScript.
     \item \textbf{Backend} – Developed using Node.js and Express.js for API management.
-    \item \textbf{Database} – SQLite stores configuration data while DuckDB stores time-series sensor data.
+    \item \textbf{Database} – SQLite stores configuration and device telemetry data.
     \item \textbf{Communication} – REST APIs and WebSocket connections enable real-time device updates.
     \item \textbf{Hub Hardware} – Runs locally on a Raspberry Pi or Mini PC.
-    \item \textbf{Deployment} – Docker containers are used for easy deployment and portability.
+    \item \textbf{Matter} – Primary protocol for device interoperability and local control.
 
 \end{itemize}
 \end{frame}
@@ -246,11 +246,10 @@ Sachin Singh, Roll no. (2306114)\\
 
 
     \item Development of the initial smart home automation hub with core device control features.
-    \item Implementation of the web-based dashboard for monitoring and controlling connected devices.
-    \item Integration of basic IoT communication protocols such as Matter and MQTT.
-    \item Implementation of automation rules and triggers for smart home device control.
-    \item Evaluation of system performance and reliability of device communication.
-    \item After the initial system is developed, future extensions will include Zigbee and Bluetooth device integration, mobile application support, and intelligent energy optimization features.
+    \item Implementation of the React-based web dashboard for real-time monitoring.
+    \item Integration of the Matter protocol as the universal communication standard.
+    \item Implementation of basic automation rules and WebSocket synchronization.
+    \item After the initial system is developed, future extensions will include Fan control, Motion Sensor integration, and Advanced Routine orchestration.
     
 
 \end{itemize}
@@ -264,9 +263,9 @@ Sachin Singh, Roll no. (2306114)\\
 \begin{itemize}
 
     \item D. Cook and S. Das, \textit{Smart Environments: Technology, Protocols and Applications}, Wiley.
-    \item MQTT Version 5.0 Specification — OASIS Standard.
     \item Matter Smart Home Communication Standard — Connectivity Standards Alliance.
     \item Node.js Official Documentation, https://nodejs.org
+    \item React Documentation, https://react.dev
 
 \end{itemize}
 \end{frame}

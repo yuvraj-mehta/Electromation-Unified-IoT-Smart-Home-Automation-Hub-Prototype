@@ -129,6 +129,54 @@
   .app-pill:hover {
     background-color: rgb(249 250 251);
   }
+
+  /* ── Developer Portal Specific ────────────────────────────────────────── */
+  .doc-sidebar-link {
+    @apply flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200;
+  }
+  .doc-sidebar-link:not(.active) {
+    @apply text-slate-500 hover:bg-white hover:text-slate-900;
+  }
+  .doc-sidebar-link.active {
+    @apply bg-white text-[#2e5bf0] shadow-sm;
+  }
+
+  .doc-content h1 {
+    @apply text-4xl font-extrabold text-slate-900 mb-6 tracking-tight;
+  }
+  .doc-content h2 {
+    @apply text-2xl font-bold text-slate-900 mt-12 mb-4;
+  }
+  .doc-content h3 {
+    @apply text-xl font-bold text-slate-800 mt-8 mb-3;
+  }
+  .doc-content p {
+    @apply text-slate-600 leading-relaxed mb-6;
+  }
+  .doc-content ul, .doc-content ol {
+    @apply mb-6 pl-6 text-slate-600 list-disc;
+  }
+  .doc-content li {
+    @apply mb-2;
+  }
+  .doc-content code {
+    @apply bg-slate-100 text-indigo-600 px-1.5 py-0.5 rounded text-[0.9em] font-mono;
+  }
+  .doc-content pre {
+    @apply bg-slate-900 text-slate-100 p-6 rounded-xl overflow-x-auto mb-8 shadow-inner;
+  }
+  .doc-content blockquote {
+    @apply border-l-4 border-indigo-200 pl-6 italic text-slate-500 mb-8;
+  }
+  .doc-content table {
+    @apply w-full border-collapse mb-8;
+  }
+  .doc-content th {
+    @apply text-left p-3 border-b-2 border-slate-100 font-bold text-slate-400 text-xs uppercase tracking-wider;
+  }
+  .doc-content td {
+    @apply p-3 border-b border-slate-50 text-slate-600;
+  }
 }
 
 @layer utilities {
