@@ -26,7 +26,7 @@ Apple, Google, and Amazon. The core project focuses on two tightly integrated co
 \begin{enumerate}
     \item \textbf{Electromation Dashboard} --- A web-based control interface built with React,
     TypeScript, Vite, and Redux Toolkit. It provides real-time device control (lighting, fan
-    speed, color), a notification centre, room management, and user account features, all
+    speed), a notification centre, room management, and user account features, all
     updated in sub-50\,ms via WebSocket connections.
 
     \item \textbf{Electromation Server} --- A Node.js/Express backend that embeds the Matter
@@ -46,5 +46,7 @@ physical ESP32 devices --- a dimmable Matter light and a Matter fan --- demonstr
 control from the web dashboard through the hub to the hardware. \\
 
 Future work includes integration of additional Matter device types (DoorLock, WindowCovering),
-a mobile companion application, intelligent energy optimization, and a Zigbee
+a mobile companion application, event-driven automation logic (e.g., motion-triggered lighting),
+opt-in remote cloud synchronization with offline-first resilience,
+intelligent energy optimization, and a Zigbee
 bridge for legacy device support. \\

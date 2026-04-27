@@ -6,13 +6,19 @@
 \label{sec:conclusion}
 
 \subsection{Conclusion}
-This project has successfully designed, implemented, and evaluated \textbf{Electromation} ---
-a local-first, unified smart home automation hub built on the Matter open standard. The work
-demonstrates that it is fully possible to build a production-quality smart home ecosystem using
-open-source technologies, standard protocols, and low-cost hardware, without any reliance on
-third-party cloud infrastructure.
+The primary outcome of this project is not merely a working dashboard, but a documented
+\textbf{local-first Matter reference implementation}. \textbf{Electromation} demonstrates that a
+smart home hub can unify browser UX, device commissioning, persistent automation state,
+real-time event delivery, and custom hardware validation without depending on proprietary cloud
+services. In that sense, the work serves as both an engineering artifact and a reproducible
+academic case study of a deployable Matter stack.
 
-The following objectives, as defined in Chapter 1, have been fully achieved:
+Rather than focusing only on feature completion, the project contributes a concrete architecture
+for secure local control: a React-based dashboard, a Node.js/\texttt{matter.js} controller,
+SQLite-backed persistence, a parallel boot lifecycle, and an ESP32 hardware harness that grounds
+the system in real device behaviour.
+
+The following objectives, as defined in Chapter 1, have been achieved at the system level:
 
 \begin{enumerate}
     \item \textbf{Centralized Matter Hub}: The Electromation Server commissions and controls
@@ -60,6 +66,8 @@ The following represent the natural extensions of this work, deeply informed by 
     to detect behavioral anomalies, especially useful for elderly care \cite{adl_streaming}.
     \item \textbf{Multimodal Perception}: Combine data across diverse sensor types (e.g., illuminance and occupancy)
     to establish highly accurate environmental context \cite{multimodal_indoor}.
+    \item \textbf{Event-Driven Automation}: Extend the current schedule-based engine to support
+    reactive triggers (e.g., motion sensor activation triggering lighting scenes) for real-time responsiveness.
 \end{itemize}
 
 \subsubsection{Security \& Platform Expansion}
@@ -70,6 +78,7 @@ The following represent the natural extensions of this work, deeply informed by 
     system resources based on real-time load \cite{promesh_framework}.
     \item \textbf{Mobile Application}: A React Native companion app providing the same device
     control capabilities on iOS and Android.
+    \item \textbf{Opt-In Remote Cloud Sync}: Allow users to sync the local database with a remote cloud database in real-time. The system will continue to function fully offline on the local network, buffering changes and automatically synchronizing when internet connectivity is restored. Synchronization is strictly disabled if the user opts out of cloud features.
 \end{itemize}
 
 \subsubsection{Phase 5 — Ecosystem Expansion}

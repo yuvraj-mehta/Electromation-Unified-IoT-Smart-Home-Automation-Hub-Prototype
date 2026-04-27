@@ -41,7 +41,6 @@ The Redux store is divided into seven slices:
     \item \textbf{BrightnessDial}: Circular drag-gesture dial for light intensity (0--100\%).
     Sends optimistic Redux updates before the server responds, then corrects on WebSocket
     confirmation.
-    \item \textbf{ColorPicker}: HSL color wheel for hue and saturation control on Matter lights.
     \item \textbf{SpeedDial}: Three discrete preset buttons (Low / Med / High) mapping to
     percentage values (33\% / 66\% / 100\%) sent via the \texttt{FanControl} cluster.
     \item \textbf{WebSocket Client} (\texttt{src/api/websocket.ts}): Maintains a persistent connection,
@@ -73,7 +72,6 @@ the following surface to the rest of the server:
     \item \texttt{commissionDevice(pairingCode)}: Runs the PASE/CASE pairing flow for a new device.
     \item \texttt{setMatterPower(nodeIdStr, status, endpointId)}: Sends an \texttt{OnOff} cluster command (\texttt{"ON"} or \texttt{"OFF"}).
     \item \texttt{setMatterBrightness(nodeIdStr, value, endpointId)}: Sends a \texttt{LevelControl} command (0--100\%).
-    \item \texttt{setMatterColor(nodeIdStr, hexColor, endpointId)}: Converts a hex colour string to hue/saturation and sends a \texttt{ColorControl} command.
     \item \texttt{setMatterFanSpeed(nodeIdStr, value, endpointId)}: Sets the \texttt{PercentSetting} attribute on the \texttt{FanControl} cluster (0--100\%).
     \item \texttt{setMatterLock(nodeIdStr, value, endpointId)}: Sends \texttt{LockDoor} or \texttt{UnlockDoor} via the \texttt{DoorLock} cluster.
     \item \texttt{setMatterWindowPosition(nodeIdStr, pct, endpointId)}: Sends \texttt{GoToLiftPercentage} via the \texttt{WindowCovering} cluster.
@@ -110,7 +108,7 @@ Automations are persisted in two SQLite tables:
     \item \texttt{schedules}: Stores the automation rule, including cron expression,
     days-of-week filter, target actions (\texttt{JSON}), and enable/disable flag.
     \item \texttt{job\_queue}: Stores pending one-off executions for timer-type
-    automations, polled every 30 seconds by \texttt{node-cron}.
+    automations, polled every 1 second by the \texttt{automation.service.js} worker.
 \end{itemize}
 
 \subsubsection{Dashboard Integration}
@@ -140,8 +138,6 @@ Implements the following Matter clusters on the ESP32:
     \item \texttt{OnOff} (Cluster 0x0006): Toggles a GPIO pin connected to an LED or relay.
     \item \texttt{LevelControl} (Cluster 0x0008): Maps the 0--254 Matter level to PWM duty
     cycle for LED brightness control.
-    \item \texttt{ColorControl} (Cluster 0x0300): Maps enhanced hue/saturation values to
-    RGB LED channels using HSV-to-RGB conversion.
 \end{itemize}
 
 \subsubsection{Fan Firmware (\texttt{fan})}
@@ -150,6 +146,13 @@ Implements:
     \item \texttt{OnOff} (Cluster 0x0006): Master power toggle for the fan.
     \item \texttt{FanControl} (Cluster 0x0202): Maps fan speed mode (Low/Med/High) to
     discrete PWM outputs, with a safety-first boot-off default.
+\end{itemize}
+
+\subsubsection{Motion Sensor Firmware (\texttt{motion\_sensor})}
+Used for testing security alerts and real-time event propagation:
+\begin{itemize}
+    \item \texttt{OccupancySensing} (Cluster 0x0406): Monitors a physical PIR sensor or simulated boot-button trigger to report room occupancy.
+    \item \texttt{Event-Bus Bridge}: When motion is detected, the hub generates a system notification broadcasted to all connected clients via WebSockets.
 \end{itemize}
 
 \subsubsection{Commissioning Flow}

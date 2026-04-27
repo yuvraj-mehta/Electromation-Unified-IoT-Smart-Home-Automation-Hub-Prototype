@@ -35,8 +35,7 @@ and controlled by any Matter-compatible hub, regardless of manufacturer
 Matter is built on open standards and uses cryptographic attestation to verify
 device authenticity, making it inherently more secure than many proprietary
 protocols. Its cluster-based data model — where each device exposes discrete
-capabilities such as \texttt{OnOff}, \texttt{LevelControl}, and
-\texttt{ColorControl} as addressable clusters — provides a clean abstraction
+capabilities such as \texttt{OnOff} and \texttt{LevelControl} as addressable clusters — provides a clean abstraction
 layer for application developers \cite{matter_energy_2024}.
 
 \subsection{Motivation}
@@ -67,20 +66,21 @@ designed and implemented as a B.Tech. minor project. The core system consists of
 
 \begin{enumerate}
     \item \textbf{Electromation Dashboard} (\texttt{electromation-dashboard}):
-    A modern web-based control interface built with React\,18, TypeScript, Vite,
-    and Redux\,Toolkit. It provides real-time device monitoring and control,
+    A modern web-based control interface built with React\,19, TypeScript\,5,
+    Vite\,8, and Redux\,Toolkit. It provides real-time device monitoring and control,
     room management, notification history, and user account management.
 
     \item \textbf{Electromation Server} (\texttt{electromation-server}):
-    A Node.js\,18/Express\,4 backend that embeds the Matter\,SDK
+    A Node.js\,20+/Express\,4 backend that embeds the Matter\,SDK
     (\texttt{matter.js}), manages device commissioning over BLE, persists all
     state in a SQLite database, and serves a JWT-authenticated REST API with
     a WebSocket gateway for live event broadcasting.
 
     \item \textbf{ESP32 Testing Harness} (\texttt{esp-firmware}): Matter-compliant
     device firmware built specifically to test the hub's performance properly. It implements the
-    \texttt{dimmable\_light} and \texttt{fan} device types using the Espressif
-    IoT Development Framework (ESP-IDF) to simulate real-world smart home environments.
+    \texttt{dimmable\_light} and \texttt{fan} device types for the primary validation path,
+    while the repository also contains a \texttt{motion\_sensor} firmware path for extended
+    sensor-oriented testing using the Espressif IoT Development Framework (ESP-IDF).
 \end{enumerate}
 
 \subsection{Objectives}
@@ -104,13 +104,15 @@ This project covers the design, implementation, and evaluation of the
 Electromation hub within the following scope:
 
 \begin{itemize}
-    \item \textbf{Included}: Matter Light (dimmable + RGB color), Matter Fan
+    \item \textbf{Included (Core validated scope)}: Matter Light (dimmable), Matter Fan
     (multi-speed), user authentication, room management, notification system,
-    real-time WebSocket updates, a custom ESP32 testing harness for performance evaluation,
-    a robust Automation Engine for scheduling device states, and support for
-    extended Matter clusters (DoorLock, WindowCovering, BooleanState).
+    real-time WebSocket updates, and a custom ESP32 testing harness for performance evaluation.
+    \item \textbf{Included (Implemented, with supplemental validation)}: A schedule-based
+    automation engine, device-level automation UI, and support paths for extended Matter clusters
+    and device categories including \texttt{DoorLock}, \texttt{WindowCovering},
+    \texttt{BooleanState}, and sensor ingestion flows.
     \item \textbf{Excluded (Future Scope)}: Mobile application, Zigbee/Z-Wave
-    bridge, AI-driven automation, energy monitoring dashboard, and Thermostat.
+    bridge, event-driven automation logic, AI-driven automation, optional remote cloud synchronization, energy monitoring dashboard, and Thermostat.
 \end{itemize}
 
 \subsection{Organization of the Report}

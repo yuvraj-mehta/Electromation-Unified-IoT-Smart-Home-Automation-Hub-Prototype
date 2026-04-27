@@ -19,11 +19,8 @@ Electromation follows a three-tier, local-network architecture with no cloud dep
 
 \begin{figure}[H]
     \centering
-    % Architecture diagram placeholder — replace with actual image
-    \fbox{\parbox{0.85\textwidth}{\centering\vspace{4cm}
-        \textit{[System Architecture Diagram --- see \texttt{images/system-arch.png}]}
-    \vspace{4cm}}}
-    \caption{High-level three-tier architecture of the Electromation Smart Home Hub.}
+    \input{diagrams/component.tex}
+    \caption{Rendered component view of the three-tier Electromation architecture.}
     \label{fig:arch}
 \end{figure}
 
@@ -37,17 +34,17 @@ Electromation follows a three-tier, local-network architecture with no cloud dep
 \hline
 \textbf{Component} & \textbf{Technology} & \textbf{Version / Notes} \\
 \hline\hline
-Frontend Framework  & React + Vite         & React 19, Vite 8, TypeScript 5 \\
+Frontend Framework  & React + Vite         & React 19.2, Vite 8.0, TypeScript 5.9 \\
 State Management    & Redux Toolkit        & \texttt{createAsyncThunk} + native \texttt{fetch} \\
 UI Animation        & Framer Motion        & Gesture-aware transitions \\
 HTTP Client         & Native Fetch API     & Token injected per-request via Redux thunks \\
-Backend Runtime     & Node.js              & v20+ (LTS recommended) \\
-Backend Framework   & Express.js           & v4, modular router structure \\
-Matter SDK          & matter.js            & CSA-compliant, embedded in server \\
+Backend Runtime     & Node.js              & \texttt{engines.node >= 20.0.0} \\
+Backend Framework   & Express.js           & v4.18.x, modular router structure \\
+Matter SDK          & \texttt{@project-chip/matter.js} & v0.11.x, embedded in server \\
 Database            & SQLite               & via \texttt{better-sqlite3} \\
 Authentication      & JSON Web Tokens      & Access: 15 min; Refresh: 365 days \\
-Real-Time Transport & WebSocket            & Native \texttt{ws} library \\
-Testing Firmware SDK & ESP-IDF              & v5.x, Matter SDK embedded \\
+Real-Time Transport & WebSocket            & Native \texttt{ws} 8.x library \\
+Testing Firmware SDK & ESP-IDF / ESP-Matter & v5.x firmware build path in \texttt{esp-firmware} \\
 Testing Hardware    & ESP32 DevKit         & Dual-core, Wi-Fi + BLE \\
 \hline
 \end{tabular}
@@ -99,7 +96,7 @@ The system uses SQLite for all persistent state. The schema consists of eight ta
 \subsection{API Design}
 \label{subsec:api}
 The server exposes a versioned REST API at \texttt{/api/v1/}. All endpoints except
-\texttt{/auth/login} and \texttt{/auth/signup} require a valid Bearer JWT.
+\texttt{/api/v1/auth/login} and \texttt{/api/v1/auth/signup} require a valid Bearer JWT.
 
 \begin{table}[H]
 \centering
@@ -109,15 +106,16 @@ The server exposes a versioned REST API at \texttt{/api/v1/}. All endpoints exce
 \hline
 \textbf{Method + Path} & \textbf{Description} & \textbf{Auth} \\
 \hline\hline
-\texttt{POST /auth/signup}                                    & Create new user account        & No  \\
-\texttt{POST /auth/login}                                     & Get access + refresh tokens    & No  \\
-\texttt{POST /auth/token}                                     & Rotate access token            & No  \\
-\texttt{GET  /devices}                                        & List commissioned devices      & Yes \\
+\texttt{POST /api/v1/auth/signup}                             & Create new user account        & No  \\
+\texttt{POST /api/v1/auth/login}                              & Get access + refresh tokens    & No  \\
+\texttt{POST /api/v1/auth/token}                              & Rotate access token            & No  \\
+\texttt{GET  /api/v1/devices}                                 & List commissioned devices      & Yes \\
 \texttt{POST /api/v1/matter/commission}                       & Commission a new Matter device & Yes \\
-\texttt{POST /devices/:id/features/:featureId/value}          & Set a device feature value     & Yes \\
-\texttt{GET  /rooms}                                  & List rooms for current user & Yes \\
-\texttt{POST /rooms}                                  & Create a room             & Yes \\
-\texttt{GET  /notifications}                          & Fetch notification history & Yes \\
+\texttt{POST /api/v1/devices/:id/features/:featureId/value}   & Set a device feature value     & Yes \\
+\texttt{GET  /api/v1/rooms}                                   & List rooms for current user    & Yes \\
+\texttt{POST /api/v1/rooms}                                   & Create a room                  & Yes \\
+\texttt{GET  /api/v1/notifications}                           & Fetch notification history     & Yes \\
+\texttt{GET  /api/v1/automations}                             & List saved schedules           & Yes \\
 \hline
 \end{tabular}
 \end{table}

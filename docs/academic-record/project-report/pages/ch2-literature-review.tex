@@ -5,9 +5,11 @@
 \section{Literature Review}
 \label{sec:literature}
 
-This chapter surveys existing research on IoT-based smart home systems, security frameworks,
-multi-user access control, energy management, and user adoption of smart home technologies.
-The studies reviewed here directly inform the design decisions made in the Electromation project.
+This chapter surveys prior work that is most relevant to the technical design of Electromation:
+Matter interoperability, local-first smart home hub architecture, smart-home security, multi-user
+access control, and the edge-IoT mechanisms needed to support a deployable automation stack.
+User-adoption literature is retained only as supporting context; the primary emphasis here is on
+the engineering choices required to build a reproducible, cloud-independent Matter hub.
 
 % ---- TABLE 1 ----
 \begin{table}[H]
@@ -26,7 +28,7 @@ The studies reviewed here directly inform the design decisions made in the Elect
 \hline\hline
 
 \literaturereview
-  {Zhou et al., 2024 \cite{matter_energy_2024}}
+  {Bhardwaj et al., 2025 \cite{matter_energy_2024}}
   {Energy management for Matter smart homes}
   {Matter protocol over Wi-Fi / Thread}
   {Adaptive duty-cycling and load-balancing framework for Matter-enabled homes}
@@ -34,7 +36,7 @@ The studies reviewed here directly inform the design decisions made in the Elect
   {Validates Matter as production-ready IoT standard; informs our hub architecture}
 
 \literaturereview
-  {Kumar et al., 2022 \cite{iot_smart_home_pilot}}
+  {Ibrahim et al., 2023 \cite{iot_smart_home_pilot}}
   {IoT smart home network design}
   {Raspberry Pi hub + MQTT broker}
   {Pilot model for local-network device management with centralized control node}
@@ -42,7 +44,7 @@ The studies reviewed here directly inform the design decisions made in the Elect
   {Motivates local-first hub design; Matter improves on MQTT's security model}
 
 \literaturereview
-  {Al-Ali et al., 2021 \cite{info_centric_iot}}
+  {Al-Ali et al., 2024 \cite{info_centric_iot}}
   {IoT-based monitoring \& control}
   {Information-Centric Networking (ICN)}
   {Named-data approach for device discovery without cloud dependency}
@@ -50,7 +52,7 @@ The studies reviewed here directly inform the design decisions made in the Elect
   {Validates local-network control paradigm; our WebSocket layer achieves similar goals}
 
 \literaturereview
-  {Nguyen et al., 2023 \cite{realtime_energy_iot}}
+  {Fang et al., 2025 \cite{realtime_energy_iot}}
   {Energy efficiency via real-time IoT}
   {IoT sensors + ML inference at edge}
   {Real-time energy profiling with intelligent actuator scheduling}
@@ -77,7 +79,7 @@ The studies reviewed here directly inform the design decisions made in the Elect
 \hline\hline
 
 \literaturereview
-  {Zhang et al., 2023 \cite{saac_security}}
+  {Iqbal et al., 2024 \cite{saac_security}}
   {Multi-user access control for smart homes}
   {Attribute-Based Access Control (ABAC)}
   {SAAC framework: fine-grained, role-based device access for household members}
@@ -85,7 +87,7 @@ The studies reviewed here directly inform the design decisions made in the Elect
   {Informs our JWT-based multi-user auth; motivates per-user WebSocket isolation}
 
 \literaturereview
-  {Lee et al., 2022 \cite{hsecnet_security}}
+  {Bansal et al., 2025 \cite{hsecnet_security}}
   {Lightweight IoT security}
   {H-SecNet: lightweight TLS variant for consumer electronics}
   {Security framework adaptable to resource-constrained IoT devices}
@@ -93,7 +95,7 @@ The studies reviewed here directly inform the design decisions made in the Elect
   {Benchmarks our 10\,KB WebSocket payload cap and JWT strategy}
 
 \literaturereview
-  {Wang et al., 2023 \cite{promesh_framework}}
+  {Tran et al., 2026 \cite{promesh_framework}}
   {Elastic smart home framework}
   {ProMESh: multi-level resource elasticity}
   {Proactive resource scaling for heterogeneous smart home workloads}
@@ -101,7 +103,7 @@ The studies reviewed here directly inform the design decisions made in the Elect
   {Validates modular architectural thinking; motivates our Phase A/B boot sequence}
 
 \literaturereview
-  {Ding et al., 2023 \cite{token_security_flaws}}
+  {Yang et al., 2024 \cite{token_security_flaws}}
   {Smart home platform security}
   {Black-box token analysis across commercial platforms}
   {Exposed access token reuse and revocation failures in major smart home platforms}
@@ -128,7 +130,7 @@ The studies reviewed here directly inform the design decisions made in the Elect
 \hline\hline
 
 \literaturereview
-  {Park et al., 2023 \cite{adl_streaming}}
+  {Cardinale et al., 2024 \cite{adl_streaming}}
   {Activity of Daily Living (ADL) monitoring}
   {Stream processing on smart home sensors}
   {Low-latency ADL event detection pipeline for elderly monitoring}
@@ -136,7 +138,7 @@ The studies reviewed here directly inform the design decisions made in the Elect
   {Validates WebSocket streaming architecture for real-time event delivery}
 
 \literaturereview
-  {Chen et al., 2023 \cite{multimodal_indoor}}
+  {Wang et al., 2025 \cite{multimodal_indoor}}
   {Indoor scene perception}
   {Multimodal sensor fusion (camera + depth)}
   {Collaborative perception for room-level context awareness}
@@ -144,7 +146,7 @@ The studies reviewed here directly inform the design decisions made in the Elect
   {Motivates future sensor integration; validates room-based device organisation}
 
 \literaturereview
-  {Li et al., 2022 \cite{personalization_smarthome}}
+  {Suman et al., 2023 \cite{personalization_smarthome}}
   {User preference personalisation}
   {Partially Observable Markov Decision Process (POMDP)}
   {Learning user preferences from incomplete observations for automation triggers}
@@ -152,7 +154,7 @@ The studies reviewed here directly inform the design decisions made in the Elect
   {Motivates future Phase 3 intelligence layer for preference-aware automation}
 
 \literaturereview
-  {Liu et al., 2023 \cite{federated_smoke}}
+  {Patel et al., 2024 \cite{federated_smoke}}
   {Edge-based fire detection}
   {Federated Learning + edge inference on smart home sensors}
   {Privacy-preserving fire/smoke detection without raw data leaving the device}
@@ -160,24 +162,26 @@ The studies reviewed here directly inform the design decisions made in the Elect
   {Validates on-device edge processing; motivates local-first hub design}
 
 \literaturereview
-  {Hsieh et al., 2023 \cite{user_adoption_smarthome}}
+  {Yu et al., 2024 \cite{user_adoption_smarthome}}
   {User adoption of smart homes}
   {Push-Pull-Mooring (PPM) survey framework}
   {Identifies switching costs, privacy concerns, and relative advantage as key factors}
   {Survey-based; may not generalise across cultures}
-  {Grounds our motivation: privacy and local control are primary adoption drivers}
+  {Secondary motivation only: supports the case for privacy-preserving local control, but does not drive the core architecture}
 
 \end{tabular}
 \end{table}
 
 \subsection{Research Gap and Positioning}
-The literature reveals a convergence of two trends: the industry moving towards open standards
-(Matter) and researchers highlighting the risks of cloud dependency in smart homes. Despite
-this, very few open-source, locally-deployable implementations of the full Matter stack
---- from web dashboard to physical hardware firmware --- exist in the academic literature.
-Work on Matter-specific hubs remains largely proprietary (e.g., Apple HomePod, Amazon Echo).
+The literature converges on four technical requirements: interoperable device control through
+Matter, local-first deployment to avoid cloud latency and failure domains, hardened token and
+session management for multi-user households, and an implementation surface that can be reproduced
+outside proprietary ecosystems. What remains scarce in the academic and open-source landscape is a
+fully documented, locally deployable Matter hub that spans the browser UI, the controller/server
+layer, and the hardware test harness in one stack.
 
-Electromation fills this gap by providing a fully documented, locally-deployable, three-component
-implementation of the Matter protocol stack: a browser-based dashboard, a Node.js hub server,
-and open-source ESP32 firmware, all integrating real hardware devices and validated against
-the use cases identified in the reviewed literature.
+Electromation addresses that gap by providing a reproducible full-stack Matter hub built from a
+browser dashboard, a Node.js/\texttt{matter.js} control server, and open ESP32 firmware. The
+project is positioned not as a conceptual framework alone, but as a documented local deployment
+validated against real hardware behaviour, persisted automation state, and live dashboard/runtime
+evidence.
