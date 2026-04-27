@@ -1,7 +1,7 @@
 % ============================================================
 % diagrams/class.tex — Class Diagram (Server Service Layer)
 % ============================================================
-\usetikzlibrary{shapes.geometric, arrows.meta, positioning}
+
 
 \begin{tikzpicture}[
   class/.style={draw, rectangle, minimum width=4cm, fill=blue!10,
@@ -39,7 +39,7 @@
 \node[class] (matter_title) at (12, 0) {\textbf{MatterController}};
 \node[class, below=-\pgflinewidth of matter_title, minimum height=2.6cm, fill=white,
       align=left, text width=4.2cm] (matter_attrs)
-  {+ initMatter()\\+ commissionDevice(code)\\+ setPower(nodeId, on)\\+ setMatterBrightness(id, l)\\+ setMatterColor(id, h, s)\\+ setFanSpeed(id, preset)};
+  {+ initMatter()\\+ commissionDevice(code)\\+ setMatterPower(nodeId, on)\\+ setMatterBrightness(id, l)\\+ setMatterColor(id, h, s)\\+ setMatterFanSpeed(id, preset)};
 
 % ---- WebSocketGateway ----
 \node[class] (ws_title)    at (12, -4) {\textbf{WebSocketGateway}};

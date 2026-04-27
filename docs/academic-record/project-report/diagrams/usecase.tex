@@ -2,13 +2,12 @@
 % diagrams/usecase.tex — Use Case Diagram
 % Uses TikZ to render a UML-style Use Case diagram
 % ============================================================
-\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds}
 
 \begin{tikzpicture}[
   actor/.style={draw, rectangle, rounded corners, minimum width=2cm, minimum height=0.7cm,
-                text centered, font=\small},
+                align=center, font=\small},
   usecase/.style={draw, ellipse, minimum width=3.2cm, minimum height=0.8cm,
-                  text centered, font=\small},
+                  align=center, font=\small},
   system/.style={draw, rectangle, dashed, inner sep=0.6cm, rounded corners},
   arr/.style={->, >=Latex, thin},
   scale=0.88, transform shape

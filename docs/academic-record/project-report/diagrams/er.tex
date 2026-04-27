@@ -1,15 +1,15 @@
 % ============================================================
 % diagrams/er.tex — Entity-Relationship Diagram (SQLite Schema)
 % ============================================================
-\usetikzlibrary{shapes.geometric, arrows.meta, positioning}
+
 
 \begin{tikzpicture}[
   entity/.style={draw, rectangle, minimum width=3.5cm, minimum height=0.8cm,
-                 text centered, font=\small\bfseries, fill=blue!10},
+                 align=center, font=\small\bfseries, fill=blue!10},
   attr/.style={draw, rectangle, rounded corners, minimum width=3cm, minimum height=0.6cm,
-               text centered, font=\footnotesize, fill=gray!10},
+               align=center, font=\footnotesize, fill=gray!10},
   rel/.style={draw, diamond, minimum width=1.2cm, minimum height=0.8cm,
-              text centered, font=\footnotesize, fill=yellow!20},
+              align=center, font=\footnotesize, fill=yellow!20},
   arr/.style={->, >=Latex, thin},
   line/.style={thin},
   scale=0.9, transform shape

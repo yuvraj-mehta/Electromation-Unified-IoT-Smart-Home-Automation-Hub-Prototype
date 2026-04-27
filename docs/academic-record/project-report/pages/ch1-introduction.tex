@@ -58,15 +58,12 @@ and researchers:
     \cite{token_security_flaws}, motivating the need for a well-designed
     authentication layer even in local systems.
 
-    \item \textbf{Hardware gap}: Developing Matter-compatible firmware for
-    low-cost ESP32 microcontrollers requires navigating the complex ESP-IDF
-    toolchain and Matter SDK, with limited beginner-friendly resources.
+    \item \textbf{Testing environment}: Properly evaluating a local-first Matter hub requires functional hardware devices, which are often expensive or locked to commercial ecosystems, necessitating custom testing harnesses.
 \end{itemize}
 
 \subsection{Project Overview}
 \textbf{Electromation} is a local-first, open-source smart home automation hub
-designed and implemented as a B.Tech. minor project. The system consists of three
-tightly coupled components:
+designed and implemented as a B.Tech. minor project. The core system consists of two tightly coupled components, evaluated using a custom hardware harness:
 
 \begin{enumerate}
     \item \textbf{Electromation Dashboard} (\texttt{electromation-dashboard}):
@@ -80,11 +77,10 @@ tightly coupled components:
     state in a SQLite database, and serves a JWT-authenticated REST API with
     a WebSocket gateway for live event broadcasting.
 
-    \item \textbf{ESP32 Firmware} (\texttt{esp-firmware}): Matter-compliant
-    device firmware for the ESP32 microcontroller, implementing the
-    \texttt{dimmable\_light} (OnOff + LevelControl + ColorControl) and
-    \texttt{fan} (OnOff + FanControl) device types using the Espressif
-    IoT Development Framework (ESP-IDF) and the official Matter\,SDK.
+    \item \textbf{ESP32 Testing Harness} (\texttt{esp-firmware}): Matter-compliant
+    device firmware built specifically to test the hub's performance properly. It implements the
+    \texttt{dimmable\_light} and \texttt{fan} device types using the Espressif
+    IoT Development Framework (ESP-IDF) to simulate real-world smart home environments.
 \end{enumerate}
 
 \subsection{Objectives}
@@ -98,8 +94,7 @@ The specific objectives of this project are:
     \item Provide real-time device state monitoring using WebSocket technology.
     \item Implement a secure multi-user authentication system using JSON Web
     Tokens (JWT) with short-lived access tokens and refresh token rotation.
-    \item Develop and flash Matter-compliant firmware on ESP32
-    microcontrollers for smart light and fan control.
+    \item Develop a custom ESP32 firmware testing harness to properly evaluate the hub's performance under realistic smart home conditions.
     \item Design a modular, extensible architecture that can accommodate
     additional Matter device types in future iterations.
 \end{enumerate}
@@ -111,10 +106,11 @@ Electromation hub within the following scope:
 \begin{itemize}
     \item \textbf{Included}: Matter Light (dimmable + RGB color), Matter Fan
     (multi-speed), user authentication, room management, notification system,
-    real-time WebSocket updates, and ESP32 firmware for both device types.
+    real-time WebSocket updates, a custom ESP32 testing harness for performance evaluation,
+    a robust Automation Engine for scheduling device states, and support for
+    extended Matter clusters (DoorLock, WindowCovering, BooleanState).
     \item \textbf{Excluded (Future Scope)}: Mobile application, Zigbee/Z-Wave
-    bridge, AI-driven automation, energy monitoring dashboard, and additional
-    Matter cluster types (DoorLock, WindowCovering, Thermostat).
+    bridge, AI-driven automation, energy monitoring dashboard, and Thermostat.
 \end{itemize}
 
 \subsection{Organization of the Report}

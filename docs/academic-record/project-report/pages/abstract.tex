@@ -21,7 +21,7 @@ failures. \\
 This project, \textbf{Electromation}, addresses these challenges by designing and implementing a
 \textbf{local-first, unified smart home automation hub} built on the \textbf{Matter protocol} ---
 an open, royalty-free connectivity standard backed by the Connectivity Standards Alliance (CSA),
-Apple, Google, and Amazon. The system is composed of three tightly integrated components: \\
+Apple, Google, and Amazon. The core project focuses on two tightly integrated components, accompanied by a custom testing harness: \\
 
 \begin{enumerate}
     \item \textbf{Electromation Dashboard} --- A web-based control interface built with React,
@@ -34,9 +34,8 @@ Apple, Google, and Amazon. The system is composed of three tightly integrated co
     SQLite database, and exposes a secure JWT-authenticated REST API with a WebSocket gateway
     for event broadcasting.
 
-    \item \textbf{ESP32 Firmware} --- Matter-compliant firmware for ESP32 microcontrollers,
-    implementing the \texttt{dimmable\_light} and \texttt{fan} device types using the ESP-IDF
-    framework and the official Matter SDK.
+    \item \textbf{ESP32 Testing Harness} --- Matter-compliant firmware for ESP32 microcontrollers,
+    built specifically to properly test and evaluate the hub's performance, implementing the \texttt{dimmable\_light} and \texttt{fan} device types using the ESP-IDF framework.
 \end{enumerate}
 
 The system achieves local network control with no cloud dependency, hardware device discovery

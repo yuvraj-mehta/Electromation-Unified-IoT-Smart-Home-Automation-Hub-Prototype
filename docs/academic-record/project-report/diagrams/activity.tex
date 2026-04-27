@@ -2,16 +2,16 @@
 % diagrams/activity.tex — Activity Diagram
 % User Authentication and Device Control Workflow
 % ============================================================
-\usetikzlibrary{shapes.geometric, arrows.meta, positioning}
+
 
 \begin{tikzpicture}[
   start/.style={draw, circle, fill=black, minimum size=0.5cm},
   end/.style={draw, circle, fill=black, minimum size=0.5cm,
               double, double distance=2pt},
   action/.style={draw, rectangle, rounded corners, minimum width=4cm,
-                 minimum height=0.7cm, text centered, font=\small, fill=blue!10},
+                 minimum height=0.7cm, align=center, font=\small, fill=blue!10},
   decision/.style={draw, diamond, aspect=2.5, minimum width=3cm,
-                   minimum height=0.8cm, text centered, font=\small, fill=yellow!20},
+                   minimum height=0.8cm, align=center, font=\small, fill=yellow!20},
   arr/.style={->, >=Latex, thin},
   scale=0.85, transform shape,
   node distance=0.9cm
@@ -31,7 +31,7 @@
 \node[action]   (seldev) [below=of dash]   {Select Device};
 \node[action]   (interact) [below=of seldev]{Interact (toggle/dial/color)};
 \node[action]   (optim)  [below=of interact]{Optimistic UI update};
-\node[action]   (patch)  [below=of optim]  {PATCH /devices/:id/features/:fid};
+\node[action]   (patch)  [below=of optim]  {POST /devices/:id/features/:featureId};
 \node[action]   (matter) [below=of patch]  {MatterController sends cluster command};
 \node[action]   (ws)     [below=of matter] {WebSocket broadcasts state change};
 \node[action]   (refresh)[below=of ws]     {Redux store updated; UI confirmed};

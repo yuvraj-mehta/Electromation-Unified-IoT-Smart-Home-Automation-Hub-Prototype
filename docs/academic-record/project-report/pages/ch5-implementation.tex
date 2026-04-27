@@ -5,8 +5,7 @@
 \section{Implementation}
 \label{sec:implementation}
 
-This chapter describes the implementation of each of the three Electromation components:
-the web dashboard, the hub server, and the ESP32 firmware.
+This chapter describes the implementation of the Electromation dashboard, the hub server, and the custom ESP32 testing harness used for performance evaluation.
 
 % ============================================================
 \subsection{Frontend — Electromation Dashboard}
@@ -56,14 +55,14 @@ The Redux store is divided into seven slices:
 \subsubsection{Project Structure}
 \begin{verbatim}
 electromation-server/
-├── src/
-│   ├── api/             Route handlers and controllers
-│   ├── services/        Business logic (User, Device, Room, Notification, Automation)
-│   ├── matter/          Matter SDK wrapper (matterController.js)
-│   ├── config/          Database singleton and sensor DB
-│   ├── db/              SQLite schema migrations
-│   ├── websocket/       Gateway management, sendToUser()
-│   └── server.js        Express app entry point + boot sequence
+|-- src/
+|   |-- api/             Route handlers and controllers
+|   |-- services/        Business logic (User, Device, Room, Notification, Automation)
+|   |-- matter/          Matter SDK wrapper (matterController.js)
+|   |-- config/          Database singleton and sensor DB
+|   |-- db/              SQLite schema migrations
+|   |-- websocket/       Gateway management, sendToUser()
+|   \-- server.js        Express app entry point + boot sequence
 \end{verbatim}
 
 \subsubsection{Matter SDK Integration}
@@ -82,7 +81,7 @@ the following surface to the rest of the server:
 \end{itemize}
 
 \subsubsection{Parallel Boot Sequence (Code Outline)}
-\begin{lstlisting}[language=JavaScript, caption=Phase A/B Boot in server.js]
+\begin{lstlisting}[caption=Phase A/B Boot in server.js]
 // Phase A: Express + WebSocket start immediately
 const server = app.listen(PORT, () => {
   console.log(`API ready on :${PORT}`);
@@ -123,11 +122,11 @@ event, and the dashboard updates the schedule's \texttt{last\_fired\_at} timesta
 in real time.
 
 % ============================================================
-\subsection{ESP32 Firmware}
+\subsection{Custom ESP32 Testing Harness}
 % ============================================================
 
 \subsubsection{Development Environment}
-Firmware is developed using:
+The testing harness firmware is developed using:
 \begin{itemize}
     \item \textbf{ESP-IDF v5.x}: The official Espressif IoT Development Framework.
     \item \textbf{Matter SDK}: The official CSA Matter SDK, integrated as a component

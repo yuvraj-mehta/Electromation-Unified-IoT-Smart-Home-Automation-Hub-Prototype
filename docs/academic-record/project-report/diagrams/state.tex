@@ -1,14 +1,14 @@
 % ============================================================
 % diagrams/state.tex — Device Lifecycle State Diagram
 % ============================================================
-\usetikzlibrary{automata, arrows.meta, positioning}
+
 
 \begin{tikzpicture}[
   ->, >=Latex,
   shorten >=1pt,
   auto,
   node distance=4cm,
-  state/.style={draw, circle, minimum size=2.2cm, text centered,
+  state/.style={draw, circle, minimum size=2.2cm, align=center,
                 font=\small, fill=blue!10},
   initial state/.style={state, fill=green!15},
   final state/.style={state, fill=red!15, double},

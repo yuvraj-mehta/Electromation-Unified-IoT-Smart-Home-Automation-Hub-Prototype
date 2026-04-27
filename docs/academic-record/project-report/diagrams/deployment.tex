@@ -2,15 +2,15 @@
 % diagrams/deployment.tex — Deployment Diagram
 % Physical nodes and communication channels
 % ============================================================
-\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds}
+
 
 \begin{tikzpicture}[
   node3d/.style={draw, rectangle, minimum width=4.5cm, minimum height=1cm,
-                 text centered, font=\small\bfseries, fill=orange!20, rounded corners=2pt},
+                 align=center, font=\small\bfseries, fill=orange!20, rounded corners=2pt},
   artifact/.style={draw, rectangle, minimum width=3.8cm, minimum height=0.7cm,
-                   text centered, font=\footnotesize, fill=white},
+                   align=center, font=\footnotesize, fill=white},
   channel/.style={->, >=Latex, thick},
-  label/.style={font=\scriptsize, sloped, above},
+  label/.style={font=\scriptsize, sloped, above, align=center},
   scale=0.9, transform shape
 ]
 
@@ -23,10 +23,10 @@
 \node[artifact] (sqlite_art) [below=0.8cm of hub] {SQLite DB (matter.db)};
 
 \node[node3d] (esp_light) at (14, 1.5) {ESP32 DevKit \#1\\{\footnotesize Dimmable Light}};
-\node[artifact] (light_fw) [below=0.3cm of esp_light] {dimmable\_light firmware};
+\node[artifact] (light_fw) [below=0.3cm of esp_light] {dimmable\_light test harness};
 
 \node[node3d] (esp_fan) at (14, -1.5) {ESP32 DevKit \#2\\{\footnotesize Fan Controller}};
-\node[artifact] (fan_fw) [below=0.3cm of esp_fan] {fan firmware};
+\node[artifact] (fan_fw) [below=0.3cm of esp_fan] {fan test harness};
 
 % ---- Communication channels ----
 \draw[channel] (browser) -- node[label]{HTTP REST + WebSocket\\(TCP/IP, LAN Wi-Fi)} (hub);

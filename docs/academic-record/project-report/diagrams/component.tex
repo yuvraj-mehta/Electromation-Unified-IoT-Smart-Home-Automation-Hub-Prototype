@@ -2,22 +2,22 @@
 % diagrams/component.tex — Component Diagram
 % Three-component Electromation system with interfaces
 % ============================================================
-\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds}
+
 
 \begin{tikzpicture}[
   comp/.style={draw, rectangle, rounded corners=4pt, minimum width=4cm,
-               minimum height=1.2cm, text centered, font=\small\bfseries, fill=blue!15},
+               minimum height=1.2cm, align=center, font=\small\bfseries, fill=blue!15},
   iface/.style={draw, circle, minimum size=0.5cm, fill=white, font=\scriptsize},
   pkg/.style={draw, rectangle, dashed, rounded corners, inner sep=0.8cm},
   arr/.style={->, >=Latex, thin},
-  label/.style={font=\scriptsize, text centered},
+  label/.style={font=\scriptsize, align=center},
   scale=0.9, transform shape
 ]
 
 % ---- Components ----
 \node[comp] (dashboard) at (0, 0)     {electromation-dashboard\\{\footnotesize React / Redux / Axios}};
 \node[comp] (server)    at (6, 0)     {electromation-server\\{\footnotesize Node.js / Express / matter.js}};
-\node[comp] (firmware)  at (12, 0)    {esp-firmware\\{\footnotesize ESP32 / ESP-IDF / Matter SDK}};
+\node[comp] (firmware)  at (12, 0)    {esp-testing-harness\\{\footnotesize ESP32 / ESP-IDF / Matter SDK}};
 
 % ---- Sub-modules ----
 \node[comp, minimum width=3cm, fill=blue!8] (redux) at (-1.5, -2.5)  {Redux Store};

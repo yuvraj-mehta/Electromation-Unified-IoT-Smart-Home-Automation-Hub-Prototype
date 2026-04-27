@@ -19,8 +19,8 @@ The following objectives, as defined in Chapter 1, have been fully achieved:
     Matter devices over a local Wi-Fi network using the \texttt{matter.js} SDK.
     \item \textbf{Unified Web Dashboard}: The React+Redux dashboard provides a single interface
     for all commissioned devices, with real-time state synchronization via WebSocket.
-    \item \textbf{Physical Device Firmware}: Matter-compliant firmware for both a dimmable light
-    and a speed-controlled fan has been developed and validated on ESP32 hardware.
+    \item \textbf{Custom Testing Harness}: Matter-compliant ESP32 firmware for both a dimmable light
+    and a speed-controlled fan was successfully developed as a custom testing harness to rigorously validate the hub's performance.
     \item \textbf{Secure Multi-User Authentication}: JWT-based access control with 15-minute
     token expiry, refresh token rotation, and per-user WebSocket isolation has been implemented.
     \item \textbf{Real-Time Updates}: Sub-50\,ms optimistic updates with WebSocket loopback
@@ -33,8 +33,8 @@ The following objectives, as defined in Chapter 1, have been fully achieved:
 The key technical contributions of this project are:
 
 \begin{itemize}
-    \item \textbf{Full-Stack Matter Implementation}: End-to-end integration of the Matter
-    protocol, from ESP32 firmware flashing through to browser-based UI control.
+    \item \textbf{Full-Stack Matter Validation}: End-to-end integration of the Matter
+    protocol, successfully evaluated from a custom ESP32 testing harness through to browser-based UI control.
     \item \textbf{Parallel Boot Architecture}: A novel Phase A/B boot sequence that keeps the
     Express API available immediately while the Matter SDK initialises in the background,
     accompanied by a readiness middleware layer.
@@ -47,27 +47,29 @@ The key technical contributions of this project are:
 \end{itemize}
 
 \subsection{Future Scope}
-The current implementation covers Phase 1 (Foundation) and Phase 2 (Hardware \& Hardening) of
-the planned project roadmap. The following phases represent the natural extensions of this work:
+The current implementation covers the foundational framework, automation engine, and hardware integration.
+The following represent the natural extensions of this work, deeply informed by our literature review:
 
-\subsubsection{Phase 3 — Intelligence Layer}
+\subsubsection{Intelligence Layer Upgrades}
 \begin{itemize}
-    \item \textbf{Automation Rules Engine}: Allow users to define time-based or sensor-triggered
-    automation rules (e.g., ``Turn on fan when temperature exceeds 28\,$^\circ$C'').
     \item \textbf{Energy Monitoring}: Integrate power consumption data from smart plugs and
     provide per-device energy usage analytics \cite{realtime_energy_iot}.
     \item \textbf{Preference Learning}: Implement a lightweight POMDP-based model to learn
     user automation preferences from usage history \cite{personalization_smarthome}.
+    \item \textbf{Activity Monitoring}: Track Activities of Daily Living (ADL) through sensor data streams
+    to detect behavioral anomalies, especially useful for elderly care \cite{adl_streaming}.
+    \item \textbf{Multimodal Perception}: Combine data across diverse sensor types (e.g., illuminance and occupancy)
+    to establish highly accurate environmental context \cite{multimodal_indoor}.
 \end{itemize}
 
-\subsubsection{Phase 4 — Platform Expansion}
+\subsubsection{Security \& Platform Expansion}
 \begin{itemize}
+    \item \textbf{Role-Based Access Control}: Extend the current JWT architecture into a full Secure Access
+    Control framework supporting isolated multi-user permissions (e.g., Admin vs. Guest) \cite{saac_security}.
+    \item \textbf{Elastic Containerization}: Adopt a proactive multi-level elastic framework to dynamically allocate
+    system resources based on real-time load \cite{promesh_framework}.
     \item \textbf{Mobile Application}: A React Native companion app providing the same device
     control capabilities on iOS and Android.
-    \item \textbf{Additional Matter Clusters}: Support for \texttt{DoorLock},
-    \texttt{WindowCovering}, and \texttt{Thermostat} device types.
-    \item \textbf{Voice Integration}: Local-network voice control via a privacy-preserving
-    on-device speech recognition module.
 \end{itemize}
 
 \subsubsection{Phase 5 — Ecosystem Expansion}

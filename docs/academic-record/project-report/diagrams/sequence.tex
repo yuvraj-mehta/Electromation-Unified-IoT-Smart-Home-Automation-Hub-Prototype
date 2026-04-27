@@ -3,12 +3,11 @@
 % "User toggles a Matter Light"
 % Uses TikZ manual sequence diagram style
 % ============================================================
-\usetikzlibrary{arrows.meta, positioning}
 
 \begin{tikzpicture}[
   lifeline/.style={draw, thin, dashed},
   box/.style={draw, rectangle, fill=white, minimum width=2.2cm, minimum height=0.6cm,
-              text centered, font=\footnotesize},
+              align=center, font=\footnotesize},
   msg/.style={->, >=Latex, thin},
   scale=0.82, transform shape
 ]
@@ -32,13 +31,13 @@
 
 % --- Messages ---
 \draw[msg] (0,-1)  -- node[above,font=\scriptsize]{1. Click toggle / drag dial} (3,-1);
-\draw[msg] (3,-2)  -- node[above,font=\scriptsize]{2. PATCH /devices/:id/features/:fid} (6,-2);
+\draw[msg] (3,-2)  -- node[above,font=\scriptsize]{2. POST /devices/:id/features/:featureId} (6,-2);
 \draw[msg] (6,-3)  -- node[above,font=\scriptsize]{3. setFeatureValue()} (9,-3);
-\draw[msg] (9,-4)  -- node[above,font=\scriptsize]{4. matter.setPower() / setBrightness()} (12,-4);
+\draw[msg] (9,-4)  -- node[above,font=\scriptsize]{4. matter.setMatterPower() / setMatterBrightness()} (12,-4);
 \draw[msg] (12,-5) -- node[above,font=\scriptsize]{5. Matter cluster command (Wi-Fi)} (15,-5);
 \draw[msg] (15,-6) -- node[above,font=\scriptsize]{6. Attribute change report} (12,-6);
 \draw[msg] (12,-7) -- node[above,font=\scriptsize]{7. State update callback} (9,-7);
-\draw[msg] (9,-7.5) -- node[above,font=\scriptsize]{8. UPDATE device\_features (SQLite)} (9,-7.5);  % self
+\draw[msg] (9,-7.5) -- (9.5,-7.5) -- node[right,font=\scriptsize]{8. UPDATE device\_features (SQLite)} (9.5,-7.8) -- (9,-7.8);
 \draw[msg] (9,-8.5) -- node[above,font=\scriptsize]{9. broadcast DEVICE\_STATE\_CHANGED} (9,-9.5);
 \draw[msg] (9,-10.5) -- node[above,font=\scriptsize]{10. WS event to all user sessions} (3,-10.5);
 \draw[msg] (3,-11.5) -- node[above,font=\scriptsize]{11. dispatch Redux action → re-render} (0,-11.5);

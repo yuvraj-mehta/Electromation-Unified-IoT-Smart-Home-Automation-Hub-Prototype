@@ -2,17 +2,17 @@
 % diagrams/dfd-l1.tex — Data Flow Diagram Level 1
 % Internal data flows of the Electromation Hub
 % ============================================================
-\usetikzlibrary{shapes.geometric, arrows.meta, positioning}
+
 
 \begin{tikzpicture}[
   external/.style={draw, rectangle, minimum width=2.5cm, minimum height=0.9cm,
-                   text centered, font=\small, fill=gray!15},
-  process/.style={draw, circle, minimum size=2.2cm, text centered,
+                   align=center, font=\small, fill=gray!15},
+  process/.style={draw, circle, minimum size=2.2cm, align=center,
                   font=\footnotesize\bfseries, fill=blue!15},
   datastore/.style={draw, rectangle, minimum width=3.5cm, minimum height=0.65cm,
-                    text centered, font=\small, fill=green!15},
+                    align=center, font=\small, fill=green!15},
   arr/.style={->, >=Latex, thin},
-  lbl/.style={font=\scriptsize},
+  lbl/.style={font=\scriptsize, align=center},
   scale=0.85, transform shape
 ]
 

@@ -13,8 +13,8 @@ Electromation follows a three-tier, local-network architecture with no cloud dep
     network and communicates with the server via HTTP REST and WebSocket.
     \item \textbf{Tier 2 — Hub Layer}: The Node.js/Express server acts as the Matter controller,
     database manager, authentication gatekeeper, and WebSocket event broadcaster.
-    \item \textbf{Tier 3 — Device Layer}: ESP32 microcontrollers running Matter firmware
-    communicate with the hub over Wi-Fi using the Matter-over-IP stack.
+    \item \textbf{Tier 3 — Testing Device Layer}: ESP32 microcontrollers running custom testing firmware
+    communicate with the hub over Wi-Fi using the Matter-over-IP stack to simulate real devices.
 \end{enumerate}
 
 \begin{figure}[H]
@@ -47,8 +47,8 @@ Matter SDK          & matter.js            & CSA-compliant, embedded in server \
 Database            & SQLite               & via \texttt{better-sqlite3} \\
 Authentication      & JSON Web Tokens      & Access: 15 min; Refresh: 365 days \\
 Real-Time Transport & WebSocket            & Native \texttt{ws} library \\
-Firmware SDK        & ESP-IDF              & v5.x, Matter SDK embedded \\
-Firmware Hardware   & ESP32 DevKit         & Dual-core, Wi-Fi + BLE \\
+Testing Firmware SDK & ESP-IDF              & v5.x, Matter SDK embedded \\
+Testing Hardware    & ESP32 DevKit         & Dual-core, Wi-Fi + BLE \\
 \hline
 \end{tabular}
 \end{table}

@@ -1,17 +1,17 @@
 % ============================================================
 % diagrams/dfd-l0.tex — Data Flow Diagram Level 0 (Context Diagram)
 % ============================================================
-\usetikzlibrary{shapes.geometric, arrows.meta, positioning}
+
 
 \begin{tikzpicture}[
   external/.style={draw, rectangle, minimum width=3cm, minimum height=1cm,
-                   text centered, font=\small, fill=gray!15},
-  process/.style={draw, circle, minimum size=3.5cm, text centered,
+                   align=center, font=\small, fill=gray!15},
+  process/.style={draw, circle, minimum size=3.5cm, align=center,
                   font=\small\bfseries, fill=blue!15},
   datastore/.style={draw, rectangle, minimum width=3cm, minimum height=0.7cm,
-                    text centered, font=\small, fill=green!15},
+                    align=center, font=\small, fill=green!15},
   arr/.style={->, >=Latex, thin},
-  label/.style={font=\scriptsize, text centered},
+  label/.style={font=\scriptsize, align=center},
   scale=0.92, transform shape
 ]
 

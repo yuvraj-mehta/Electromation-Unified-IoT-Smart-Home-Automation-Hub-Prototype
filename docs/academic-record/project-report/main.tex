@@ -27,16 +27,16 @@
 \usepackage[colorlinks=true, allcolors=blue]{hyperref}
 \usepackage{xcolor}
 \usepackage{tikz}               % SE diagrams
-\usepackage{pgf-umlsd}          % sequence diagrams
-\usepackage{pgf-umlcd}          % class/ER diagrams
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds, automata, external}
+% \tikzexternalize % Enable TikZ caching to prevent Overleaf timeouts (Comment out for local compilation)
 \usepackage{float}
 \usepackage{caption}
 \usepackage{subcaption}
 \usepackage{setspace}
 
 % Bibliography
-\usepackage[backend=bibtex, style=numeric, sorting=none]{biblatex}
-\addbibresource{references.bib}
+% \usepackage[backend=biber, style=numeric, sorting=none]{biblatex}
+% \addbibresource{references.bib}
 
 % Code listing style
 \lstset{
@@ -141,6 +141,9 @@
 
 % ---- BIBLIOGRAPHY ----
 \newpage
-\printbibliography[heading=bibintoc, title={References}]
+\addcontentsline{toc}{section}{References}
+\nocite{*}
+\bibliographystyle{unsrt}
+\bibliography{references}
 
 \end{document}

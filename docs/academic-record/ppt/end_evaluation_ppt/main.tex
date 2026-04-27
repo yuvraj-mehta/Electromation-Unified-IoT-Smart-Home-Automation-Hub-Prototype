@@ -158,7 +158,7 @@
 \toprule
 \textbf{Layer} & \textbf{Technologies} \\
 \midrule
-Frontend    & React 18, Vite 5, TypeScript, Redux Toolkit, Framer Motion \\
+Frontend    & React 19, Vite 8, TypeScript, Redux Toolkit, Framer Motion \\
 Backend     & Node.js 18, Express.js, matter.js (Matter SDK) \\
 Database    & SQLite via \texttt{better-sqlite3} \\
 Auth        & JWT (Access: 15\,min \textbar{} Refresh: 365\,days) \\
@@ -174,7 +174,7 @@ Hardware    & ESP32 DevKit (Wi-Fi + BLE) \\
 \begin{enumerate}
     \small
     \item User interacts with \texttt{BrightnessDial} or \texttt{SpeedDial} on dashboard
-    \item Redux Thunk dispatches \texttt{PATCH /api/v1/devices/:id/features/:fid}
+    \item Redux Thunk dispatches \texttt{POST /api/v1/devices/:id/features/:featureId}
     \item Express → \texttt{DeviceService} → \texttt{MatterController}
     \item Matter SDK sends cluster command to ESP32 over Wi-Fi
     \item ESP32 responds with attribute change report
@@ -190,8 +190,8 @@ Hardware    & ESP32 DevKit (Wi-Fi + BLE) \\
 
 \begin{frame}{Frontend — Electromation Dashboard}
 \begin{itemize}
-    \item \textbf{React 18 SPA} with Vite for fast development and optimised builds.
-    \item \textbf{Redux Toolkit}: Four slices — Auth, DeviceApi, Rooms, Notifications.
+    \item \textbf{React 19 SPA} with Vite for fast development and optimised builds.
+    \item \textbf{Redux Toolkit}: Seven slices — Auth, DeviceApi, Rooms, Notifications, Devices, Automation, ...
     \item \textbf{Key Components}:
     \begin{itemize}
         \item \texttt{BrightnessDial} — circular drag gesture, 100-step brightness
@@ -216,7 +216,7 @@ Hardware    & ESP32 DevKit (Wi-Fi + BLE) \\
         \item \texttt{503 + Retry-After} returned during Phase B for device endpoints.
     \end{itemize}
     \item \textbf{MatterController}: Wraps \texttt{matter.js} — commissioning, cluster
-    commands (setPower, setBrightness, setColor, setFanSpeed), state listeners.
+    commands (setMatterPower, setMatterBrightness, setMatterColor, setMatterFanSpeed), state listeners.
     \item \textbf{Hardening}: Atomic shutdown (SIGINT/SIGTERM), 10\,KB WS payload cap,
     30\,s heartbeat, Morgan log masking, atomic SQLite commissioning transactions.
 \end{itemize}
@@ -352,23 +352,24 @@ Home Assistant   & Yes & Yes & Partial & Yes & No  \\
 
 \begin{frame}{Future Scope}
 \begin{itemize}
-    \item \textbf{Phase 3 — Intelligence Layer (Completed)}:
+    \item \textbf{Intelligence Layer Upgrades}:
     \begin{itemize}
-        \item Advanced automation rules engine (time-based + sensor-triggered)
-        \item Multi-device routine orchestration using SQLite Job Queue
-        \item Real-time astronomical event calculation (Sunrise/Sunset)
+        \item \textbf{Preference Learning}: AI-driven usage prediction (POMDP Models).
+        \item \textbf{Energy Analytics}: Real-time dashboard for device power consumption.
+        \item \textbf{Activity Monitoring}: ADL tracking for elderly care anomalies.
+        \item \textbf{Multimodal Perception}: Cross-sensor logic combining illuminance \& occupancy.
     \end{itemize}
-    \item \textbf{Phase 4 — Platform Expansion}:
+    \item \textbf{Security \& Platform Expansion}:
     \begin{itemize}
-        \item React Native mobile companion app
-        \item Additional Matter clusters: DoorLock, WindowCovering, Thermostat
-        \item Local voice control with on-device speech recognition
+        \item \textbf{Role-Based Access Control}: Advanced multi-user permission isolation.
+        \item \textbf{Elastic Framework}: Containerized dynamic scaling (ProMESh architecture).
+        \item \textbf{Mobile App}: React Native companion application.
     \end{itemize}
     \item \textbf{Phase 5 — Ecosystem Expansion}:
     \begin{itemize}
-        \item Zigbee bridge for legacy device support
-        \item Federated privacy (Liu et al., 2023) for on-device anomaly detection
-        \item Multi-hub coordination across buildings
+        \item \textbf{Federated Edge Learning}: On-device, privacy-preserving anomaly detection.
+        \item \textbf{Zigbee Bridge}: Software bridging for legacy non-Matter devices.
+        \item \textbf{Multi-Hub Coordination}: Mesh-linking hubs across large buildings.
     \end{itemize}
 \end{itemize}
 \end{frame}
