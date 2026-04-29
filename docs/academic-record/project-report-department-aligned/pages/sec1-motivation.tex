@@ -1,0 +1,31 @@
+% ============================================================
+% pages/sec1-motivation.tex — Department section: Motivation
+% Source trace:
+% - project-report/pages/ch1-introduction.tex (Motivation subsection)
+% ============================================================
+
+\section{Motivation behind the work}
+\label{sec:motivation}
+
+Despite Matter's promise, several practical challenges remain for developers
+and researchers:
+
+\begin{itemize}
+    \item \textbf{Cloud dependency}: Most commercial smart home hubs relay
+    commands through vendor cloud servers, introducing latency, privacy risks,
+    and single-point failures. A cloud outage renders devices uncontrollable
+    \cite{info_centric_iot}.
+
+    \item \textbf{Limited local control}: Few open-source platforms provide
+    a complete local-first implementation of the Matter SDK embedded in an
+    accessible web dashboard.
+
+    \item \textbf{Security concerns}: Research has revealed significant access
+    token management flaws in multi-user smart home platforms
+    \cite{token_security_flaws}, motivating the need for a well-designed
+    authentication layer even in local systems.
+
+    \item \textbf{Testing environment}: Properly evaluating a local-first Matter hub
+    requires functional hardware devices, which are often expensive or locked to
+    commercial ecosystems, necessitating custom testing harnesses.
+\end{itemize}

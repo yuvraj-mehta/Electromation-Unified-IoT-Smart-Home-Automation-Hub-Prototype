@@ -1,0 +1,133 @@
+% ============================================================
+% pages/ch1-introduction.tex — Chapter 1: Introduction
+% ============================================================
+
+\section{Introduction}
+\label{sec:introduction}
+
+\subsection{Background}
+The Internet of Things (IoT) has transformed the concept of the modern home.
+Smart lighting, climate control, security cameras, door locks, and appliances
+can now be monitored and controlled digitally, enabling energy savings, improved
+convenience, and enhanced security. Industry analysts project that the global
+smart home market will exceed \$\,200\,billion by 2026, driven by falling sensor
+costs, ubiquitous Wi-Fi connectivity, and growing consumer awareness
+\cite{user_adoption_smarthome}.
+
+Despite this growth, the smart home ecosystem remains deeply fragmented. A
+typical household may own a smart speaker from one vendor, smart bulbs from
+another, and a security camera from a third — each requiring its own
+application, its own cloud account, and its own communication protocol.
+Interoperability between these devices is rare and often unreliable, placing
+a heavy burden on users and limiting the potential of home automation
+\cite{iot_smart_home_pilot}.
+
+\subsection{The Matter Protocol}
+The \textbf{Matter} protocol, published by the Connectivity Standards Alliance
+(CSA) in 2022 and actively backed by Apple, Google, Amazon, and Samsung,
+represents the first serious industry-wide attempt to solve the interoperability
+problem. Matter defines a common application layer that runs over standard
+IP-based network transports (Wi-Fi and Thread) and uses Bluetooth Low Energy
+(BLE) for device commissioning. Any Matter-certified device can be commissioned
+and controlled by any Matter-compatible hub, regardless of manufacturer
+\cite{matter_energy_2024}.
+
+Matter is built on open standards and uses cryptographic attestation to verify
+device authenticity, making it inherently more secure than many proprietary
+protocols. Its cluster-based data model — where each device exposes discrete
+capabilities such as \texttt{OnOff} and \texttt{LevelControl} as addressable clusters — provides a clean abstraction
+layer for application developers \cite{matter_energy_2024}.
+
+\subsection{Motivation}
+Despite Matter's promise, several practical challenges remain for developers
+and researchers:
+
+\begin{itemize}
+    \item \textbf{Cloud dependency}: Most commercial smart home hubs relay
+    commands through vendor cloud servers, introducing latency, privacy risks,
+    and single-point failures. A cloud outage renders devices uncontrollable
+    \cite{info_centric_iot}.
+
+    \item \textbf{Limited local control}: Few open-source platforms provide
+    a complete local-first implementation of the Matter SDK embedded in an
+    accessible web dashboard.
+
+    \item \textbf{Security concerns}: Research has revealed significant access
+    token management flaws in multi-user smart home platforms
+    \cite{token_security_flaws}, motivating the need for a well-designed
+    authentication layer even in local systems.
+
+    \item \textbf{Testing environment}: Properly evaluating a local-first Matter hub requires functional hardware devices, which are often expensive or locked to commercial ecosystems, necessitating custom testing harnesses.
+\end{itemize}
+
+\subsection{Project Overview}
+\textbf{Electromation} is a local-first, open-source smart home automation hub
+designed and implemented as a B.Tech. minor project. The core system consists of two tightly coupled components, evaluated using a custom hardware harness:
+
+\begin{enumerate}
+    \item \textbf{Electromation Dashboard} (\texttt{electromation-dashboard}):
+    A modern web-based control interface built with React\,19, TypeScript\,5,
+    Vite\,8, and Redux\,Toolkit. It provides real-time device monitoring and control,
+    room management, notification history, and user account management.
+
+    \item \textbf{Electromation Server} (\texttt{electromation-server}):
+    A Node.js\,20+/Express\,4 backend that embeds the Matter\,SDK
+    (\texttt{matter.js}), manages device commissioning over BLE, persists all
+    state in a SQLite database, and serves a JWT-authenticated REST API with
+    a WebSocket gateway for live event broadcasting.
+
+    \item \textbf{ESP32 Testing Harness} (\texttt{esp-firmware}): Matter-compliant
+    device firmware built specifically to test the hub's performance properly. It implements the
+    \texttt{dimmable\_light} and \texttt{fan} device types for the primary validation path,
+    while the repository also contains a \texttt{motion\_sensor} firmware path for extended
+    sensor-oriented testing using the Espressif IoT Development Framework (ESP-IDF).
+\end{enumerate}
+
+\subsection{Objectives}
+The specific objectives of this project are:
+
+\begin{enumerate}
+    \item Design and implement a centralized smart home automation hub using
+    the Matter open standard.
+    \item Enable unified control of IoT devices (lights, fans) through a
+    single, local web dashboard without relying on external cloud services.
+    \item Provide real-time device state monitoring using WebSocket technology.
+    \item Implement a secure multi-user authentication system using JSON Web
+    Tokens (JWT) with short-lived access tokens and refresh token rotation.
+    \item Develop a custom ESP32 firmware testing harness to properly evaluate the hub's performance under realistic smart home conditions.
+    \item Design a modular, extensible architecture that can accommodate
+    additional Matter device types in future iterations.
+\end{enumerate}
+
+\subsection{Scope}
+This project covers the design, implementation, and evaluation of the
+Electromation hub within the following scope:
+
+\begin{itemize}
+    \item \textbf{Included (Core validated scope)}: Matter Light (dimmable), Matter Fan
+    (multi-speed), user authentication, room management, notification system,
+    real-time WebSocket updates, and a custom ESP32 testing harness for performance evaluation.
+    \item \textbf{Included (Implemented, with supplemental validation)}: A schedule-based
+    automation engine, device-level automation UI, and support paths for extended Matter clusters
+    and device categories including \texttt{DoorLock}, \texttt{WindowCovering},
+    \texttt{BooleanState}, and sensor ingestion flows.
+    \item \textbf{Excluded (Future Scope)}: Mobile application, Zigbee/Z-Wave
+    bridge, event-driven automation logic, AI-driven automation, optional remote cloud synchronization, energy monitoring dashboard, and Thermostat.
+\end{itemize}
+
+\subsection{Organization of the Report}
+The remainder of this report is organized as follows:
+
+\begin{itemize}
+    \item \textbf{Chapter 2} reviews related work in IoT smart home systems,
+    security frameworks, and the Matter protocol ecosystem.
+    \item \textbf{Chapter 3} formally defines the problem, requirements, and
+    proposed solution.
+    \item \textbf{Chapter 4} presents the complete system design, architecture,
+    and all software engineering diagrams.
+    \item \textbf{Chapter 5} describes the implementation details for each
+    of the three system components.
+    \item \textbf{Chapter 6} presents the results, performance benchmarks, and
+    comparison with existing systems.
+    \item \textbf{Chapter 7} concludes the report and outlines future work.
+\end{itemize}

@@ -1,0 +1,60 @@
+% ============================================================
+% diagrams/activity.tex — Activity Diagram
+% User Authentication and Device Control Workflow
+% ============================================================
+
+
+\begin{tikzpicture}[
+  start/.style={draw, circle, fill=black, minimum size=0.5cm},
+  end/.style={draw, circle, fill=black, minimum size=0.5cm,
+              double, double distance=2pt},
+  action/.style={draw, rectangle, rounded corners, minimum width=4cm,
+                 minimum height=0.7cm, align=center, font=\small, fill=blue!10},
+  decision/.style={draw, diamond, aspect=2.5, minimum width=3cm,
+                   minimum height=0.8cm, align=center, font=\small, fill=yellow!20},
+  arr/.style={->, >=Latex, thin},
+  scale=0.85, transform shape,
+  node distance=0.9cm
+]
+
+\node[start]    (s)   {};
+\node[action]   (open) [below=of s] {Open Dashboard URL};
+\node[decision] (logd) [below=of open] {Logged in?};
+
+\node[action]   (login)  [below left=1cm and 1.5cm of logd] {Enter Email + Password};
+\node[action]   (auth)   [below=of login]  {POST /auth/login};
+\node[decision] (authdec)[below=of auth]   {Credentials valid?};
+\node[action]   (err)    [left=2cm of authdec] {Show error message};
+\node[action]   (token)  [below=of authdec] {Store JWT in Redux};
+
+\node[action]   (dash)   [below=1cm of logd] {Load Dashboard};
+\node[action]   (seldev) [below=of dash]   {Select Device};
+\node[action]   (interact) [below=of seldev]{Interact (toggle/dial/color)};
+\node[action]   (optim)  [below=of interact]{Optimistic UI update};
+\node[action]   (patch)  [below=of optim]  {POST /devices/:id/features/:featureId};
+\node[action]   (matter) [below=of patch]  {MatterController sends cluster command};
+\node[action]   (ws)     [below=of matter] {WebSocket broadcasts state change};
+\node[action]   (refresh)[below=of ws]     {Redux store updated; UI confirmed};
+\node[end]      (e)      [below=of refresh]{};
+
+% Flow
+\draw[arr] (s) -- (open);
+\draw[arr] (open) -- (logd);
+\draw[arr] (logd) -- node[right, font=\scriptsize]{Yes} (dash);
+\draw[arr] (logd) -| node[above, font=\scriptsize]{No} (login);
+\draw[arr] (login) -- (auth);
+\draw[arr] (auth) -- (authdec);
+\draw[arr] (authdec) -- node[right, font=\scriptsize]{Yes} (token);
+\draw[arr] (authdec) -- node[above, font=\scriptsize]{No} (err);
+\draw[arr] (err) |- (login);
+\draw[arr] (token) |- (dash);
+\draw[arr] (dash) -- (seldev);
+\draw[arr] (seldev) -- (interact);
+\draw[arr] (interact) -- (optim);
+\draw[arr] (optim) -- (patch);
+\draw[arr] (patch) -- (matter);
+\draw[arr] (matter) -- (ws);
+\draw[arr] (ws) -- (refresh);
+\draw[arr] (refresh) -- (e);
+
+\end{tikzpicture}

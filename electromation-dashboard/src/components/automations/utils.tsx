@@ -58,3 +58,15 @@ export function defaultValue(feature: DeviceFeature): string {
     default:                  return '';
   }
 }
+
+/** Derives a human-readable recurrence label from schedule fields */
+export function recurrenceLabel(schedule: { is_one_off: number; days_of_week: number[]; type: string }): string {
+  if (schedule.type === 'timer') return 'Once';
+  if (schedule.is_one_off) return 'Once';
+  const days = schedule.days_of_week;
+  if (days.length === 7) return 'Daily';
+  if (days.length === 5 && [1, 2, 3, 4, 5].every(d => days.includes(d))) return 'Weekdays';
+  if (days.length === 2 && [0, 6].every(d => days.includes(d))) return 'Weekends';
+  if (days.length === 0) return 'No repeat';
+  return days.map(d => DAY_LABELS[d]?.slice(0, 3)).join(', ');
+}

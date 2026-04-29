@@ -61,8 +61,12 @@ const automationSlice = createSlice({
   name: 'automation',
   initialState,
   reducers: {
-    /** Called when SCHEDULE_FIRED arrives via WebSocket — updates last_fired_at */
-    scheduleFired: (state, action: PayloadAction<{ scheduleId: string; last_fired_at: string; is_enabled?: number }>) => {
+    /** Called when SCHEDULE_FIRED arrives via WebSocket — updates last_fired_at or removes if deleted */
+    scheduleFired: (state, action: PayloadAction<{ scheduleId: string; last_fired_at: string; is_enabled?: number; deleted?: boolean }>) => {
+      if (action.payload.deleted) {
+        state.schedules = state.schedules.filter(x => x.id !== action.payload.scheduleId);
+        return;
+      }
       const s = state.schedules.find(x => x.id === action.payload.scheduleId);
       if (s) {
         s.last_fired_at = action.payload.last_fired_at;

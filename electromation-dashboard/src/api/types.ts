@@ -157,6 +157,7 @@ export interface WsEvent {
   scheduleId?: string;
   last_fired_at?: string;
   is_enabled?: number;
+  deleted?: boolean;
 }
 
 // ─── Helper: get feature value by type ─────────────────────────────────────

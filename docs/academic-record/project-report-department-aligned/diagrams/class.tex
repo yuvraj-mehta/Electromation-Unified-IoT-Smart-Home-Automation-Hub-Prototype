@@ -1,0 +1,56 @@
+% ============================================================
+% diagrams/class.tex — Class Diagram (Server Service Layer)
+% ============================================================
+
+
+\begin{tikzpicture}[
+  class/.style={draw, rectangle, minimum width=4cm, fill=blue!10,
+                font=\small},
+  arr/.style={->, >=Latex, thin},
+  comp/.style={->, >=Diamond, thin},
+  scale=0.82, transform shape
+]
+
+% ---- UserService ----
+\node[class] (user_title) at (0, 0)   {\textbf{UserService}};
+\node[class, below=-\pgflinewidth of user_title, minimum height=1.8cm, fill=white,
+      align=left, text width=3.8cm] (user_attrs)
+  {+ register(email, password)\\+ login(email, password)\\+ refreshToken(token)};
+
+% ---- DeviceService ----
+\node[class] (dev_title)  at (6, 0)   {\textbf{DeviceService}};
+\node[class, below=-\pgflinewidth of dev_title, minimum height=2.2cm, fill=white,
+      align=left, text width=3.8cm] (dev_attrs)
+  {+ getDevices(userId)\\+ commissionDevice(code)\\+ setFeatureValue(devId,\\~fid, value)\\+ deleteDevice(id)};
+
+% ---- RoomService ----
+\node[class] (room_title) at (0, -4)  {\textbf{RoomService}};
+\node[class, below=-\pgflinewidth of room_title, minimum height=1.4cm, fill=white,
+      align=left, text width=3.8cm] (room_attrs)
+  {+ getRooms(userId)\\+ createRoom(name)\\+ assignDevice(roomId,devId)};
+
+% ---- NotificationService ----
+\node[class] (notif_title) at (6, -4) {\textbf{NotificationService}};
+\node[class, below=-\pgflinewidth of notif_title, minimum height=1.4cm, fill=white,
+      align=left, text width=3.8cm] (notif_attrs)
+  {+ getNotifications(userId)\\+ createNotification(msg)\\+ purgeOldNotifications()};
+
+% ---- MatterController ----
+\node[class] (matter_title) at (12, 0) {\textbf{MatterController}};
+\node[class, below=-\pgflinewidth of matter_title, minimum height=2.6cm, fill=white,
+      align=left, text width=4.2cm] (matter_attrs)
+  {+ initMatter()\\+ commissionDevice(code)\\+ setMatterPower(nodeId, on)\\+ setMatterBrightness(id, l)\\+ setMatterColor(id, h, s)\\+ setMatterFanSpeed(id, preset)};
+
+% ---- WebSocketGateway ----
+\node[class] (ws_title)    at (12, -4) {\textbf{WebSocketGateway}};
+\node[class, below=-\pgflinewidth of ws_title, minimum height=1.4cm, fill=white,
+      align=left, text width=4.2cm] (ws_attrs)
+  {+ broadcast(event, data)\\+ sendToUser(userId, ev, data)\\+ handleHeartbeat()};
+
+% ---- Relationships ----
+\draw[arr] (dev_title.east)  -- node[above, font=\scriptsize]{uses} (matter_title.west);
+\draw[arr] (dev_title.south) -- node[right, font=\scriptsize]{uses} (notif_title.north);
+\draw[arr] (matter_title.south) -- node[right, font=\scriptsize]{fires events} (ws_title.north);
+\draw[arr] (dev_title.west)  -- node[above, font=\scriptsize]{uses} (room_title.east);
+
+\end{tikzpicture}

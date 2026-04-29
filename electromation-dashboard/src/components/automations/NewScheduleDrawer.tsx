@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useSelector } from 'react-redux';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, Trash2, Sun, Sunset, Clock, Layers } from 'lucide-react';
+import { Plus, Trash2, Sun, Sunset, Clock, Layers, X, ChevronDown, Repeat, CalendarDays } from 'lucide-react';
 import type { RootState } from '../../store/store';
 import type { DeviceFeature, Schedule } from '../../api/types';
 import { defaultValue, DAY_LABELS } from './utils';
@@ -124,6 +124,27 @@ function FeatureValueControl({
   );
 }
 
+// ── Recurrence mode type ─────────────────────────────────────────────────────
+
+type RecurrenceMode = 'once' | 'daily' | 'weekdays' | 'custom';
+
+function recurrenceToDays(mode: RecurrenceMode, customDays: number[]): number[] {
+  switch (mode) {
+    case 'once':     return [];
+    case 'daily':    return [0, 1, 2, 3, 4, 5, 6];
+    case 'weekdays': return [1, 2, 3, 4, 5];
+    case 'custom':   return customDays;
+  }
+}
+
+function detectRecurrenceMode(days: number[], isOneOff: boolean): RecurrenceMode {
+  if (isOneOff) return 'once';
+  if (days.length === 7) return 'daily';
+  if (days.length === 5 && [1, 2, 3, 4, 5].every(d => days.includes(d))) return 'weekdays';
+  if (days.length === 0) return 'once';
+  return 'custom';
+}
+
 // ── New Schedule Drawer ──────────────────────────────────────────────────────
 
 interface Action {
@@ -160,9 +181,22 @@ export default function NewScheduleDrawer({ onClose, onSave, saving, initialDevi
   const [triggerType, setTriggerType] = useState<'time' | 'sunrise' | 'sunset' | 'timer'>(
     (scheduleToEdit?.type as any) || 'time'
   );
-  const [days,        setDays]        = useState<number[]>(scheduleToEdit?.days_of_week || [1, 2, 3, 4, 5]);
   const [timeValue,   setTimeValue]   = useState(scheduleToEdit?.time_of_day || '07:00');
-  const [isOneOff,    setIsOneOff]    = useState(Boolean(scheduleToEdit?.is_one_off));
+
+  // ── Recurrence state (replaces day-picker + one-off toggle) ──────────────
+  const [recurrence, setRecurrence] = useState<RecurrenceMode>(() =>
+    scheduleToEdit
+      ? detectRecurrenceMode(scheduleToEdit.days_of_week || [], Boolean(scheduleToEdit.is_one_off))
+      : 'daily'
+  );
+  const [customDays, setCustomDays] = useState<number[]>(() => {
+    if (scheduleToEdit) {
+      const mode = detectRecurrenceMode(scheduleToEdit.days_of_week || [], Boolean(scheduleToEdit.is_one_off));
+      return mode === 'custom' ? (scheduleToEdit.days_of_week || [1, 2, 3, 4, 5]) : [1, 2, 3, 4, 5];
+    }
+    return [1, 2, 3, 4, 5];
+  });
+  const [recurrenceOpen, setRecurrenceOpen] = useState(false);
   
   // Target Device State model
   const [targets, setTargets] = useState<DeviceTarget[]>(() => {
@@ -220,13 +254,19 @@ export default function NewScheduleDrawer({ onClose, onSave, saving, initialDevi
     setTargets(newTargets);
   };
 
-  function toggleDay(d: number) {
-    setDays(prev => prev.includes(d) ? prev.filter(x => x !== d) : [...prev, d].sort());
+  function toggleCustomDay(d: number) {
+    setCustomDays(prev => prev.includes(d) ? prev.filter(x => x !== d) : [...prev, d].sort());
   }
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!name || targets.length === 0 || (triggerType === 'time' && days.length === 0)) return;
+    if (!name || targets.length === 0) return;
+
+    const days = recurrenceToDays(recurrence, customDays);
+    const isOneOff = recurrence === 'once';
+
+    // For time-based non-one-off schedules, require at least 1 day
+    if (triggerType === 'time' && !isOneOff && days.length === 0) return;
 
     // Flatten Device Targets -> Action Array for the backend
     const finalActions: Action[] = [];
@@ -253,7 +293,16 @@ export default function NewScheduleDrawer({ onClose, onSave, saving, initialDevi
     });
   }
 
-  const canSubmit = name && targets.length > 0 && (triggerType !== 'time' || days.length > 0);
+  const canSubmit = name && targets.length > 0;
+
+  const recurrenceOptions: { id: RecurrenceMode; label: string; icon: React.ReactNode }[] = [
+    { id: 'once',     label: "Doesn't repeat",        icon: <CalendarDays size={16} className="text-gray-400" /> },
+    { id: 'daily',    label: 'Daily',                  icon: <Repeat size={16} className="text-[#2e5bf0]" /> },
+    { id: 'weekdays', label: 'Every weekday (Mon–Fri)', icon: <Repeat size={16} className="text-[#2e5bf0]" /> },
+    { id: 'custom',   label: 'Custom...',              icon: <CalendarDays size={16} className="text-gray-400" /> },
+  ];
+
+  const activeRecurrenceLabel = recurrenceOptions.find(o => o.id === recurrence)?.label || 'Daily';
 
   return (
     <motion.div
@@ -268,151 +317,202 @@ export default function NewScheduleDrawer({ onClose, onSave, saving, initialDevi
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: 80, opacity: 0 }}
         transition={{ type: 'spring', stiffness: 350, damping: 32 }}
-        className="bg-[#F8F9FD] w-full max-w-xl rounded-t-[24px] md:rounded-[24px] shadow-2xl max-h-[92vh] flex flex-col overflow-hidden"
+        className="bg-white w-full max-w-xl rounded-t-[28px] md:rounded-[20px] shadow-2xl max-h-[92vh] flex flex-col overflow-hidden"
       >
-        {/* Header */}
-        <div className="flex items-center justify-between px-6 py-5 bg-white border-b border-gray-100">
-          <div>
-            <h2 className="text-lg font-bold text-gray-900">{scheduleToEdit ? 'Edit Routine' : 'New Routine'}</h2>
-            <p className="text-xs text-gray-400 mt-0.5">Automate multiple devices at once</p>
-          </div>
-          <button type="button" onClick={onClose} className="w-9 h-9 rounded-full bg-gray-50 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors">
-            <Plus className="rotate-45" size={20} />
+        {/* ── Header: Close button ──────────────────────────────────────── */}
+        <div className="flex items-center justify-between px-5 pt-4 pb-0">
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-9 h-9 rounded-full flex items-center justify-center text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors"
+          >
+            <X size={20} />
           </button>
+          <span className="text-[11px] font-bold text-gray-300 uppercase tracking-widest">
+            {scheduleToEdit ? 'Edit' : 'New'} Schedule
+          </span>
+          <div className="w-9" /> {/* Spacer */}
         </div>
 
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto px-6 py-6 flex flex-col gap-6">
+        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto flex flex-col">
 
-          {/* Routine Name */}
-          <div className="bg-white p-5 rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.04)] border border-gray-100">
-            <label className="block text-[11px] font-bold text-gray-400 mb-2 uppercase tracking-widest">Routine Name</label>
+          {/* ── Title Input (Google Calendar style) ─────────────────────── */}
+          <div className="px-6 pt-4 pb-5">
             <input
               type="text"
               value={name}
               onChange={e => setName(e.target.value)}
-              placeholder="e.g. Movie Night"
-              className="w-full px-0 py-1 text-lg font-bold text-gray-900 placeholder-gray-300 bg-transparent border-0 focus:ring-0"
+              placeholder="Add title"
+              autoFocus
+              className="w-full text-[22px] font-medium text-gray-900 placeholder-gray-300 bg-transparent border-0 border-b-2 border-gray-200 focus:border-[#2e5bf0] focus:outline-none py-2 transition-colors"
             />
           </div>
 
-          {/* Trigger Section */}
-          <div className="bg-white p-5 rounded-[24px] shadow-[0_4px_20px_rgba(0,0,0,0.04)] border border-gray-100">
-            <label className="block text-[11px] font-bold text-gray-400 mb-4 uppercase tracking-widest">When should it run?</label>
-            
-            <div className="grid grid-cols-4 gap-2 mb-6">
+          <div className="px-6 flex flex-col gap-1">
+
+            {/* ── Trigger Type (compact pill row) ────────────────────────── */}
+            <div className="flex items-center gap-2 py-3">
               {[
-                { id: 'time',    icon: Clock, label: 'Time' },
-                { id: 'sunrise', icon: Sun,   label: 'Sunrise' },
-                { id: 'sunset',  icon: Sunset,label: 'Sunset' },
-                { id: 'timer',   icon: Clock, label: 'Timer' },
+                { id: 'time',    icon: Clock,  label: 'Time' },
+                { id: 'sunrise', icon: Sun,    label: 'Sunrise' },
+                { id: 'sunset',  icon: Sunset, label: 'Sunset' },
+                { id: 'timer',   icon: Clock,  label: 'Timer' },
               ].map(t => (
                 <button
                   key={t.id}
                   type="button"
                   onClick={() => setTriggerType(t.id as any)}
-                  className={`flex flex-col items-center gap-2 p-3 rounded-2xl border-2 transition-all ${
+                  className={`flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold transition-all ${
                     triggerType === t.id 
-                      ? 'bg-blue-50 border-[#2e5bf0] text-[#2e5bf0]' 
-                      : 'bg-gray-50 border-transparent text-gray-400 hover:bg-gray-100'
+                      ? 'bg-[#e8edfb] text-[#2e5bf0] ring-1 ring-[#2e5bf0]/20' 
+                      : 'text-gray-400 hover:bg-gray-50 hover:text-gray-600'
                   }`}
                 >
-                  <t.icon size={20} />
-                  <span className="text-[10px] font-bold">{t.label}</span>
+                  <t.icon size={14} />
+                  {t.label}
                 </button>
               ))}
             </div>
 
+            {/* ── Time / Date Row (Google Calendar style) ─────────────────── */}
             {triggerType === 'time' && (
-              <div className="flex flex-col gap-5">
+              <div className="flex items-center gap-3 py-3 border-b border-gray-100">
+                <Clock size={18} className="text-gray-400 flex-shrink-0" />
                 <input
                   type="time"
                   value={timeValue}
                   onChange={e => setTimeValue(e.target.value)}
-                  className="w-full bg-gray-50 border-0 rounded-2xl px-5 py-3 text-lg font-bold text-gray-900 focus:ring-2 focus:ring-[#2e5bf0]/20"
+                  className="bg-transparent border-0 text-base font-semibold text-gray-900 focus:outline-none focus:ring-0 py-1"
                 />
-                <div>
-                  <div className="flex gap-1">
+              </div>
+            )}
+
+            {triggerType === 'timer' && (
+              <div className="flex items-center gap-3 py-3 border-b border-gray-100">
+                <Clock size={18} className="text-gray-400 flex-shrink-0" />
+                <input
+                  type="datetime-local"
+                  value={timeValue.length < 16 ? new Date().toISOString().slice(0, 16) : timeValue}
+                  onChange={e => setTimeValue(e.target.value)}
+                  className="bg-transparent border-0 text-sm font-semibold text-gray-900 focus:outline-none focus:ring-0 py-1 flex-1"
+                />
+              </div>
+            )}
+
+            {(triggerType === 'sunrise' || triggerType === 'sunset') && (
+              <div className="flex items-center gap-3 py-3 border-b border-gray-100">
+                <Sun size={18} className="text-amber-500 flex-shrink-0" />
+                <p className="text-sm text-gray-600 font-medium">
+                  Runs at {triggerType} based on your local coordinates
+                </p>
+              </div>
+            )}
+
+            {/* ── Recurrence Dropdown (Google Calendar style) ─────────────── */}
+            {triggerType !== 'timer' && (
+              <div className="relative py-3 border-b border-gray-100">
+                <button
+                  type="button"
+                  onClick={() => setRecurrenceOpen(!recurrenceOpen)}
+                  className="flex items-center gap-3 w-full text-left group"
+                >
+                  <Repeat size={18} className="text-gray-400 flex-shrink-0" />
+                  <span className="text-sm font-medium text-gray-700 group-hover:text-[#2e5bf0] transition-colors flex-1">
+                    {activeRecurrenceLabel}
+                    {recurrence === 'custom' && customDays.length > 0 && (
+                      <span className="text-gray-400 ml-1">
+                        ({customDays.map(d => DAY_LABELS[d]?.slice(0, 3)).join(', ')})
+                      </span>
+                    )}
+                  </span>
+                  <ChevronDown size={16} className={`text-gray-400 transition-transform ${recurrenceOpen ? 'rotate-180' : ''}`} />
+                </button>
+
+                {/* Dropdown options */}
+                <AnimatePresence>
+                  {recurrenceOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.15 }}
+                      className="absolute left-8 right-0 top-full mt-1 bg-white rounded-xl shadow-[0_8px_30px_rgba(0,0,0,0.12)] border border-gray-100 z-20 py-1 overflow-hidden"
+                    >
+                      {recurrenceOptions.map(opt => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => {
+                            setRecurrence(opt.id);
+                            setRecurrenceOpen(false);
+                          }}
+                          className={`flex items-center gap-3 w-full px-4 py-3 text-sm transition-colors ${
+                            recurrence === opt.id
+                              ? 'bg-blue-50 text-[#2e5bf0] font-semibold'
+                              : 'text-gray-700 hover:bg-gray-50'
+                          }`}
+                        >
+                          {opt.icon}
+                          {opt.label}
+                        </button>
+                      ))}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            )}
+
+            {/* ── Custom Day Picker (only when "Custom" recurrence selected) ─── */}
+            <AnimatePresence>
+              {recurrence === 'custom' && triggerType !== 'timer' && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                  className="overflow-hidden"
+                >
+                  <div className="flex gap-1.5 py-3 pl-9">
                     {DAY_LABELS.map((d, i) => (
                       <button
                         key={d}
                         type="button"
-                        onClick={() => toggleDay(i)}
-                        className={`flex-1 py-2.5 text-xs font-bold rounded-xl border-2 transition-all ${
-                          days.includes(i)
-                            ? 'bg-[#2e5bf0] text-white border-[#2e5bf0] shadow-md shadow-blue-200'
-                            : 'bg-gray-50 text-gray-400 border-transparent hover:border-gray-200'
+                        onClick={() => toggleCustomDay(i)}
+                        className={`w-9 h-9 rounded-full text-xs font-bold transition-all ${
+                          customDays.includes(i)
+                            ? 'bg-[#2e5bf0] text-white shadow-md shadow-blue-200'
+                            : 'bg-gray-100 text-gray-400 hover:bg-gray-200'
                         }`}
                       >
                         {d[0]}
                       </button>
                     ))}
                   </div>
-                </div>
-              </div>
-            )}
+                </motion.div>
+              )}
+            </AnimatePresence>
 
-            {(triggerType === 'sunrise' || triggerType === 'sunset') && (
-              <div className="flex flex-col gap-4">
-                <div className="bg-amber-50 rounded-2xl p-4 flex gap-3 items-center">
-                  <Sun className="text-amber-500" size={20} />
-                  <p className="text-xs text-amber-800 font-medium">
-                    Executed automatically based on your local coordinates at {triggerType}.
-                  </p>
-                </div>
-                <div className="flex gap-1">
-                   {DAY_LABELS.map((d, i) => (
-                      <button
-                        key={d}
-                        type="button"
-                        onClick={() => toggleDay(i)}
-                        className={`flex-1 py-2.5 text-xs font-bold rounded-xl border-2 transition-all ${
-                          days.includes(i)
-                            ? 'bg-[#2e5bf0] text-white border-[#2e5bf0]'
-                            : 'bg-gray-50 text-gray-400 border-transparent'
-                        }`}
-                      >
-                        {d[0]}
-                      </button>
-                    ))}
-                </div>
-              </div>
-            )}
-
+            {/* Timer one-off note */}
             {triggerType === 'timer' && (
-              <div className="flex flex-col gap-4">
-                <input
-                  type="datetime-local"
-                  value={timeValue.length < 16 ? new Date().toISOString().slice(0, 16) : timeValue}
-                  onChange={e => setTimeValue(e.target.value)}
-                  className="w-full bg-gray-50 border-0 rounded-2xl px-5 py-3 text-sm font-bold text-gray-900 focus:ring-2 focus:ring-[#2e5bf0]/20"
-                />
-                <p className="text-[10px] text-gray-400 px-1">Sets a one-time execution for a specific date and time.</p>
+              <div className="flex items-center gap-3 py-3 border-b border-gray-100">
+                <CalendarDays size={18} className="text-gray-400 flex-shrink-0" />
+                <p className="text-xs text-gray-400 font-medium">
+                  Timers run once at the specified date/time and are automatically deleted.
+                </p>
               </div>
             )}
-            
-            <label className="flex items-center gap-3 mt-6 p-1 cursor-pointer group">
-              <div className="relative">
-                <input 
-                  type="checkbox" 
-                  checked={isOneOff} 
-                  onChange={e => setIsOneOff(e.target.checked)} 
-                  className="sr-only"
-                />
-                <div className={`w-10 h-6 rounded-full transition-colors ${isOneOff ? 'bg-[#2e5bf0]' : 'bg-gray-200'}`} />
-                <div className={`absolute top-1 left-1 w-4 h-4 bg-white rounded-full transition-transform ${isOneOff ? 'translate-x-4' : ''}`} />
-              </div>
-              <span className="text-xs font-semibold text-gray-600 group-hover:text-gray-900 transition-colors">Run only once (Disable after execution)</span>
-            </label>
           </div>
 
-          {/* Target Devices Section */}
-          <div>
-            <div className="flex items-center justify-between mb-3 px-1">
-              <label className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">Execute Targets</label>
+          {/* ── Target Devices Section ──────────────────────────────────── */}
+          <div className="px-6 pt-5 pb-4">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <Layers size={16} className="text-gray-400" />
+                <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">Devices</label>
+              </div>
               <button 
                 type="button" 
                 onClick={addTarget}
-                className="text-[10px] font-bold text-[#2e5bf0] bg-blue-50 px-3 py-1.5 rounded-lg hover:bg-blue-100 transition-colors"
+                className="text-[11px] font-bold text-[#2e5bf0] bg-blue-50 px-3 py-1.5 rounded-lg hover:bg-blue-100 transition-colors"
               >
                 + Add Device
               </button>
@@ -434,37 +534,36 @@ export default function NewScheduleDrawer({ onClose, onSave, saving, initialDevi
                       initial={{ opacity: 0, scale: 0.95 }}
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, height: 0 }}
-                      className="bg-white rounded-[24px] p-5 shadow-[0_4px_20px_rgba(0,0,0,0.04)] border border-gray-100 relative group overflow-hidden"
+                      className="bg-[#F8F9FD] rounded-2xl p-4 border border-gray-100 relative group overflow-hidden"
                     >
                       <button 
                         type="button" 
                         onClick={() => removeTarget(idx)}
-                        className="absolute top-4 right-4 text-gray-300 hover:text-red-500 transition-colors z-10"
+                        className="absolute top-3 right-3 text-gray-300 hover:text-red-500 transition-colors z-10"
                       >
-                        <Trash2 size={16} />
+                        <Trash2 size={14} />
                       </button>
 
-                      <div className="flex flex-col gap-5">
+                      <div className="flex flex-col gap-4">
                         <div className="pr-8">
-                          <p className="text-[9px] font-bold text-gray-400 uppercase mb-1 px-1">Target Device</p>
                           <select
                             value={target.deviceId}
                             onChange={e => updateTargetDevice(idx, e.target.value)}
-                            className="w-full bg-gray-50 border-0 rounded-xl text-sm font-bold text-gray-800 py-3 px-4 focus:ring-1 focus:ring-blue-100"
+                            className="w-full bg-white border border-gray-200 rounded-xl text-sm font-semibold text-gray-800 py-2.5 px-3 focus:ring-1 focus:ring-[#2e5bf0]/20 focus:border-[#2e5bf0] transition"
                           >
                             {devices.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
                           </select>
                         </div>
 
                         {/* Attribute Controls */}
-                        <div className="flex flex-col gap-5 bg-gray-50/50 -mx-5 px-5 pt-5 pb-2 border-t border-gray-50">
+                        <div className="flex flex-col gap-4">
                           {writableFeats.map(feat => {
                             // Suppress sub-attributes if Power is universally commanded OFF
                             if (powerIsOff && feat.type !== 'power') return null;
 
                             return (
                               <div key={feat.id}>
-                                <p className="text-[10px] font-bold text-gray-400 uppercase mb-2 px-1 tracking-wider">{feat.name}</p>
+                                <p className="text-[10px] font-bold text-gray-400 uppercase mb-1.5 tracking-wider">{feat.name}</p>
                                 <FeatureValueControl
                                   feature={feat}
                                   value={target.features[feat.id] || defaultValue(feat)}
@@ -481,24 +580,35 @@ export default function NewScheduleDrawer({ onClose, onSave, saving, initialDevi
               </AnimatePresence>
               
               {targets.length === 0 && (
-                <div className="bg-dashed border-2 border-dashed border-gray-200 rounded-[24px] py-10 flex flex-col items-center justify-center text-gray-400 gap-2">
-                  <Layers size={32} className="opacity-20" />
-                  <p className="text-xs font-medium">No devices configured</p>
-                </div>
+                <button
+                  type="button"
+                  onClick={addTarget}
+                  className="border-2 border-dashed border-gray-200 rounded-2xl py-8 flex flex-col items-center justify-center text-gray-400 gap-2 hover:border-[#2e5bf0]/30 hover:text-[#2e5bf0]/50 transition-colors cursor-pointer"
+                >
+                  <Plus size={24} className="opacity-40" />
+                  <p className="text-xs font-medium">Add a device to automate</p>
+                </button>
               )}
             </div>
           </div>
         </form>
 
-        {/* Footer */}
-        <div className="p-6 bg-white border-t border-gray-100">
+        {/* ── Footer (Google Calendar style: Cancel + Save) ──────────── */}
+        <div className="flex items-center justify-end gap-3 px-6 py-4 bg-white border-t border-gray-100">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-5 py-2.5 text-sm font-semibold text-[#2e5bf0] hover:bg-blue-50 rounded-full transition-colors"
+          >
+            Cancel
+          </button>
           <button
             type="button"
             onClick={handleSubmit}
             disabled={!canSubmit || saving}
-            className="w-full py-4 rounded-[24px] bg-[#2e5bf0] text-white font-bold text-sm shadow-[0_12px_24px_rgba(46,91,240,0.3)] disabled:opacity-40 disabled:shadow-none hover:bg-[#2550d4] active:scale-[0.98] transition-all"
+            className="px-6 py-2.5 rounded-full bg-[#2e5bf0] text-white text-sm font-bold shadow-[0_1px_3px_rgba(46,91,240,0.4)] disabled:opacity-40 disabled:shadow-none hover:bg-[#2550d4] active:scale-[0.97] transition-all"
           >
-            {saving ? 'Saving…' : (scheduleToEdit ? 'Save Changes' : 'Activate Routine')}
+            {saving ? 'Saving…' : 'Save'}
           </button>
         </div>
       </motion.div>

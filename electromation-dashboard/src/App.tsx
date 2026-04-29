@@ -85,7 +85,7 @@ export default function App() {
       } else if (event.type === 'NEW_NOTIFICATION' && event.notification) {
         dispatch(addNotification(event.notification));
       } else if (event.type === 'SCHEDULE_FIRED' && event.scheduleId && event.last_fired_at) {
-        dispatch(scheduleFired({ scheduleId: event.scheduleId, last_fired_at: event.last_fired_at }));
+        dispatch(scheduleFired({ scheduleId: event.scheduleId, last_fired_at: event.last_fired_at, deleted: event.deleted }));
       }
     });
     return unsub;

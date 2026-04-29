@@ -16,7 +16,7 @@
 \usepackage{multicol}
 %============================================
 \title{Electromation: A Unified IoT Smart Home Automation Hub}
-\subtitle{\emph{End Semester Evaluation}}
+\subtitle{\emph{B. Tech. Project Presentation}}
 \author[] {\footnotesize\emph{presented by}\\
 %============================================
 Yuvraj Mehta, Roll no. (2306123)\\
@@ -57,12 +57,13 @@ Sachin Singh, Roll no. (2306114)\\
 \end{frame}
 
 %--------------------------------
+%--------------------------------
 \section{Introduction}
 
 \begin{frame}{Introduction}
 \begin{itemize}
-\item Smart homes are growing rapidly, but households still face fragmented device ecosystems and incompatible vendor platforms.
-\item Matter introduces a common application layer over Wi-Fi / Thread with BLE commissioning for interoperable device control.
+\item The rapid growth of IoT technologies has enabled smart environments, yet households still face fragmented device ecosystems and incompatible vendor platforms.
+\item The \textbf{Matter protocol} introduces a common application layer over Wi-Fi / Thread with BLE commissioning for interoperable device control.
 \item \textbf{Electromation} is a local-first, open-source smart home hub combining a browser dashboard, Node.js server, and ESP32 testing harness.
 \item The project focuses on private, low-latency, cloud-free control of Matter-compatible devices on the local network.
 \end{itemize}
@@ -70,34 +71,31 @@ Sachin Singh, Roll no. (2306114)\\
 
 %--------------------------------
 \section{Literature Review}
+
 \begin{frame}{Literature Review}
 \begin{table}[h]
 \centering
 \scriptsize
-\begin{tabular}{|p{1.25cm}|p{0.75cm}|p{2.1cm}|p{2.9cm}|p{2.35cm}|}
+\begin{tabular}{|p{1.0cm}|p{1.0cm}|p{2cm}|p{3cm}|p{3cm}|}
 \hline
-\textbf{Author} & \textbf{Year} & \textbf{Method / Technique} & \textbf{Key Contribution} & \textbf{Limitations} \\
+\textbf{Author (s)} & \textbf{Year} & \textbf{Method / Technique} & \textbf{Key Contribution} & \textbf{Limitations} \\
 \hline
-Bhardwaj et al. & 2025 & Matter over Wi-Fi / Thread & Validates Matter-enabled smart homes using adaptive energy management & Limited to energy domain; requires Matter-certified hardware \\
+
+Bhardwaj et al. & 2025 & Matter over Wi-Fi / Thread & Adaptive energy management for Matter-enabled smart homes & Requires Matter-certified hardware; limited to energy domain \\
 \hline
-Ibrahim et al. & 2023 & Raspberry Pi hub + MQTT broker & Demonstrates centralized local-network smart home control & MQTT lacks end-to-end security; pairing remains proprietary \\
+
+Ibrahim et al. & 2023 & Raspberry Pi hub + MQTT broker & Centralized local-network smart home control & MQTT lacks end-to-end security; proprietary pairing \\
 \hline
-Yang et al. & 2024 & Black-box token security analysis & Exposes access-token reuse and revocation flaws in smart home platforms & Limited to tested commercial platforms; no mitigation proposed \\
+
+Yang et al. & 2024 & Black-box token security analysis & Exposed access-token reuse and revocation flaws in smart home platforms & Limited to tested commercial platforms; no fix proposed \\
 \hline
-Yu et al. & 2024 & Push-Pull-Mooring adoption framework & Shows privacy and local control strongly influence smart-home adoption & Survey-based findings may not generalize across all users \\
+
+Yu et al. & 2024 & Push-Pull-Mooring adoption framework & Shows privacy and local control strongly influence smart-home adoption & Survey-based; may not generalize \\
 \hline
+
 \end{tabular}
 \caption{Summary of Literature Survey}
 \end{table}
-\end{frame}
-
-\begin{frame}{Literature Review: Research Gap}
-\begin{itemize}
-\item Recent literature shows two clear trends: Matter is emerging as the common interoperability standard, and local-first control is becoming more important for privacy and responsiveness.
-\item Existing studies usually focus on one slice of the problem only: energy management, pilot networking, token-security analysis, or user-adoption behavior.
-\item Very few academic or open-source systems provide a \textbf{fully deployable end-to-end Matter stack} spanning web dashboard, hub backend, and physical firmware on real hardware.
-\item \textbf{Electromation} addresses this gap by delivering a documented, locally deployable, three-component implementation validated on ESP32-based Matter devices.
-\end{itemize}
 \end{frame}
 
 %--------------------------------
@@ -105,10 +103,10 @@ Yu et al. & 2024 & Push-Pull-Mooring adoption framework & Shows privacy and loca
 
 \begin{frame}{Problem Statement}
 \begin{itemize}
-\item Commercial smart home ecosystems remain fragmented, forcing users to manage multiple apps, accounts, and protocol silos.
-\item Cloud-routed control adds 200--500\,ms latency, stores occupancy and usage data off-premise, and fails during internet outages.
-\item Multi-user platforms have reported security flaws in token revocation, session isolation, and access control enforcement.
-\item A secure, local-first Matter hub is needed to unify device control through a single dashboard without external cloud dependency.
+\item Smart home devices from different manufacturers operate within separate ecosystems, requiring proprietary cloud gateways and separate applications.
+\item Cloud-based processing introduces latency (200--500\,ms round-trip), privacy risks from off-premise data storage, and single-point failures during outages.
+\item Research has identified significant access token management flaws in multi-user smart home platforms, including insufficient revocation mechanisms.
+\item A secure, local-first Matter hub is needed to unify control through a single dashboard without third-party cloud dependency.
 \end{itemize}
 \end{frame}
 
@@ -118,11 +116,11 @@ Yu et al. & 2024 & Push-Pull-Mooring adoption framework & Shows privacy and loca
 \begin{frame}{Objectives}
 \begin{itemize}
 \item Design and implement a centralized smart home automation hub using the Matter open standard.
-\item Enable unified control of IoT devices through a single local web dashboard without external cloud services.
+\item Enable unified control of IoT devices (lights, fans) through a single, local web dashboard without relying on external cloud services.
 \item Provide real-time device state monitoring using WebSocket technology.
-\item Implement secure multi-user authentication using JWT access tokens with refresh-token rotation.
-\item Develop a custom ESP32 firmware testing harness for realistic smart home evaluation.
-\item Design a modular, extensible architecture that can support additional Matter device types.
+\item Implement a secure multi-user authentication system using JWT with short-lived access tokens and refresh token rotation.
+\item Develop a custom ESP32 firmware testing harness to properly evaluate the hub's performance.
+\item Design a modular, extensible architecture that can accommodate additional Matter device types in future iterations.
 \end{itemize}
 \end{frame}
 
@@ -131,11 +129,11 @@ Yu et al. & 2024 & Push-Pull-Mooring adoption framework & Shows privacy and loca
 
 \begin{frame}{Proposed Methodology}
 \begin{itemize}
-\item Embed the \texttt{matter.js} SDK inside a Node.js / Express backend to keep device commissioning and control fully local.
-\item Use a parallel Phase A / Phase B boot flow so the REST API and WebSocket gateway are available immediately while Matter initializes in the background.
-\item Commission and control ESP32-based Matter devices over Wi-Fi, with BLE used only for initial onboarding.
-\item Apply optimistic UI updates on the React dashboard, then reconcile state through WebSocket broadcasts from the hub.
-\item Persist device, room, session, and notification data in SQLite for reliable local operation.
+\item Embed the \texttt{matter.js} SDK inside a Node.js / Express backend to serve as the Matter controller.
+\item Start REST API and WebSocket services immediately while Matter initializes in the background (Phase A/B parallel boot).
+\item Commission ESP32 devices over BLE, then perform normal runtime control over local Wi-Fi using Matter-over-IP.
+\item Persist rooms, devices, features, sessions, notifications, and schedules in SQLite.
+\item Use a trait-based feature model that maps Matter clusters to discrete UI controls, decoupling the dashboard from raw protocol commands.
 \end{itemize}
 \end{frame}
 
@@ -144,10 +142,10 @@ Yu et al. & 2024 & Push-Pull-Mooring adoption framework & Shows privacy and loca
 
 \begin{frame}{System Architecture}
 \begin{itemize}
-\item \textbf{Tier 1 --- Client Layer}: React dashboard running in the browser, communicating via HTTP REST and WebSocket.
-\item \textbf{Tier 2 --- Hub Layer}: Node.js / Express server handling Matter control, SQLite persistence, authentication, and event broadcasting.
-\item \textbf{Tier 3 --- Testing Device Layer}: ESP32 devices running custom Matter firmware and communicating over Matter-over-IP.
-\item All three tiers operate on the local network, eliminating any runtime dependency on third-party cloud infrastructure.
+\item \textbf{Tier 1 — Client Layer}: React 19 dashboard running in any browser on the local network, communicating via HTTP REST and WebSocket.
+\item \textbf{Tier 2 — Hub Layer}: Node.js / Express server acting as the Matter controller, database manager, authentication gatekeeper, and WebSocket event broadcaster.
+\item \textbf{Tier 3 — Device Layer}: ESP32 microcontrollers running custom testing firmware communicating with the hub over Wi-Fi using the Matter-over-IP stack.
+\item The architecture supports modular expansion for integrating new devices and services without redesigning the core hub.
 \end{itemize}
 \end{frame}
 
@@ -156,10 +154,11 @@ Yu et al. & 2024 & Push-Pull-Mooring adoption framework & Shows privacy and loca
 
 \begin{frame}{Implementation}
 \begin{itemize}
-\item \textbf{Frontend}: React 19, Vite 8, TypeScript 5, Redux Toolkit for dashboard state and device interaction flows.
-\item \textbf{Backend}: Node.js / Express hub embedding \texttt{matter.js}, SQLite persistence, JWT authentication, and readiness-aware boot logic.
-\item \textbf{Firmware}: ESP-IDF + Matter SDK implementing a dimmable light and fan controller as ESP32 testing harnesses.
-\item \textbf{Communication}: REST API, WebSocket event streaming, Wi-Fi Matter-over-IP control, and BLE-based commissioning.
+\item \textbf{Frontend}: React 19 + Vite 8 + TypeScript 5 + Redux Toolkit + Framer Motion + native Fetch API for responsive device interactions.
+\item \textbf{Backend}: Node.js 20+ / Express 4.18 wraps \texttt{matter.js} SDK; Phase A/B boot keeps auth, room, and notification APIs available while Matter initialises in the background.
+\item \textbf{Database}: SQLite via \texttt{better-sqlite3} stores users, devices, features, sessions, notifications, schedules, and job queue.
+\item \textbf{Communication}: REST APIs + WebSocket gateway; JWT two-token strategy (15-min access, 365-day refresh) with per-user WebSocket event isolation.
+\item \textbf{Testing Harness}: Custom ESP32 dimmable-light and fan firmware built with ESP-IDF for Matter-compliant hardware validation.
 \end{itemize}
 \end{frame}
 
@@ -167,36 +166,39 @@ Yu et al. & 2024 & Push-Pull-Mooring adoption framework & Shows privacy and loca
 \section{Results and Discussion}
 
 \begin{frame}{Results and Discussion}
-\tiny
+\scriptsize
 \begin{table}[h]
 \centering
-\begin{tabular}{|p{0.95cm}|p{7.1cm}|p{0.8cm}|}
+\begin{tabular}{|l|p{6.5cm}|c|}
 \hline
-\textbf{Req. ID} & \textbf{Test Scenario} & \textbf{Result} \\
+\textbf{Req.} & \textbf{Test Scenario} & \textbf{Result} \\
 \hline
-FR-01 & Register new account; login with email + password; receive JWT tokens & Pass \\
+FR-01 & Register account, login, and receive JWT tokens & Pass \\
 \hline
 FR-02 & Commission ESP32 dimmable\_light via BLE pairing code & Pass \\
 \hline
-FR-03 & Dashboard reflects live device state on load and on WebSocket update event & Pass \\
+FR-03 & Load dashboard state and receive real-time WebSocket updates & Pass \\
 \hline
-FR-04 & Toggle light power ON / OFF; state persists in SQLite and reflects in UI & Pass \\
+FR-04 & Toggle light power with SQLite and UI persistence & Pass \\
 \hline
-FR-05 & Adjust brightness from 0\% to 100\%; ESP32 PWM changes accordingly & Pass \\
+FR-05 & Adjust brightness from 0\% to 100\% and match ESP32 output & Pass \\
 \hline
-FR-06 & Select Low / Med / High fan preset; PWM output matches preset level & Pass \\
+FR-06 & Select Low / Med / High fan preset and match PWM behavior & Pass \\
 \hline
-FR-07 & Toggle device from a second browser tab; first tab updates in real time & Pass \\
+FR-07 & Toggle from a second tab and update the first tab in real time & Pass \\
 \hline
-FR-08 & Create room, assign device; device appears under the correct room on dashboard & Pass \\
+FR-08 & Create a room, assign a device, and render it correctly & Pass \\
 \hline
-FR-09 & Insert 201st notification; earliest notification is automatically purged & Pass \\
+FR-09 & Insert the 201st notification and purge the earliest entry & Pass \\
 \hline
 \end{tabular}
 \end{table}
-\vspace{2pt}
-\scriptsize
-\textbf{Benchmarks:} optimistic UI latency $<$ 50\,ms, Matter discovery 3--5\,s, 15-minute access tokens, and immediate API availability during background Matter initialization.
+
+\vspace{1mm}
+\begin{itemize}
+\item Optimistic UI latency $<$ 50\,ms; Matter discovery 3--5\,s; Matter ready $\approx$ 8\,s in background.
+\item 2-hour stability run: no memory leaks, zero SQLite write conflicts, zombie clients pruned correctly.
+\end{itemize}
 \end{frame}
 
 %--------------------------------
@@ -204,10 +206,10 @@ FR-09 & Insert 201st notification; earliest notification is automatically purged
 
 \begin{frame}{Applications}
 \begin{itemize}
-\item Privacy-first residential smart home automation without mandatory cloud services.
-\item Unified local control of Matter-compatible lights, fans, sensors, and future device types from one dashboard.
-\item Secure multi-user household environments with real-time state synchronization and isolated sessions.
-\item A foundation for labs, hostels, offices, and small buildings that need low-latency local automation on constrained networks.
+\item \textbf{Validated core scope}: Local commissioning and browser-based control of Matter dimmable-light and fan devices with real-time multi-user synchronization.
+\item \textbf{Deployment fit}: Privacy-first homes, hostels, labs, and small offices that need low-latency automation without mandatory cloud routing.
+\item \textbf{Security fit}: Shared local environments benefit from JWT sessions, refresh-token rotation, and per-user WebSocket delivery.
+\item \textbf{Supplemental implemented paths}: \texttt{DoorLock}, \texttt{WindowCovering}, \texttt{BooleanState}, and motion-sensor ingestion exist in the repository but were not benchmarked with live hardware.
 \end{itemize}
 \end{frame}
 
@@ -216,12 +218,10 @@ FR-09 & Insert 201st notification; earliest notification is automatically purged
 
 \begin{frame}{Conclusion}
 \begin{itemize}
-\item \textbf{Centralized Matter Hub}: The server commissions and controls Matter devices on the local Wi-Fi network.
-\item \textbf{Unified Web Dashboard}: A single React interface provides real-time synchronized control of commissioned devices.
-\item \textbf{Custom Testing Harness}: ESP32 firmware for dimmable light and fan devices validates end-to-end behavior.
-\item \textbf{Secure Multi-User Auth}: 15-minute JWT access tokens, 365-day refresh tokens, and per-user WebSocket isolation are implemented.
-\item \textbf{Real-Time Updates}: Optimistic updates and WebSocket loopback deliver sub-50\,ms perceived responsiveness.
-\item \textbf{Extensible Architecture}: The trait-based model allows future Matter device types to be added without redesigning the core hub.
+\item Electromation serves as a documented \textbf{local-first Matter reference implementation}, not merely a prototype dashboard.
+\item The stack unifies browser UX, commissioning, persistent automation state, and real-time event delivery without proprietary cloud dependency.
+\item \textbf{Key contributions}: Full-stack Matter validation from custom ESP32 nodes to browser control, parallel boot architecture, trait-based hardware abstraction, and a hardened local platform.
+\item It also functions as a deployable academic case study for reproducible smart-home system design and validation.
 \end{itemize}
 \end{frame}
 
@@ -230,12 +230,12 @@ FR-09 & Insert 201st notification; earliest notification is automatically purged
 
 \begin{frame}{Future Work}
 \begin{itemize}
-\item \textbf{AI-Driven Automation}: Learn user behavior patterns and generate smarter local automation rules.
-\item \textbf{Event-Driven Automation}: Add reactive triggers such as motion-activated lighting scenes.
-\item \textbf{Role-Based Access Control}: Extend JWT auth into fine-grained multi-user permissions.
-\item \textbf{Mobile Application}: Provide a React Native companion app for iOS and Android.
-\item \textbf{Opt-In Remote Cloud Sync}: Sync the local database to the cloud while preserving full offline-first behavior.
-\item \textbf{Zigbee Bridge / Multi-Hub Expansion}: Support legacy devices and coordination across multiple Electromation hubs.
+\item Energy monitoring and per-device analytics.
+\item Preference learning, activity monitoring, and multimodal perception from sensor streams.
+\item \textbf{Event-driven automation} on top of the existing schedule-based engine.
+\item Role-based access control, elastic containerization, and a React Native companion app.
+\item \textbf{Opt-in remote cloud sync} with offline-first resilience — synchronization strictly disabled if the user opts out.
+\item Zigbee bridging, federated privacy techniques, and multi-hub coordination across connected buildings.
 \end{itemize}
 \end{frame}
 
@@ -243,6 +243,7 @@ FR-09 & Insert 201st notification; earliest notification is automatically purged
 \section{References}
 
 \begin{frame}{References}
+\footnotesize
 \begin{itemize}
 \item Bhardwaj, N. and Joshi, P. (2025). \textit{Adaptive Energy Management for MATTER-Enabled Smart Homes}. IEEE Access.
 \item Ibrahim, A. S. et al. (2023). \textit{Design and Implementation of a Pilot Model for IoT Smart Home Networks}. IEEE Access.

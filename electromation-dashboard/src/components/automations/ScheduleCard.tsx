@@ -3,7 +3,7 @@ import { Trash2, Zap, Edit2, Layers } from 'lucide-react';
 import { useSelector } from 'react-redux';
 import type { RootState } from '../../store/store';
 import type { Schedule } from '../../api/types';
-import { formatTime, triggerIcon, timeAgo, deviceIcon, formatActionValue, DAY_LABELS } from './utils';
+import { formatTime, triggerIcon, timeAgo, deviceIcon, formatActionValue, recurrenceLabel } from './utils';
 
 // ── Toggle Switch ────────────────────────────────────────────────────────────
 
@@ -74,9 +74,15 @@ export default function ScheduleCard({
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 min-w-0">
               <p className="font-bold text-gray-900 text-[15px] truncate">{schedule.name}</p>
-              {schedule.is_one_off && (
-                <span className="flex-shrink-0 text-[9px] font-bold bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-md uppercase tracking-tighter">Once</span>
-              )}
+              <span className={`flex-shrink-0 text-[9px] font-bold px-1.5 py-0.5 rounded-md uppercase tracking-tighter ${
+                recurrenceLabel(schedule) === 'Once'
+                  ? 'bg-amber-100 text-amber-700'
+                  : recurrenceLabel(schedule) === 'Daily'
+                    ? 'bg-blue-100 text-[#2e5bf0]'
+                    : 'bg-gray-100 text-gray-500'
+              }`}>
+                {recurrenceLabel(schedule)}
+              </span>
             </div>
             <p className="text-[11px] text-gray-400 truncate">
               {isRoutine ? `${actions.length} devices in routine` : primaryDevice?.name || schedule.device_name}
@@ -116,22 +122,11 @@ export default function ScheduleCard({
           </span>
         </div>
         
-        {schedule.type !== 'timer' && (
-          <div className="flex gap-0.5 ml-auto">
-            {DAY_LABELS.map((d, i) => (
-              <div
-                key={d}
-                className={`text-[9px] font-black w-6 h-4 flex items-center justify-center rounded-[4px] transition-colors ${
-                  schedule.days_of_week.includes(i)
-                    ? enabled ? 'bg-[#2e5bf0] text-white shadow-[0_4px_20px_rgba(0,0,0,0.04)] shadow-blue-100' : 'bg-gray-200 text-white'
-                    : 'text-gray-200'
-                }`}
-              >
-                {d[0]}
-              </div>
-            ))}
-          </div>
-        )}
+        <span className={`ml-auto text-[11px] font-semibold ${
+          enabled ? 'text-gray-400' : 'text-gray-300'
+        }`}>
+          {recurrenceLabel(schedule)}
+        </span>
       </div>
 
       {/* Action Row */}
