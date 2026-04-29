@@ -49,7 +49,6 @@ import NotFound from './pages/NotFound';
 
 // Automations
 import Automations from './pages/Automations';
-import DeveloperPortal from './pages/DeveloperPortal';
 
 export default function App() {
   const dispatch       = useDispatch<AppDispatch>();
@@ -97,8 +96,6 @@ export default function App() {
         {/* Auth Routes */}
         <Route path="/login"  element={isAuthenticated ? <Navigate to="/" replace /> : <Login />} />
         <Route path="/signup" element={isAuthenticated ? <Navigate to="/" replace /> : <Signup />} />
-
-        <Route path="/developer" element={<DeveloperPortal />} />
 
         {/* Public Routes with MainLayout (Sidebar visible) */}
         <Route element={<MainLayout />}>

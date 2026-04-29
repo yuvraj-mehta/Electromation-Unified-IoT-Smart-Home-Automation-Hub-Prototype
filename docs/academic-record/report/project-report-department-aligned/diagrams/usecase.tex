@@ -1,0 +1,58 @@
+% ============================================================
+% diagrams/usecase.tex — Use Case Diagram
+% Uses TikZ to render a UML-style Use Case diagram
+% ============================================================
+
+\begin{tikzpicture}[
+  actor/.style={draw, rectangle, rounded corners, minimum width=2cm, minimum height=0.7cm,
+                align=center, font=\small},
+  usecase/.style={draw, ellipse, minimum width=3.2cm, minimum height=0.8cm,
+                  align=center, font=\small},
+  system/.style={draw, rectangle, dashed, inner sep=0.6cm, rounded corners},
+  arr/.style={->, >=Latex, thin},
+  scale=0.88, transform shape
+]
+
+% Actors
+\node[actor] (user)  at (-5, 0)   {Registered User};
+\node[actor] (admin) at (-5, -4)  {Admin};
+\node[actor] (device) at (9, -2)  {ESP32 Device};
+
+% Use Cases (inside system boundary)
+\node[usecase] (login)     at (0,  1.5)  {Login / Register};
+\node[usecase] (view)      at (0,  0)    {View Dashboard};
+\node[usecase] (toggle)    at (0, -1.5)  {Toggle Device};
+\node[usecase] (brightness) at (3.5,  0)  {Adjust Brightness};
+\node[usecase] (color)     at (3.5, -1.5) {Set Color};
+\node[usecase] (speed)     at (3.5, -3)  {Set Fan Speed};
+\node[usecase] (commission) at (0, -4)  {Commission Device};
+\node[usecase] (rooms)     at (0, -5.5) {Manage Rooms};
+\node[usecase] (notif)     at (3.5, -5) {View Notifications};
+
+% System boundary
+\begin{scope}[on background layer]
+  \node[system, fit=(login)(view)(toggle)(brightness)(color)(speed)(commission)(rooms)(notif),
+        label=above:{\textbf{Smart Home Hub System}}] (sys) {};
+\end{scope}
+
+% User → Use Cases
+\draw[arr] (user) -- (login);
+\draw[arr] (user) -- (view);
+\draw[arr] (user) -- (toggle);
+\draw[arr] (user) -- (brightness);
+\draw[arr] (user) -- (color);
+\draw[arr] (user) -- (speed);
+\draw[arr] (user) -- (rooms);
+\draw[arr] (user) -- (notif);
+
+% Admin
+\draw[arr] (admin) -- (commission);
+\draw[arr] (admin) -- (rooms);
+
+% Device (external)
+\draw[arr] (toggle) -- (device);
+\draw[arr] (brightness) -- (device);
+\draw[arr] (color) -- (device);
+\draw[arr] (speed) -- (device);
+
+\end{tikzpicture}

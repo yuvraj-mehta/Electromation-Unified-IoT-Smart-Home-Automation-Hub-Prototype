@@ -6,7 +6,6 @@ import {
   Plus,
   BarChart2,
   Clock,
-  Code,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { useSelector } from "react-redux";
@@ -18,12 +17,6 @@ const NAV = [
   { icon: Clock, label: "Automations", path: "/automations" },
   { icon: Settings, label: "Settings", path: "/settings" },
   { icon: BarChart2, label: "Statistics", path: "/device/statistics" },
-  {
-    icon: Code,
-    label: "Developer Docs Portal",
-    path: "/developer",
-    external: true,
-  },
 ];
 
 export default function Sidebar() {

@@ -1,0 +1,28 @@
+% ============================================================
+% PPT-local architecture overview for the end-evaluation deck
+% ============================================================
+
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=5pt, minimum width=2.8cm,
+              minimum height=1.15cm, align=center, font=\small\bfseries,
+              fill=blue!12},
+  store/.style={draw, rounded corners=5pt, minimum width=3.15cm,
+                minimum height=0.85cm, align=center, font=\scriptsize\bfseries,
+                fill=green!12},
+  arr/.style={->, >=Latex, semithick},
+  note/.style={font=\scriptsize, align=center},
+  scale=0.82, transform shape
+]
+
+\node[box]   (client) at (0, 0)    {Dashboard\\{\footnotesize Browser / React}};
+\node[box]   (hub)    at (5.1, 0)  {Local Hub\\{\footnotesize Server + WebSocket}};
+\node[box]   (device) at (10.2, 0) {Matter Devices\\{\footnotesize Light / Fan}};
+\node[store] (db)     at (5.1, -2.05) {SQLite Persistence};
+
+\draw[arr] (client) -- node[above, note]{REST} (hub);
+\draw[arr, dashed] (client.south east) to[bend right=16] node[below, note]{WebSocket} (hub.south west);
+\draw[arr] (hub) -- node[above, note]{Matter-over-IP} (device);
+\draw[arr, dashed] (hub.south east) to[bend right=16] node[below, note]{BLE commissioning} (device.south west);
+\draw[arr] (hub) -- node[right, note]{rooms, devices,\\sessions, schedules} (db);
+
+\end{tikzpicture}

@@ -1,0 +1,30 @@
+% ============================================================
+% PPT-local live device control flow for the end-evaluation deck
+% ============================================================
+
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=4pt, minimum width=2.55cm,
+              minimum height=0.9cm, align=center, font=\scriptsize,
+              fill=blue!10},
+  arr/.style={->, >=Latex, semithick},
+  scale=0.82, transform shape
+]
+
+\node[box] (a1) at (0, 0)      {1. User\\action};
+\node[box] (a2) at (3.25, 0)   {2. Frontend\\request};
+\node[box] (a3) at (6.5, 0)    {3. Server\\validation};
+\node[box] (a4) at (9.75, 0)   {4. Matter\\command};
+\node[box] (a5) at (9.75, -2.1){5. Device\\state update};
+\node[box] (a6) at (6.5, -2.1) {6. Persist\\state};
+\node[box] (a7) at (3.25, -2.1){7. WebSocket\\broadcast};
+\node[box] (a8) at (0, -2.1)   {8. UI\\refresh};
+
+\draw[arr] (a1) -- (a2);
+\draw[arr] (a2) -- (a3);
+\draw[arr] (a3) -- (a4);
+\draw[arr] (a4) -- (a5);
+\draw[arr] (a5) -- (a6);
+\draw[arr] (a6) -- (a7);
+\draw[arr] (a7) -- (a8);
+
+\end{tikzpicture}

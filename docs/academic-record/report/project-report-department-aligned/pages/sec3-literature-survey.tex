@@ -1,0 +1,175 @@
+% ============================================================
+% pages/sec3-literature-survey.tex — Department section: Literature Survey
+% Source trace:
+% - project-report/pages/ch2-literature-review.tex (introductory framing and
+%   literature tables)
+% ============================================================
+
+\section{Literature Survey}
+\label{sec:literature-survey}
+
+This section surveys prior work that is most relevant to the technical design
+of this work: Matter interoperability, local-first smart home hub
+architecture, smart-home security, multi-user access control, and the edge-IoT
+mechanisms needed to support a deployable automation stack. User-adoption
+literature is retained only as supporting context; the primary emphasis here is
+on the engineering choices required to build a reproducible, cloud-independent
+Matter hub.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Literature Review of IoT Smart Home Research (Set 1)}
+\label{tab:litreview1}
+\begin{tabular}{|p{5.5em}|p{5.5em}|p{6em}|p{9em}|p{6em}|p{6em}|}
+\hline
+\textbf{Author \& Year} &
+\textbf{Focus Area} &
+\textbf{Method / Platform} &
+\textbf{Key Contribution} &
+\textbf{Limitation} &
+\textbf{Relevance to This Work} \\
+\hline\hline
+
+\literaturereview
+  {Bhardwaj et al., 2025 \cite{matter_energy_2024}}
+  {Energy management for Matter smart homes}
+  {Matter protocol over Wi-Fi / Thread}
+  {Adaptive duty-cycling and load-balancing framework for Matter-enabled homes}
+  {Requires Matter-certified hardware; limited to energy domain}
+  {Validates Matter as production-ready IoT standard; informs our hub architecture}
+
+\literaturereview
+  {Ibrahim et al., 2023 \cite{iot_smart_home_pilot}}
+  {IoT smart home network design}
+  {Raspberry Pi hub + MQTT broker}
+  {Pilot model for local-network device management with centralized control node}
+  {MQTT lacks end-to-end security; proprietary device pairing}
+  {Motivates local-first hub design; Matter improves on MQTT's security model}
+
+\literaturereview
+  {Al-Ali et al., 2024 \cite{info_centric_iot}}
+  {IoT-based monitoring \& control}
+  {Information-Centric Networking (ICN)}
+  {Named-data approach for device discovery without cloud dependency}
+  {ICN deployment complex; ecosystem adoption is nascent}
+  {Validates local-network control paradigm; our WebSocket layer achieves similar goals}
+
+\literaturereview
+  {Fang et al., 2025 \cite{realtime_energy_iot}}
+  {Energy efficiency via real-time IoT}
+  {IoT sensors + ML inference at edge}
+  {Real-time energy profiling with intelligent actuator scheduling}
+  {Requires dedicated edge ML hardware; high setup cost}
+  {Informs our future Phase 3 intelligence layer; validates Edge-first processing benefits}
+
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Literature Review of IoT Smart Home Research (Set 2)}
+\label{tab:litreview2}
+\begin{tabular}{|p{5.5em}|p{5.5em}|p{6em}|p{9em}|p{6em}|p{6em}|}
+\hline
+\textbf{Author \& Year} &
+\textbf{Focus Area} &
+\textbf{Method / Platform} &
+\textbf{Key Contribution} &
+\textbf{Limitation} &
+\textbf{Relevance to This Work} \\
+\hline\hline
+
+\literaturereview
+  {Iqbal et al., 2024 \cite{saac_security}}
+  {Multi-user access control for smart homes}
+  {Attribute-Based Access Control (ABAC)}
+  {SAAC framework: fine-grained, role-based device access for household members}
+  {Complex policy management; limited scalability}
+  {Informs our JWT-based multi-user auth; motivates per-user WebSocket isolation}
+
+\literaturereview
+  {Bansal et al., 2025 \cite{hsecnet_security}}
+  {Lightweight IoT security}
+  {H-SecNet: lightweight TLS variant for consumer electronics}
+  {Security framework adaptable to resource-constrained IoT devices}
+  {Tested only on specific hardware; key exchange overhead}
+  {Benchmarks our 10\,KB WebSocket payload cap and JWT strategy}
+
+\literaturereview
+  {Tran et al., 2026 \cite{promesh_framework}}
+  {Elastic smart home framework}
+  {ProMESh: multi-level resource elasticity}
+  {Proactive resource scaling for heterogeneous smart home workloads}
+  {Requires significant infrastructure; not suited for consumer deployment}
+  {Validates modular architectural thinking; motivates our Phase A/B boot sequence}
+
+\literaturereview
+  {Yang et al., 2024 \cite{token_security_flaws}}
+  {Smart home platform security}
+  {Black-box token analysis across commercial platforms}
+  {Exposed access token reuse and revocation failures in major smart home platforms}
+  {Findings limited to tested platforms; no fix proposed}
+  {Directly motivates our 15-min access token expiry and refresh-token rotation scheme}
+
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Literature Review of IoT Smart Home Research (Set 3)}
+\label{tab:litreview3}
+\begin{tabular}{|p{5.5em}|p{5.5em}|p{6em}|p{9em}|p{6em}|p{6em}|}
+\hline
+\textbf{Author \& Year} &
+\textbf{Focus Area} &
+\textbf{Method / Platform} &
+\textbf{Key Contribution} &
+\textbf{Limitation} &
+\textbf{Relevance to This Work} \\
+\hline\hline
+
+\literaturereview
+  {Cardinale et al., 2024 \cite{adl_streaming}}
+  {Activity of Daily Living (ADL) monitoring}
+  {Stream processing on smart home sensors}
+  {Low-latency ADL event detection pipeline for elderly monitoring}
+  {Requires dense sensor deployment}
+  {Validates WebSocket streaming architecture for real-time event delivery}
+
+\literaturereview
+  {Wang et al., 2025 \cite{multimodal_indoor}}
+  {Indoor scene perception}
+  {Multimodal sensor fusion (camera + depth)}
+  {Collaborative perception for room-level context awareness}
+  {High compute requirements; privacy concerns with cameras}
+  {Motivates future sensor integration; validates room-based device organisation}
+
+\literaturereview
+  {Suman et al., 2023 \cite{personalization_smarthome}}
+  {User preference personalisation}
+  {Partially Observable Markov Decision Process (POMDP)}
+  {Learning user preferences from incomplete observations for automation triggers}
+  {Cold-start problem; requires significant usage data}
+  {Motivates future Phase 3 intelligence layer for preference-aware automation}
+
+\literaturereview
+  {Patel et al., 2024 \cite{federated_smoke}}
+  {Edge-based fire detection}
+  {Federated Learning + edge inference on smart home sensors}
+  {Privacy-preserving fire/smoke detection without raw data leaving the device}
+  {Communication overhead for model updates; hardware constraints}
+  {Validates on-device edge processing; motivates local-first hub design}
+
+\literaturereview
+  {Yu et al., 2024 \cite{user_adoption_smarthome}}
+  {User adoption of smart homes}
+  {Push-Pull-Mooring (PPM) survey framework}
+  {Identifies switching costs, privacy concerns, and relative advantage as key factors}
+  {Survey-based; may not generalise across cultures}
+  {Secondary motivation only: supports the case for privacy-preserving local control, but does not drive the core architecture}
+
+\end{tabular}
+\end{table}

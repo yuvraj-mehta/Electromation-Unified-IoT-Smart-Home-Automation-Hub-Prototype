@@ -1,0 +1,32 @@
+% ============================================================
+% diagrams/dfd-l0.tex — Data Flow Diagram Level 0 (Context Diagram)
+% ============================================================
+
+
+\begin{tikzpicture}[
+  external/.style={draw, rectangle, minimum width=3cm, minimum height=1cm,
+                   align=center, font=\small, fill=gray!15},
+  process/.style={draw, circle, minimum size=3.5cm, align=center,
+                  font=\small\bfseries, fill=blue!15},
+  datastore/.style={draw, rectangle, minimum width=3cm, minimum height=0.7cm,
+                    align=center, font=\small, fill=green!15},
+  arr/.style={->, >=Latex, thin},
+  label/.style={font=\scriptsize, align=center},
+  scale=0.92, transform shape
+]
+
+% External entities
+\node[external] (user)   at (-6, 0)  {User\\(Browser)};
+\node[external] (device) at (6,  0)  {Smart Device\\(ESP32)};
+
+% Central process
+\node[process] (hub) at (0, 0) {0\\Smart Home\\Hub};
+
+% Data flows
+\draw[arr] (user) -- node[above, label]{Device Commands\\(toggle, brightness, speed)} (hub);
+\draw[arr] (hub)  -- node[below, label]{Real-time Status\\(WebSocket events)} (user);
+
+\draw[arr] (hub)   -- node[above, label]{Matter Cluster Commands} (device);
+\draw[arr] (device) -- node[below, label]{Attribute Change Reports} (hub);
+
+\end{tikzpicture}

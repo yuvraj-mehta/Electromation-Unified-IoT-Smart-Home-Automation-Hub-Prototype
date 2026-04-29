@@ -1,0 +1,45 @@
+% ============================================================
+% diagrams/flow-commissioning.tex — Device Commissioning Flow
+% ============================================================
+
+\begin{tikzpicture}[
+  start/.style={draw, circle, fill=black, minimum size=0.45cm},
+  end/.style={draw, circle, fill=black, minimum size=0.45cm, double, double distance=2pt},
+  action/.style={draw, rectangle, rounded corners, minimum width=4.95cm,
+                 minimum height=0.7cm, align=center, font=\small, fill=blue!10},
+  decision/.style={draw, diamond, aspect=2.2, minimum width=3.3cm,
+                   minimum height=0.8cm, align=center, font=\small, fill=yellow!20},
+  arr/.style={->, >=Latex, thin},
+  node distance=0.68cm,
+  scale=0.78, transform shape
+]
+
+\node[start]    (s)        {};
+\node[action]   (open)     [below=of s] {Open Add Device and enter\\device name plus pairing code};
+\node[action]   (post)     [below=of open] {Send \texttt{POST /api/v1/matter/commission}\\from the dashboard};
+\node[action]   (secure)   [below=of post] {Hub runs PASE and CASE to\\authenticate and provision the accessory};
+\node[decision] (success)  [below=of secure] {Commissioning successful?};
+\node[action]   (error)    [left=3.1cm of success] {Show commissioning error\\and request another attempt};
+\node[action]   (nodeid)   [below=of success] {Return the assigned\\\texttt{matter\_node\_id} to the dashboard};
+\node[action]   (assign)   [below=of nodeid] {Choose destination room\\and complete setup};
+\node[action]   (device)   [below=of assign] {Send final device-creation request\\with room and node identifier};
+\node[action]   (probe)    [below=of device] {Probe clusters, infer device type,\\and build the feature set};
+\node[action]   (persist)  [below=of probe] {Store \texttt{devices} and\\\texttt{device\_features} transactionally};
+\node[action]   (ready)    [below=of persist] {New device appears on the dashboard\\ready for immediate control};
+\node[end]      (e)        [below=of ready] {};
+
+\draw[arr] (s) -- (open);
+\draw[arr] (open) -- (post);
+\draw[arr] (post) -- (secure);
+\draw[arr] (secure) -- (success);
+\draw[arr] (success) -- node[above, font=\scriptsize]{No} (error);
+\draw[arr] (error) |- (open);
+\draw[arr] (success) -- node[right, font=\scriptsize]{Yes} (nodeid);
+\draw[arr] (nodeid) -- (assign);
+\draw[arr] (assign) -- (device);
+\draw[arr] (device) -- (probe);
+\draw[arr] (probe) -- (persist);
+\draw[arr] (persist) -- (ready);
+\draw[arr] (ready) -- (e);
+
+\end{tikzpicture}

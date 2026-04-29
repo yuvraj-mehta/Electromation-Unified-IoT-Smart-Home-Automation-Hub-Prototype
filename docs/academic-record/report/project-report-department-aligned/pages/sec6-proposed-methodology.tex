@@ -1,0 +1,532 @@
+% ============================================================
+% pages/sec6-proposed-methodology.tex — Department section:
+% Proposed Methodology
+% Source trace:
+% - project-report-first/pages/ch3-problem-definition.tex (Proposed Solution)
+% - project-report-first/pages/ch4-system-design.tex
+% - project-report-first/pages/ch5-implementation.tex
+% - developer-docs/backend/service-layer-architecture.md
+% - developer-docs/operations/firmware-guide.md
+% - developer-docs/esp-firmware/fan.md
+% - developer-docs/testing/testing-strategy.md
+% - electromation-dashboard/src/store/store.ts
+% - electromation-server/src/services/device.service.js
+% - electromation-server/src/matter/matterController.js
+% ============================================================
+
+\section{Proposed Methodology}
+\label{sec:methodology}
+
+\subsection{Methodological Framing}
+This work addresses the identified limitations through the following design
+principles:
+
+\begin{enumerate}
+    \item \textbf{Common Open Standard}: The design adopts Matter as a common
+    application layer for smart-home devices. Matter works over IP transports
+    such as Wi-Fi and Thread, uses BLE during commissioning, and relies on
+    cryptographic attestation to verify device authenticity before onboarding.
+
+    \item \textbf{Local-First Operation}: Device control, state tracking, and
+    automation execution remain on the local network, so normal operation does
+    not depend on vendor cloud relays or continuous internet access.
+
+    \item \textbf{Secure User Access and Session Handling}: Authenticated API
+    access, token rotation, controlled WebSocket admission, and sanitized logs
+    are used to protect a multi-user environment.
+
+    \item \textbf{Extensible Device Support}: A feature-based abstraction maps
+    device capabilities into reusable control surfaces, allowing new device
+    categories to be added without redesigning the core workflow.
+\end{enumerate}
+
+\subsection{System Architecture}
+\subsubsection{High-Level Architecture}
+The proposed smart home hub follows a three-tier, local-network architecture
+with no cloud dependency:
+
+\begin{enumerate}
+    \item \textbf{Tier 1 --- Client Layer}: The React dashboard runs in any
+    browser on the local network and communicates with the server via HTTP REST
+    and WebSocket.
+    \item \textbf{Tier 2 --- Hub Layer}: The Node.js/Express server acts as the
+    Matter controller, database manager, authentication gatekeeper, and
+    WebSocket event broadcaster.
+    \item \textbf{Tier 3 --- Testing Device Layer}: ESP32 microcontrollers
+    running custom testing firmware communicate with the hub over Wi-Fi using
+    the Matter-over-IP stack to simulate real devices.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \input{diagrams/component.tex}
+    \caption{Rendered component view of the three-tier smart hub architecture.}
+    \label{fig:arch}
+\end{figure}
+
+\subsubsection{Technology Stack}
+\begin{table}[H]
+\centering
+\caption{Implementation Technology Stack}
+\label{tab:techstack}
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Component} & \textbf{Technology} & \textbf{Version / Notes} \\
+\hline\hline
+Frontend Framework  & React + Vite         & React 19.2, Vite 8.0, TypeScript 5.9 \\
+State Management    & Redux Toolkit        & \texttt{createAsyncThunk} + native \texttt{fetch} \\
+UI Animation        & Framer Motion        & Gesture-aware transitions \\
+HTTP Client         & Native Fetch API     & Token injected per-request via Redux thunks \\
+Backend Runtime     & Node.js              & \texttt{engines.node >= 20.0.0} \\
+Backend Framework   & Express.js           & v4.18.x, modular router structure \\
+Matter SDK          & \texttt{@project-chip/matter.js} & v0.11.x, embedded in server \\
+Database            & SQLite               & via \texttt{better-sqlite3} \\
+Authentication      & JSON Web Tokens      & Access: 15 min; Refresh: 365 days \\
+Real-Time Transport & WebSocket            & Native \texttt{ws} 8.x library \\
+Testing Firmware SDK & ESP-IDF / ESP-Matter & v5.x firmware build path in \texttt{esp-firmware} \\
+Testing Hardware    & ESP32 DevKit         & Dual-core, Wi-Fi + BLE \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{Database Design}
+\label{subsec:db}
+The system uses SQLite for all persistent state. The schema consists of eight
+tables:
+
+\begin{table}[H]
+\centering
+\caption{Database Schema Overview}
+\label{tab:dbschema}
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Table} & \textbf{Primary Key} & \textbf{Description} \\
+\hline\hline
+\texttt{users}            & \texttt{id} (INTEGER) & User credentials, tokens \\
+\texttt{rooms}            & \texttt{id} (INTEGER) & Room names, per-user \\
+\texttt{devices}          & \texttt{id} (INTEGER) & Matter node ID, room FK, device type \\
+\texttt{device\_features} & \texttt{id} (INTEGER) & Per-trait value: power, brightness, color, speed \\
+\texttt{notifications}    & \texttt{id} (TEXT)    & Alert messages, per-user, capped at 200 \\
+\texttt{sessions}         & \texttt{id} (TEXT)    & Auth refresh token store, per-user \\
+\texttt{schedules}        & \texttt{id} (TEXT)    & Automation schedules and cron rules \\
+\texttt{job\_queue}       & \texttt{id} (TEXT)    & Transient one-off automation jobs \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{API Design}
+\label{subsec:api}
+The server exposes a versioned REST API at \texttt{/api/v1/}. All endpoints
+except \texttt{/api/v1/auth/login} and \texttt{/api/v1/auth/signup} require a
+valid Bearer JWT.
+
+\begin{table}[H]
+\centering
+\caption{Key API Endpoints}
+\label{tab:api}
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Method + Path} & \textbf{Description} & \textbf{Auth} \\
+\hline\hline
+\texttt{POST /api/v1/auth/signup}                             & Create new user account        & No  \\
+\texttt{POST /api/v1/auth/login}                              & Get access + refresh tokens    & No  \\
+\texttt{POST /api/v1/auth/token}                              & Rotate access token            & No  \\
+\texttt{GET  /api/v1/devices}                                 & List commissioned devices      & Yes \\
+\texttt{POST /api/v1/matter/commission}                       & Commission a new Matter device & Yes \\
+\texttt{POST /api/v1/devices/:id/features/:featureId/value}   & Set a device feature value     & Yes \\
+\texttt{GET  /api/v1/rooms}                                   & List rooms for current user    & Yes \\
+\texttt{POST /api/v1/rooms}                                   & Create a room                  & Yes \\
+\texttt{GET  /api/v1/notifications}                           & Fetch notification history     & Yes \\
+\texttt{GET  /api/v1/automations}                             & List saved schedules           & Yes \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{Security Design}
+\label{subsec:security}
+The following security mechanisms are implemented at the server layer:
+
+\begin{itemize}
+    \item \textbf{JWT Two-Token Strategy}: Short-lived (15 min) access tokens
+    are used for API requests. Long-lived refresh tokens (365 days) are stored
+    securely and used only to rotate access tokens. This limits the blast
+    radius of a stolen access token.
+    \item \textbf{WebSocket Authentication}: Clients pass the access token as a
+    query parameter during the initial WebSocket handshake. The gateway
+    validates the token before admitting the connection.
+    \item \textbf{Per-User Event Isolation}: The \texttt{sendToUser()} gateway
+    function ensures that device events and notifications are delivered only to
+    the owning user's sessions.
+    \item \textbf{Payload Capping}: All WebSocket messages are rejected if they
+    exceed 10\,KB, preventing event-loop stalls from large malicious payloads.
+    \item \textbf{Log Sanitation}: Morgan middleware is customized to redact
+    \texttt{?token=...} query strings from all access logs.
+    \item \textbf{Atomic Commissioning}: Device commissioning is wrapped in a
+    SQLite transaction with rollback on failure, preventing partial device
+    records from corrupting the database.
+\end{itemize}
+
+\subsubsection{Hardened Boot Lifecycle}
+\label{subsec:boot}
+The server implements a parallel boot sequence to maximise
+availability:
+
+\begin{itemize}
+    \item \textbf{Phase A (Immediate)}: Express HTTP server and WebSocket
+    gateway start instantly. All non-device endpoints are available within
+    milliseconds of process start.
+    \item \textbf{Phase B (Background)}: The Matter SDK stack initialises
+    asynchronously.
+    \item \textbf{Readiness Middleware}: During Phase B, requests to
+    device-control endpoints receive \texttt{503 Service Unavailable} with a
+    \texttt{Retry-After} header.
+    \item \textbf{Atomic Shutdown}: \texttt{SIGINT}/\texttt{SIGTERM} handlers
+    gracefully close the SQLite connection and drain the WebSocket buffer
+    before process exit.
+\end{itemize}
+
+\subsection{Software Engineering Diagrams}
+The following diagrams were produced as part of the software engineering
+methodology applied to this project.
+
+\textbf{Process Flow Diagrams}
+
+\subsubsection{Login Flow}
+Figure~\ref{fig:flow-login} captures the login process implemented by the
+dashboard, controller layer, and authentication service.
+
+\begin{figure}[H]
+\centering
+\input{diagrams/flow-login.tex}
+\caption{Process Flow Diagram --- User login and session establishment.}
+\label{fig:flow-login}
+\end{figure}
+
+\subsubsection{Room Creation Flow}
+Figure~\ref{fig:flow-room} shows how room creation moves from the Add Room
+screen to persistence in SQLite and immediate visibility in the dashboard.
+
+\begin{figure}[H]
+\centering
+\input{diagrams/flow-room.tex}
+\caption{Process Flow Diagram --- Room creation and UI update.}
+\label{fig:flow-room}
+\end{figure}
+
+\subsubsection{Live Device Control Flow}
+Figure~\ref{fig:flow-live-control} shows the complete path followed by a live
+device-control request, from a dashboard interaction to the final WebSocket
+driven interface refresh.
+
+\begin{figure}[H]
+\centering
+\input{diagrams/flow-live-control.tex}
+\caption{Process Flow Diagram --- Live device control from dashboard to hardware feedback.}
+\label{fig:flow-live-control}
+\end{figure}
+
+\subsubsection{Automation Creation Flow}
+Figure~\ref{fig:flow-automation} summarises both schedule creation and the
+later scheduler-driven execution path used by the automation engine.
+
+\begin{figure}[H]
+\centering
+\input{diagrams/flow-automation.tex}
+\caption{Process Flow Diagram --- Automation creation, persistence, and scheduled execution.}
+\label{fig:flow-automation}
+\end{figure}
+
+\subsubsection{Device Commissioning Flow}
+Figure~\ref{fig:flow-commissioning} presents the complete onboarding path for a
+new device, from pairing-code entry to the first controllable dashboard state.
+
+\begin{figure}[H]
+\centering
+\input{diagrams/flow-commissioning.tex}
+\caption{Process Flow Diagram --- Matter device commissioning and final registration.}
+\label{fig:flow-commissioning}
+\end{figure}
+
+\textbf{Engineering Structure Diagrams}
+
+\subsubsection{Use Case Diagram}
+\begin{figure}[H]
+\centering
+\input{diagrams/usecase.tex}
+\caption{Use Case Diagram --- Smart home hub system.}
+\label{fig:usecase}
+\end{figure}
+
+\subsubsection{Class Diagram}
+\begin{figure}[H]
+\centering
+\input{diagrams/class.tex}
+\caption{Class Diagram --- Server-side service layer.}
+\label{fig:class}
+\end{figure}
+
+\subsubsection{Entity-Relationship Diagram}
+\begin{figure}[H]
+\centering
+\input{diagrams/er.tex}
+\caption{ER Diagram --- SQLite database schema.}
+\label{fig:er}
+\end{figure}
+
+\subsubsection{Sequence Diagram}
+\begin{figure}[H]
+\centering
+\input{diagrams/sequence.tex}
+\caption{Sequence Diagram --- User toggles a Matter Light.}
+\label{fig:sequence}
+\end{figure}
+
+\subsubsection{Activity Diagram}
+\begin{figure}[H]
+\centering
+\input{diagrams/activity.tex}
+\caption{Activity Diagram --- User authentication and device control workflow.}
+\label{fig:activity}
+\end{figure}
+
+\subsubsection{Component Diagram}
+\begin{figure}[H]
+\centering
+\input{diagrams/component.tex}
+\caption{Component Diagram --- Three-component smart home system.}
+\label{fig:component}
+\end{figure}
+
+\subsubsection{Deployment Diagram}
+\begin{figure}[H]
+\centering
+\input{diagrams/deployment.tex}
+\caption{Deployment Diagram --- Physical node and communication channel topology.}
+\label{fig:deployment}
+\end{figure}
+
+\subsubsection{Data Flow Diagram --- Level 0}
+\begin{figure}[H]
+\centering
+\input{diagrams/dfd-l0.tex}
+\caption{DFD Level 0 --- Context diagram of the smart home hub.}
+\label{fig:dfd0}
+\end{figure}
+
+\subsubsection{Data Flow Diagram --- Level 1}
+\begin{figure}[H]
+\centering
+\input{diagrams/dfd-l1.tex}
+\caption{DFD Level 1 --- Internal data flows of the smart home hub.}
+\label{fig:dfd1}
+\end{figure}
+
+\subsubsection{State Diagram}
+\begin{figure}[H]
+\centering
+\input{diagrams/state.tex}
+\caption{State Diagram --- Device lifecycle state machine.}
+\label{fig:state}
+\end{figure}
+
+\subsection{Implementation}
+This section describes the implementation of the dashboard interface, the hub
+server, and the custom ESP32 testing harness used for performance evaluation.
+
+\subsubsection{Frontend --- Dashboard Interface}
+\textbf{Technology Choices}
+\begin{itemize}
+    \item \textbf{React 19 + Vite 8}: Provides fast hot-module replacement
+    during development and an optimized production bundle.
+    \item \textbf{TypeScript 5}: Strict typing catches API contract mismatches
+    at compile time.
+    \item \textbf{Redux Toolkit}: Manages global state (auth, devices, rooms,
+    notifications, automations) in a predictable, immutable store.
+    \item \textbf{Framer Motion}: Provides hardware-accelerated animations for
+    device control interactions (dial rotations, color wheel animations).
+    \item \textbf{Native Fetch API}: All API calls use the browser's built-in
+    \texttt{fetch}. Access tokens are injected per-request inside each Redux
+    \texttt{createAsyncThunk} thunk.
+\end{itemize}
+
+\textbf{Store Architecture}
+
+The Redux store is organized around six slices and a central store
+configuration:
+\begin{itemize}
+    \item \texttt{authSlice}: Holds JWT access token, user profile; handles
+    login/logout.
+    \item \texttt{deviceApiSlice}: Device list and feature values; thunks for
+    all device API calls.
+    \item \texttt{deviceSlice}: Legacy local application state used for
+    notifications and statistics.
+    \item \texttt{roomSlice}: Room list and device-to-room assignments.
+    \item \texttt{notificationSlice}: Alert history with type-based icon mapping.
+    \item \texttt{automationSlice}: Automation schedules; thunks for CRUD and
+    toggle operations.
+\end{itemize}
+
+\textbf{Key UI Components}
+\begin{itemize}
+    \item \textbf{BrightnessDial}: Circular drag-gesture dial for light
+    intensity (0--100\%). Sends optimistic Redux updates before the server
+    responds, then corrects on WebSocket confirmation.
+    \item \textbf{SpeedDial}: Discrete fan-speed controls mapped to the
+    server-side speed feature.
+    \item \textbf{WebSocket Client} (\texttt{src/api/websocket.ts}):
+    Maintains a persistent connection, handles reconnection, and dispatches
+    Redux actions on incoming events.
+\end{itemize}
+
+The corresponding operator flows for login and room creation are grouped in the
+Software Engineering Diagrams subsection, where the end-to-end request path is
+shown explicitly.
+
+\subsubsection{Backend --- Hub Server}
+\textbf{Project Structure}
+\begin{verbatim}
+server/
+|-- src/
+|   |-- api/             Route handlers and controllers
+|   |-- services/        Business logic (User, Device, Room, Notification, Automation)
+|   |-- matter/          Matter SDK wrapper (matterController.js)
+|   |-- config/          Database singleton and sensor DB
+|   |-- db/              SQLite schema migrations
+|   |-- websocket/       Gateway management, sendToUser()
+|   \-- server.js        Express app entry point + boot sequence
+\end{verbatim}
+
+\textbf{Matter SDK Integration}
+
+The \texttt{matterController.js} module wraps the \texttt{matter.js} SDK and
+exposes the following surface to the rest of the server:
+\begin{itemize}
+    \item \texttt{initMatter()}: Starts the Matter commissioner stack.
+    \item \texttt{commissionDevice(pairingCode)}: Runs the PASE/CASE pairing
+    flow for a new device.
+    \item \texttt{setMatterPower(nodeIdStr, status, endpointId)}: Sends an
+    \texttt{OnOff} cluster command (\texttt{"ON"} or \texttt{"OFF"}).
+    \item \texttt{setMatterBrightness(nodeIdStr, value, endpointId)}: Sends a
+    \texttt{LevelControl} command (0--100\%).
+    \item \texttt{setMatterFanSpeed(nodeIdStr, value, endpointId)}: Sets the
+    \texttt{PercentSetting} attribute on the \texttt{FanControl} cluster
+    (0--100\%).
+    \item \texttt{setMatterLock(nodeIdStr, value, endpointId)}: Sends
+    \texttt{LockDoor} or \texttt{UnlockDoor} via the \texttt{DoorLock} cluster.
+    \item \texttt{setMatterWindowPosition(nodeIdStr, pct, endpointId)}: Sends
+    \texttt{GoToLiftPercentage} via the \texttt{WindowCovering} cluster.
+    \item Attribute change listeners for all supported clusters; state updates
+    are persisted to SQLite and broadcast via the WebSocket gateway.
+\end{itemize}
+
+\textbf{Parallel Boot Sequence (Code Outline)}
+\begin{lstlisting}[caption=Phase A/B Boot in server.js]
+// Phase A: Express + WebSocket start immediately
+const server = app.listen(PORT, () => {
+  console.log(`API ready on :${PORT}`);
+  initWebSocketGateway(server);
+});
+
+// Phase B: Matter SDK starts in background.
+// Readiness is tracked via the exported getIsMatterReady() flag
+// inside matterController.js, checked by the readiness middleware.
+initMatter().catch(err => {
+  console.error('Matter init failed:', err);
+});
+\end{lstlisting}
+
+\subsubsection{Automation Engine}
+The server includes a cron-based scheduling engine implemented in
+\texttt{automation.service.js}. Users can create time-triggered automations
+(fixed time, sunrise, sunset, or one-off timer) that apply one or more feature
+value updates across any commissioned device.
+
+\textbf{Data Model}
+\begin{itemize}
+    \item \texttt{schedules}: Stores the automation rule, including cron
+    expression, days-of-week filter, target actions (\texttt{JSON}), and
+    enable/disable flag.
+    \item \texttt{job\_queue}: Stores pending one-off executions for timer-type
+    automations, polled every 1 second by the \texttt{automation.service.js}
+    worker.
+\end{itemize}
+
+\textbf{Dashboard Integration}
+
+The \texttt{automationSlice} in Redux manages the schedule list and exposes
+thunks for create, update, toggle, and delete operations. The
+\texttt{Automations.tsx} page renders the schedule list and provides a form for
+creating new rules. When a schedule fires, the server broadcasts a
+\texttt{SCHEDULE\_FIRED} WebSocket event, and the dashboard updates the
+schedule's \texttt{last\_fired\_at} timestamp in real time.
+
+The related schedule-creation and execution flow is grouped with the process
+flow diagrams so the runtime path can be read together with the other operator
+workflows.
+
+\subsubsection{Custom ESP32 Testing Harness}
+\textbf{Development Environment}
+\begin{itemize}
+    \item \textbf{ESP-IDF v5.x}: The official Espressif IoT Development
+    Framework.
+    \item \textbf{Matter SDK}: The official CSA Matter SDK, integrated as a
+    component within the ESP-IDF build system.
+    \item \textbf{CMake}: Build system for firmware compilation and linking.
+\end{itemize}
+
+\textbf{Dimmable Light Firmware (\texttt{dimmable\_light})}
+\begin{itemize}
+    \item \texttt{OnOff} (Cluster 0x0006): Toggles a GPIO pin connected to an
+    LED or relay.
+    \item \texttt{LevelControl} (Cluster 0x0008): Maps the 0--254 Matter level
+    to PWM duty cycle for LED brightness control.
+\end{itemize}
+
+\textbf{Fan Firmware (\texttt{fan})}
+\begin{itemize}
+    \item \texttt{OnOff} (Cluster 0x0006): Master power toggle for the fan.
+    \item \texttt{FanControl} (Cluster 0x0202): Maps the
+    \texttt{PercentSetting} attribute to discrete PWM outputs, with a
+    safety-first boot-off default.
+\end{itemize}
+
+\textbf{Motion Sensor Firmware (\texttt{motion\_sensor})}
+\begin{itemize}
+    \item \texttt{OccupancySensing} (Cluster 0x0406): Monitors a physical PIR
+    sensor or simulated boot-button trigger to report room occupancy.
+    \item \textbf{Event-Bus Bridge}: When motion is detected, the hub generates
+    a system notification broadcasted to all connected clients via WebSockets.
+\end{itemize}
+
+The commissioning workflow itself is grouped with the other process flow
+diagrams so the onboarding path can be compared directly with the other
+user-facing and runtime sequences.
+
+\subsubsection{Hardware Abstraction --- The Feature Model}
+Rather than exposing raw Matter clusters directly to the frontend, the
+implementation uses a trait-based feature model. Each physical device in the
+\texttt{devices} table is linked to one or more rows in
+\texttt{device\_features}, each row representing a single controllable trait
+(for example, \texttt{power}, \texttt{brightness}, \texttt{color},
+\texttt{speed}).
+
+This abstraction means the dashboard never needs to know which Matter cluster
+corresponds to a given trait --- it simply reads and writes feature values. The
+server is responsible for translating feature writes into the correct Matter
+cluster commands, enabling the UI to remain stable as new device types are
+added.
+
+\subsection{Validation Approach}
+Validation in this project combines repository-backed script/manual checks with
+hardware-backed end-to-end testing. The current repository includes manual
+validation scripts such as \texttt{server/test-api.js} and
+\texttt{server/test-purge.js}, while the documented validation
+priority focuses on authentication/session lifecycle, device feature command
+flows, automation execution, notification behaviour, and WebSocket real-time
+correctness.
+
+At the system level, the validated operator flows include login, token
+refresh, room creation, device commissioning, live feature control,
+automation creation, and notification generation. This validation approach is
+reflected in the functional and supplemental result sets reported in the next
+section.

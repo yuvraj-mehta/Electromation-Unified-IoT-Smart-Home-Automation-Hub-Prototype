@@ -1,0 +1,46 @@
+% ============================================================
+% diagrams/flow-login.tex — Login Flow
+% ============================================================
+
+\begin{tikzpicture}[
+  start/.style={draw, circle, fill=black, minimum size=0.45cm},
+  end/.style={draw, circle, fill=black, minimum size=0.45cm, double, double distance=2pt},
+  action/.style={draw, rectangle, rounded corners, minimum width=4.8cm,
+                 minimum height=0.7cm, align=center, font=\small, fill=blue!10},
+  decision/.style={draw, diamond, aspect=2.2, minimum width=3.2cm,
+                   minimum height=0.8cm, align=center, font=\small, fill=yellow!20},
+  arr/.style={->, >=Latex, thin},
+  node distance=0.72cm,
+  scale=0.8, transform shape
+]
+
+\node[start]    (s)        {};
+\node[action]   (open)     [below=of s] {Open login page};
+\node[action]   (enter)    [below=of open] {Enter email and password};
+\node[decision] (fields)   [below=of enter] {Fields present?};
+\node[action]   (fielderr) [left=3.0cm of fields] {Show validation feedback};
+\node[action]   (post)     [below=of fields] {Dispatch \texttt{loginThunk}\\and send \texttt{POST /api/v1/auth/login}};
+\node[action]   (auth)     [below=of post] {AuthService loads the user\\and verifies the password with \texttt{bcrypt}};
+\node[decision] (valid)    [below=of auth] {Credentials valid?};
+\node[action]   (autherr)  [left=3.0cm of valid] {Return login error\\to the interface};
+\node[action]   (session)  [below=of valid] {Create session row and generate\\access and refresh tokens};
+\node[action]   (store)    [below=of session] {Store tokens and user profile,\\then connect the WebSocket client};
+\node[action]   (dash)     [below=of store] {Redirect to the dashboard\\in authenticated mode};
+\node[end]      (e)        [below=of dash] {};
+
+\draw[arr] (s) -- (open);
+\draw[arr] (open) -- (enter);
+\draw[arr] (enter) -- (fields);
+\draw[arr] (fields) -- node[above, font=\scriptsize]{No} (fielderr);
+\draw[arr] (fielderr) |- (enter);
+\draw[arr] (fields) -- node[right, font=\scriptsize]{Yes} (post);
+\draw[arr] (post) -- (auth);
+\draw[arr] (auth) -- (valid);
+\draw[arr] (valid) -- node[above, font=\scriptsize]{No} (autherr);
+\draw[arr] (autherr) |- (enter);
+\draw[arr] (valid) -- node[right, font=\scriptsize]{Yes} (session);
+\draw[arr] (session) -- (store);
+\draw[arr] (store) -- (dash);
+\draw[arr] (dash) -- (e);
+
+\end{tikzpicture}

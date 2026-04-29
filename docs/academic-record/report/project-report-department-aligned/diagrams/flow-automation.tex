@@ -1,0 +1,45 @@
+% ============================================================
+% diagrams/flow-automation.tex — Automation Creation Flow
+% ============================================================
+
+\begin{tikzpicture}[
+  start/.style={draw, circle, fill=black, minimum size=0.45cm},
+  end/.style={draw, circle, fill=black, minimum size=0.45cm, double, double distance=2pt},
+  action/.style={draw, rectangle, rounded corners, minimum width=4.95cm,
+                 minimum height=0.7cm, align=center, font=\small, fill=blue!10},
+  decision/.style={draw, diamond, aspect=2.2, minimum width=3.2cm,
+                   minimum height=0.8cm, align=center, font=\small, fill=yellow!20},
+  arr/.style={->, >=Latex, thin},
+  node distance=0.68cm,
+  scale=0.78, transform shape
+]
+
+\node[start]    (s)       {};
+\node[action]   (open)    [below=of s] {Open the automation drawer from the dashboard};
+\node[action]   (config)  [below=of open] {Choose trigger type, recurrence,\\target device features, and desired values};
+\node[action]   (submit)  [below=of config] {Dispatch \texttt{createScheduleThunk}\\and send \texttt{POST /api/v1/automations}};
+\node[decision] (valid)   [below=of submit] {Actions valid?};
+\node[action]   (err)     [left=3.1cm of valid] {Show validation error\\and keep the drawer open};
+\node[action]   (insert)  [below=of valid] {Normalise actions and insert\\the schedule into SQLite};
+\node[action]   (list)    [below=of insert] {Append the created schedule\\to the Redux automation list};
+\node[action]   (sweep)   [below=of list] {Scheduler sweep checks\\whether the trigger condition is met};
+\node[action]   (queue)   [below=of sweep] {Insert a pending execution\\entry into \texttt{job\_queue}};
+\node[action]   (worker)  [below=of queue] {Worker processes the queued job\\and applies feature updates};
+\node[action]   (ws)      [below=of worker] {Broadcast \texttt{SCHEDULE\_FIRED}\\to refresh schedule state in the UI};
+\node[end]      (e)       [below=of ws] {};
+
+\draw[arr] (s) -- (open);
+\draw[arr] (open) -- (config);
+\draw[arr] (config) -- (submit);
+\draw[arr] (submit) -- (valid);
+\draw[arr] (valid) -- node[above, font=\scriptsize]{No} (err);
+\draw[arr] (err) |- (config);
+\draw[arr] (valid) -- node[right, font=\scriptsize]{Yes} (insert);
+\draw[arr] (insert) -- (list);
+\draw[arr] (list) -- (sweep);
+\draw[arr] (sweep) -- (queue);
+\draw[arr] (queue) -- (worker);
+\draw[arr] (worker) -- (ws);
+\draw[arr] (ws) -- (e);
+
+\end{tikzpicture}
