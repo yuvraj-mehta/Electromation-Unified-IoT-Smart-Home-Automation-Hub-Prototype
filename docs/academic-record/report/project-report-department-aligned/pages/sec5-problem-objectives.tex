@@ -64,8 +64,8 @@ The specific objectives of this project are:
     \item Provide real-time device state monitoring using WebSocket technology.
     \item Implement a secure multi-user authentication system using JSON Web
     Tokens (JWT) with short-lived access tokens and refresh token rotation.
-    \item Develop a custom ESP32 firmware testing harness to properly evaluate
-    the hub's performance under realistic smart home conditions.
+    \item Define an ESP32-based Matter test environment for hardware-targeted
+    evaluation of the hub under realistic smart home conditions.
     \item Design a modular, extensible architecture that can accommodate
     additional Matter device types in future iterations.
 \end{enumerate}
@@ -99,10 +99,11 @@ The following functional requirements were defined for the system:
 \subsection{Non-Functional Requirements}
 \label{subsec:nonfunctional-req}
 \begin{enumerate}
-    \item \textbf{NFR-01 (Performance)}: The dashboard UI shall reflect a
-    device state change within 50\,ms of user interaction (optimistic update).
-    \item \textbf{NFR-02 (Reliability)}: Matter device discovery shall complete
-    within 5 seconds of the hub's boot sequence.
+    \item \textbf{NFR-01 (Performance)}: The design target is for the dashboard
+    UI to reflect a device state change within 50\,ms of user interaction
+    through optimistic updates followed by WebSocket synchronization.
+    \item \textbf{NFR-02 (Reliability)}: The design target is for Matter device
+    discovery to complete within 5 seconds of the hub's boot sequence.
     \item \textbf{NFR-03 (Security)}: JWT access tokens shall expire after 15
     minutes. WebSocket payloads shall be capped at 10\,KB.
     \item \textbf{NFR-04 (Availability)}: The Express API shall be available
@@ -111,7 +112,7 @@ The following functional requirements were defined for the system:
     \item \textbf{NFR-05 (Scalability)}: The system architecture shall support
     the future addition of new Matter device types without changes to the core
     server framework.
-    \item \textbf{NFR-06 (Portability)}: The hub server shall run on
-    any host supporting Node.js\,18+, including Raspberry Pi\,4 and standard
-    desktop PCs.
+    \item \textbf{NFR-06 (Portability)}: The current hub server targets hosts
+    capable of running Node.js\,20+, including Raspberry Pi\,4 and standard
+    desktop PCs where that runtime is available.
 \end{enumerate}

@@ -17,46 +17,57 @@ Table~\ref{tab:functest}.
 \centering
 \caption{Functional Requirements Test Results}
 \label{tab:functest}
-\begin{tabular}{|l|p{18em}|c|}
+\small
+\begin{tabular}{|l|p{15em}|p{8em}|p{12em}|}
 \hline
-\textbf{Req. ID} & \textbf{Test Scenario} & \textbf{Result} \\
+\textbf{Req. ID} & \textbf{Validation Scenario} & \textbf{Verification Class} & \textbf{Repository-Backed Basis} \\
 \hline\hline
-FR-01 & Register new account; login with email+password; receive JWT tokens & \textbf{Pass} \\
-FR-02 & Commission ESP32 dimmable\_light via BLE pairing code & \textbf{Pass} \\
-FR-03 & Dashboard reflects live device state on load and on WS update event & \textbf{Pass} \\
-FR-04 & Toggle light power ON/OFF; state persists in SQLite and reflects in UI & \textbf{Pass} \\
-FR-05 & Adjust brightness dial from 0\% to 100\%; ESP32 PWM changes accordingly & \textbf{Pass} \\
-FR-06 & Select Low/Med/High speed preset; fan PWM output matches preset level & \textbf{Pass} \\
-FR-07 & Toggle device from a second browser tab; first tab updates in real time & \textbf{Pass} \\
-FR-08 & Create room, assign device; device appears under correct room on dashboard & \textbf{Pass} \\
-FR-09 & Insert 201st notification; earliest notification is automatically purged & \textbf{Pass} \\
+FR-01 & Create an account, log in, and obtain an authenticated dashboard session & \textbf{Code-proven} & Public auth routes, JWT issuance, and dashboard auth state are implemented. \\
+FR-02 & Submit a pairing code and device name through the add-device workflow & \textbf{Interface-inferred} & The dashboard and server expose the commissioning request path, but physical-node success is outside this proof base. \\
+FR-03 & Load the dashboard and receive device-state updates via WebSocket sync & \textbf{Code-proven} & Device events are broadcast by the server and consumed by the Redux-backed dashboard. \\
+FR-04 & Toggle device power and persist the resulting feature state & \textbf{Code-proven} & Power writes, SQLite persistence, and UI synchronization are implemented in the active flow. \\
+FR-05 & Adjust brightness and send the corresponding light-control update & \textbf{Interface-inferred} & The dashboard and server expose the \texttt{brightness} path, while physical PWM behaviour is outside this proof base. \\
+FR-06 & Select fan speed presets and send the corresponding fan-control update & \textbf{Interface-inferred} & The dashboard and server expose the \texttt{speed} path, while physical fan-output confirmation is outside this proof base. \\
+FR-07 & Open multiple authenticated sessions and observe synchronized updates & \textbf{Code-proven} & The WebSocket gateway broadcasts device-state changes to connected authenticated clients. \\
+FR-08 & Create a room, assign a device, and render the room association & \textbf{Code-proven} & Room CRUD, assignment storage, and dashboard room state exist in the active path. \\
+FR-09 & Exceed notification retention and keep only the latest records & \textbf{Code-proven} & The service purges to the latest 200 rows; the dashboard fetches the latest 100 visible entries. \\
 \hline
 \end{tabular}
+\normalsize
 \end{table}
 
-\subsection{Performance Benchmarks}
+\noindent\textit{Interface-inferred rows correspond to flows whose
+dashboard/server control paths are implemented, while physical actuation
+outcomes remain outside the current proof base.}
+
+\subsection{Repository-Backed Runtime Verification}
 \label{subsec:perf}
-The following performance metrics were measured during system testing:
+Table~\ref{tab:perf} records only those runtime constants and behavioural
+properties that are directly supported by the active repository surface.
 
 \begin{table}[H]
 \centering
-\caption{Key Performance Metrics}
+\caption{Repository-Backed Runtime and Safety Properties}
 \label{tab:perf}
-\begin{tabular}{|l|l|l|}
+\small
+\begin{tabular}{|p{13em}|p{15em}|p{8em}|}
 \hline
-\textbf{Metric} & \textbf{Measured Value} & \textbf{NFR Target} \\
+\textbf{Property} & \textbf{Repository-Backed Basis} & \textbf{Evidence Class} \\
 \hline\hline
-Optimistic UI update latency & $<$\,50\,ms    & NFR-01: $<$ 50\,ms      \\
-Matter device discovery time & 3--5\,s        & NFR-02: $<$ 5\,s        \\
-JWT access token expiry      & 15\,min        & NFR-03: 15\,min         \\
-WebSocket payload cap        & 10\,KB         & NFR-03: 10\,KB          \\
-API availability on boot     & Immediate      & NFR-04: Immediate       \\
-Matter SDK ready time        & $\approx$\,8\,s (background) & NFR-04: Background \\
-WebSocket heartbeat interval & 30\,s          & (design constant)       \\
-Notification retention limit & 200 per user   & (design constant)       \\
+JWT access token expiry & The active JWT utility encodes a 15-minute access-token lifetime. & \textbf{Code-proven} \\
+WebSocket payload cap & The WebSocket gateway enforces a 10\,KB \texttt{maxPayload} guard. & \textbf{Code-proven} \\
+API availability on boot & Express routes and the WebSocket gateway start before Matter reports ready. & \textbf{Code-proven} \\
+Background readiness gate & Device-control routes return \texttt{503} JSON until Matter readiness is achieved. & \textbf{Code-proven} \\
+WebSocket heartbeat interval & The server runs a 30-second heartbeat and zombie-client pruning loop. & \textbf{Code-proven} \\
+Notification retention limit & The service retains 200 rows per user; the fetch query returns the latest 100. & \textbf{Code-proven} \\
 \hline
 \end{tabular}
+\normalsize
 \end{table}
+
+Exact latency, discovery, and recovery timings are treated as design targets or
+future benchmark work in this strict pass. They should only be reported as
+measured results when accompanied by archived logs or repeatable timing traces.
 
 \subsection{Supplemental Validation: Automation and Extended Feature Paths}
 In addition to the core FR-01 to FR-09 matrix, a supplemental validation pass
@@ -68,26 +79,34 @@ Table~\ref{tab:supplemental-validation} records the outcome of that pass.
 \centering
 \caption{Supplemental Validation Beyond FR-01 to FR-09}
 \label{tab:supplemental-validation}
-\begin{tabular}{|l|p{14em}|p{14em}|p{7em}|}
+\small
+\begin{tabular}{|l|p{13em}|p{13em}|p{9em}|}
 \hline
-\textbf{ID} & \textbf{Validation Scenario} & \textbf{Observed Evidence} & \textbf{Result} \\
+\textbf{ID} & \textbf{Validation Scenario} & \textbf{Observed Evidence} & \textbf{Verification Class} \\
 \hline\hline
-SV-01 & Create a schedule-based automation for the commissioned fan device & \texttt{POST /api/v1/automations} returned a persisted schedule and the same entry appeared in the dashboard automation list & \textbf{Pass} \\
-SV-02 & Verify scheduled trigger dispatch and persistence metadata & \texttt{schedules.last\_fired\_at} updated to \texttt{2026-04-27T18:15:00.580Z}, confirming the scheduler sweep/enqueue path executed & \textbf{Pass} \\
-SV-03 & Verify queued actuation on the commissioned Matter node after trigger time & During the resumed validation session the queued job remained in \texttt{processing} and the fan speed stayed at \texttt{25}, indicating execution was constrained by node reachability at run time & \textbf{Observed Constraint} \\
-SV-04 & Verify availability of extended device / cluster support paths & Server-side mappings for \texttt{DoorLock}, \texttt{WindowCovering}, and \texttt{BooleanState}, plus the \texttt{motion\_sensor} firmware and sensor-log pipeline, are present in the repository but were not re-commissioned as live hardware in this session & \textbf{Implemented, not benchmarked} \\
+SV-01 & Create a schedule-based automation for the commissioned fan device & \texttt{POST /api/v1/automations} persists the rule, and the same entry appears in the dashboard automation list. & \textbf{Code-proven} \\
+SV-02 & Verify scheduled trigger dispatch and persistence metadata & The scheduler updates \texttt{last\_fired\_at} and emits a \texttt{SCHEDULE\_FIRED} event that the dashboard consumes. & \textbf{Interface-inferred} \\
+SV-03 & Verify queued actuation after trigger time & In the resumed session the queued job remained in \texttt{processing}, indicating a runtime constraint tied to node reachability. & \textbf{Observed constraint} \\
+SV-04 & Verify availability of extended device / cluster support paths & Server-side mappings for \texttt{DoorLock}, \texttt{WindowCovering}, and \texttt{BooleanState} are present, but were not benchmarked on live hardware in this pass. & \textbf{Implemented, not benchmarked} \\
 \hline
 \end{tabular}
+\normalsize
 \end{table}
 
-\subsection{System Stability}
-Extended testing over a 2-hour continuous operation period revealed:
+\subsection{Repository-Backed Reliability Safeguards}
+The current repository demonstrates the following reliability-oriented
+behaviours without relying on unsupported timing or stability benchmarks:
 \begin{itemize}
-    \item No memory leaks in the Node.js process (stable heap at $\approx$\,85\,MB).
-    \item Zero SQLite write conflicts due to the atomic transaction model.
-    \item All WebSocket zombie clients correctly pruned after missed heartbeat responses.
-    \item Graceful recovery from ESP32 reboot: device re-connects to Matter fabric within
-    10\,seconds without requiring hub restart.
+    \item WebSocket zombie clients are pruned through the server heartbeat and
+    ping/pong timeout path.
+    \item Notification retention is enforced server-side by purging each user's
+    history to the latest 200 entries.
+    \item Device-record and feature-row creation are wrapped in a local SQLite
+    transaction after Matter cluster probing succeeds.
+    \item The HTTP API starts before Matter readiness and uses a readiness gate
+    for device-control routes during background initialization.
+    \item Graceful shutdown explicitly stops background services, clears the
+    heartbeat interval, and closes the active SQLite connections.
 \end{itemize}
 
 \subsection{Comparison with Existing Systems}
@@ -108,26 +127,52 @@ Amazon Alexa       & No  & No  & Yes & No  & No  \\
 Apple Home         & No  & No  & Yes & No  & No  \\
 Google Home        & No  & No  & Yes & No  & No  \\
 Home Assistant     & Yes & Yes & Partial & Yes & No  \\
-\textbf{Proposed Hub} & \textbf{Yes} & \textbf{Yes} & \textbf{Yes} & \textbf{Yes} & \textbf{Yes} \\
+\textbf{Proposed Hub} & \textbf{Yes} & \textbf{Yes} & \textbf{Yes} & \textbf{Yes} & \textbf{Not proven} \\
 \hline
 \end{tabular}
 \end{table}
 
+Within this strict pass, the proposed hub's firmware openness is left as
+\textit{not proven} because the admitted evidence base is limited to the active
+dashboard/server repositories.
+
 \subsection{Dashboard Screenshots}
 \label{subsec:screenshots}
 
+Figures~\ref{fig:ui-login-auth}, \ref{fig:ui-room-flow},
+\ref{fig:ui-device-commissioning}, and \ref{fig:ui-automation-feedback}
+already document the step-by-step dashboard journey used to authenticate,
+create rooms, commission devices, and configure schedules. The two figures
+below therefore focus only on the evidence screens that support the validation
+matrix in this section.
+
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\textwidth]{images/screenshot-control.png}
-    \caption{Dashboard interface --- live device control page for the commissioned fan,
-    showing the speed dial, preset controls, and device-level automation card.}
-    \label{fig:screenshot1}
+    \includegraphics[width=0.92\textwidth]{images/ui-device-control-panel.png}
+    \caption{Validation evidence for FR-03 and FR-06. The live control page
+    shows the commissioned fan online with synchronized power state, a visible
+    speed dial, and preset buttons, confirming that real-time device state and
+    fan-speed controls are exposed correctly in the dashboard view without the
+    large empty canvas present in the earlier report snapshot.}
+    \label{fig:results-live-control}
 \end{figure}
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\textwidth]{images/screenshot-automations.png}
-    \caption{Dashboard interface --- automations page showing the persisted
-    schedule used in the supplemental validation pass.}
-    \label{fig:screenshot2}
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/ui-automation-schedule-modal.png}
+        \caption{Schedule-definition dialog for the fan automation.}
+    \end{subfigure}\hfill
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/ui-notification-feedback.png}
+        \caption{Dashboard feedback surfaced after runtime device interaction.}
+    \end{subfigure}
+    \caption{Validation evidence for SV-01 and SV-02. The updated landscape
+    captures show the automation rule configuration used in the supplemental
+    validation pass and the follow-on system feedback exposed by the dashboard,
+    replacing the earlier long empty-state screenshot with denser operator
+    evidence.}
+    \label{fig:results-automation-list}
 \end{figure}

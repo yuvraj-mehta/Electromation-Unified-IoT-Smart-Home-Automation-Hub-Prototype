@@ -15,9 +15,9 @@
 The key technical contributions of this project are:
 
 \begin{itemize}
-    \item \textbf{Full-Stack Matter Validation}: End-to-end integration of the
-    Matter protocol, successfully evaluated from a custom ESP32 testing harness
-    through to browser-based UI control.
+    \item \textbf{Full-Stack Matter Control Path}: End-to-end integration of the
+    Matter protocol across the dashboard and hub server, with a
+    hardware-targeted validation environment described separately.
     \item \textbf{Parallel Boot Architecture}: A Phase A/B boot sequence that
     keeps the Express API available immediately while the Matter SDK
     initialises in the background, accompanied by a readiness middleware layer.
@@ -25,9 +25,10 @@ The key technical contributions of this project are:
     Matter clusters to discrete UI components, including
     \texttt{LevelControl} for light brightness and \texttt{FanControl} for fan
     speed control.
-    \item \textbf{Hardened Local Platform}: Atomic shutdown sequences, SQLite
-    transaction wrapping for commissioning, WebSocket payload capping, and
-    Morgan log masking together form a production-hardened local hub.
+    \item \textbf{Defensively Implemented Local Platform}: Graceful shutdown,
+    transactional local device registration, WebSocket payload capping, and
+    Morgan log masking together provide several repository-backed safeguards for
+    local hub operation.
 \end{itemize}
 
 \subsection{Applications}
@@ -41,6 +42,6 @@ settings:
     multi-user monitoring, room-aware device organization, notification
     tracking, and real-time state synchronization.
     \item \textbf{Academic and prototyping use}: A reproducible reference stack
-    spanning dashboard, server, and ESP32 firmware for teaching, evaluation,
-    and local smart-home experimentation.
+    spanning the dashboard, the server, and an intended ESP32 validation
+    environment for teaching and local smart-home experimentation.
 \end{itemize}

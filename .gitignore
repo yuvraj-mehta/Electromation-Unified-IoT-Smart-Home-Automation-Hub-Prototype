@@ -37,11 +37,16 @@ esp-firmware/*/sdkconfig
 esp-firmware/*/sdkconfig.old
 esp-firmware/*/dependencies.lock
 
-# Local AI / tooling work directories
+# GSD (Get Shit Done) — all tooling files are local-only, never committed
 .agent/
 .agents/
 .gemini/
 .gsd/
+adapters/
+scripts/
+GSD-STYLE.md
+PROJECT_RULES.md
+model_capabilities.yaml
 
 
 ui/

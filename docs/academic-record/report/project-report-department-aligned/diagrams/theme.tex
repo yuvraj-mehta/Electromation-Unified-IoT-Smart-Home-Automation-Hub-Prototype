@@ -1,0 +1,208 @@
+\definecolor{diagramInk}{HTML}{20324D}
+\definecolor{diagramSlate}{HTML}{526072}
+\definecolor{diagramBlue}{HTML}{E4ECFF}
+\definecolor{diagramBlueStrong}{HTML}{CAD8FF}
+\definecolor{diagramMint}{HTML}{E2F4E8}
+\definecolor{diagramAmber}{HTML}{FFF2C9}
+\definecolor{diagramRose}{HTML}{F9E2E2}
+\definecolor{diagramSand}{HTML}{FFF1E2}
+
+\tikzset{
+  diagram/base/.style={
+    draw=diagramInk,
+    line width=0.8pt,
+    font=\sffamily\footnotesize,
+    text=diagramInk
+  },
+  connector/.style={->, >=Latex, draw=diagramInk, line width=0.85pt},
+  connector dashed/.style={connector, dashed},
+  note/.style={
+    font=\sffamily\scriptsize,
+    text=diagramSlate,
+    fill=white,
+    inner sep=1.2pt
+  },
+  flow step/.style={
+    diagram/base,
+    rounded corners=3pt,
+    fill=diagramBlue,
+    minimum width=64mm,
+    minimum height=8.5mm,
+    align=center,
+    inner xsep=6pt
+  },
+  flow small/.style={
+    flow step,
+    minimum width=52mm
+  },
+  flow decision/.style={
+    diagram/base,
+    diamond,
+    aspect=2.15,
+    fill=diagramAmber,
+    minimum width=35mm,
+    minimum height=10mm,
+    align=center,
+    inner xsep=1pt
+  },
+  flow term/.style={
+    draw=diagramInk,
+    fill=diagramInk,
+    circle,
+    minimum size=4.8mm,
+    inner sep=0pt
+  },
+  flow end/.style={
+    draw=diagramInk,
+    fill=white,
+    circle,
+    double,
+    line width=0.8pt,
+    minimum size=5.8mm,
+    inner sep=0pt
+  },
+  actor/.style={
+    diagram/base,
+    rounded corners=3pt,
+    fill=white,
+    minimum width=26mm,
+    minimum height=8.5mm,
+    align=center
+  },
+  usecase/.style={
+    diagram/base,
+    ellipse,
+    fill=diagramBlue,
+    minimum width=35mm,
+    minimum height=10mm,
+    align=center,
+    inner xsep=4pt
+  },
+  system/.style={
+    diagram/base,
+    dashed,
+    rounded corners=6pt,
+    inner sep=8pt
+  },
+  card title/.style={
+    diagram/base,
+    rounded corners=3pt,
+    fill=diagramBlueStrong,
+    minimum height=7mm,
+    align=center,
+    font=\sffamily\footnotesize\bfseries
+  },
+  card body/.style={
+    diagram/base,
+    rounded corners=3pt,
+    fill=white,
+    align=left,
+    inner xsep=5pt,
+    inner ysep=4pt
+  },
+  entity title/.style={
+    card title,
+    fill=diagramMint
+  },
+  process/.style={
+    diagram/base,
+    rounded corners=12pt,
+    fill=diagramBlueStrong,
+    minimum width=25mm,
+    minimum height=18mm,
+    align=center,
+    font=\sffamily\footnotesize\bfseries
+  },
+  external/.style={
+    diagram/base,
+    fill=white,
+    minimum width=26mm,
+    minimum height=9mm,
+    align=center
+  },
+  datastore/.style={
+    diagram/base,
+    rounded corners=3pt,
+    fill=diagramMint,
+    minimum width=34mm,
+    minimum height=8mm,
+    align=center
+  },
+  participant/.style={
+    diagram/base,
+    rounded corners=2pt,
+    fill=white,
+    minimum width=18mm,
+    minimum height=7mm,
+    align=center
+  },
+  lifeline/.style={
+    draw=diagramSlate!90,
+    dashed,
+    line width=0.6pt
+  },
+  message/.style={->, >=Latex, draw=diagramInk, line width=0.85pt},
+  reply/.style={message, dashed},
+  component box/.style={
+    diagram/base,
+    rounded corners=4pt,
+    fill=diagramBlueStrong,
+    minimum width=38mm,
+    minimum height=11mm,
+    align=center,
+    font=\sffamily\footnotesize\bfseries
+  },
+  component child/.style={
+    diagram/base,
+    rounded corners=3pt,
+    fill=white,
+    minimum width=28mm,
+    minimum height=9mm,
+    align=center
+  },
+  group box/.style={
+    diagram/base,
+    rounded corners=8pt,
+    inner sep=8pt,
+    fill=white
+  },
+  deployment node/.style={
+    diagram/base,
+    rounded corners=5pt,
+    fill=diagramSand,
+    minimum width=36mm,
+    minimum height=13mm,
+    align=center,
+    font=\sffamily\footnotesize\bfseries
+  },
+  artifact/.style={
+    diagram/base,
+    rounded corners=2pt,
+    fill=white,
+    minimum width=31mm,
+    minimum height=8mm,
+    align=center
+  },
+  lane/.style={
+    diagram/base,
+    rounded corners=8pt,
+    fill=gray!5,
+    inner sep=10pt
+  },
+  state node/.style={
+    diagram/base,
+    circle,
+    fill=diagramBlue,
+    minimum size=22mm,
+    align=center
+  },
+  state initial/.style={
+    state node,
+    fill=diagramMint
+  },
+  state final/.style={
+    state node,
+    fill=diagramRose,
+    double
+  }
+}

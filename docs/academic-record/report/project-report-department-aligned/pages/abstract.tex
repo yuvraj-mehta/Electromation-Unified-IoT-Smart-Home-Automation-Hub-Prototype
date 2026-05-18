@@ -21,29 +21,31 @@ failures. \\
 This project addresses these challenges by designing and implementing a
 \textbf{local-first, unified smart home automation hub} built on the \textbf{Matter protocol} ---
 an open, royalty-free connectivity standard backed by the Connectivity Standards Alliance (CSA),
-Apple, Google, and Amazon. The core project focuses on two tightly integrated components, accompanied by a custom testing harness: \\
+Apple, Google, and Amazon. The core project focuses on two tightly integrated components,
+alongside a hardware-targeted validation environment: \\
 
 \begin{enumerate}
     \item \textbf{Dashboard Interface} --- A web-based control interface built with React,
     TypeScript, Vite, and Redux Toolkit. It provides real-time device control (lighting, fan
-    speed), a notification centre, room management, and user account features, all
-    updated in sub-50\,ms via WebSocket connections.
+    speed), a notification centre, room management, and user account features, using
+    optimistic client-side updates with WebSocket synchronization.
 
     \item \textbf{Hub Server} --- A Node.js/Express backend that embeds the Matter
     SDK, manages device commissioning via Bluetooth Low Energy (BLE), persists state in a
     SQLite database, and exposes a secure JWT-authenticated REST API with a WebSocket gateway
     for event broadcasting.
 
-    \item \textbf{ESP32 Testing Harness} --- Matter-compliant firmware for ESP32 microcontrollers,
-    built specifically to properly test and evaluate the hub's performance, implementing the \texttt{dimmable\_light} and \texttt{fan} device types using the ESP-IDF framework.
+    \item \textbf{ESP32 Testing Harness} --- An ESP32-based Matter test environment
+    described for hardware-targeted evaluation, implementing the \texttt{dimmable\_light}
+    and \texttt{fan} device types using the ESP-IDF framework.
 \end{enumerate}
 
-The system achieves local network control with no cloud dependency, hardware device discovery
-in under five seconds, and graceful failure handling including atomic shutdown sequences and
-database integrity guards. Performance benchmarks, quality metrics, and a comparison with
-existing cloud-based smart home platforms are presented. The system is evaluated with two
-physical ESP32 devices --- a dimmable Matter light and a Matter fan --- demonstrating end-to-end
-control from the web dashboard through the hub to the hardware. \\
+The implemented software path provides local network control with no cloud
+dependency and repository-backed safeguards such as background readiness checks,
+graceful shutdown, and transactional local device registration. Performance
+verification, quality metrics, and a comparison with existing cloud-based smart
+home platforms are presented, while the ESP32 harness is treated as a
+hardware-targeted evaluation setup rather than as archived benchmark evidence. \\
 
 Future work includes integration of additional Matter device types (DoorLock, WindowCovering),
 a mobile companion application, event-driven automation logic (e.g., motion-triggered lighting),

@@ -1,39 +1,33 @@
 % ============================================================
 % diagrams/deployment.tex — Deployment Diagram
-% Physical nodes and communication channels
 % ============================================================
 
+\input{diagrams/theme.tex}
 
-\begin{tikzpicture}[
-  node3d/.style={draw, rectangle, minimum width=4.5cm, minimum height=1cm,
-                 align=center, font=\small\bfseries, fill=orange!20, rounded corners=2pt},
-  artifact/.style={draw, rectangle, minimum width=3.8cm, minimum height=0.7cm,
-                   align=center, font=\footnotesize, fill=white},
-  channel/.style={->, >=Latex, thick},
-  label/.style={font=\scriptsize, sloped, above, align=center},
-  scale=0.9, transform shape
-]
+\begin{tikzpicture}[scale=0.84, transform shape]
+  \node[deployment node, text width=36mm] (browser) at (-6.1, 1.0)
+    {Client Browser\\Any device on LAN};
+  \node[artifact] (dashApp) [below=10mm of browser] {dashboard SPA};
 
-% ---- Nodes ----
-\node[node3d] (browser) at (0, 0) {Client Browser\\{\footnotesize Any device on LAN}};
-\node[artifact] (dashapp) [below=0.3cm of browser] {dashboard (SPA)};
+  \node[deployment node, text width=42mm] (hub) at (0.0, 1.0)
+    {Hub Machine\\Raspberry Pi 4 / Mac Mini};
+  \node[artifact] (serverArt) at (-1.2, -1.1) {hub-server};
+  \node[artifact] (dbArt) at (1.2, -1.1) {SQLite DB};
 
-\node[node3d] (hub) at (7, 0) {Hub Machine\\{\footnotesize Raspberry Pi 4 / Mac Mini}};
-\node[artifact] (server_art) [below=0.3cm of hub] {hub-server (Node.js)};
-\node[artifact] (sqlite_art) [below=0.8cm of hub] {SQLite DB (hub.db)};
+  \node[deployment node, text width=38mm] (lightNode) at (6.0, 2.6)
+    {ESP32 DevKit \#1\\Dimmable Light};
+  \node[artifact] (lightArt) [below=10mm of lightNode] {light harness};
 
-\node[node3d] (esp_light) at (14, 1.5) {ESP32 DevKit \#1\\{\footnotesize Dimmable Light}};
-\node[artifact] (light_fw) [below=0.3cm of esp_light] {dimmable\_light test harness};
+  \node[deployment node, text width=38mm] (fanNode) at (6.0, -1.0)
+    {ESP32 DevKit \#2\\Fan Controller};
+  \node[artifact] (fanArt) [below=10mm of fanNode] {fan harness};
 
-\node[node3d] (esp_fan) at (14, -1.5) {ESP32 DevKit \#2\\{\footnotesize Fan Controller}};
-\node[artifact] (fan_fw) [below=0.3cm of esp_fan] {fan test harness};
+  \begin{scope}[on background layer]
+    \node[lane, fit=(browser)(dashApp)(hub)(serverArt)(dbArt)(lightNode)(lightArt)(fanNode)(fanArt),
+      label={[font=\sffamily\scriptsize\bfseries, yshift=2pt]above:Local Area Network}] {};
+  \end{scope}
 
-% ---- Communication channels ----
-\draw[channel] (browser) -- node[label]{HTTP REST + WebSocket\\(TCP/IP, LAN Wi-Fi)} (hub);
-\draw[channel] (hub) -- node[label]{Matter-over-IP (Wi-Fi)\\+ BLE (commissioning)} (esp_light);
-\draw[channel] (hub) -- node[label, below]{Matter-over-IP (Wi-Fi)\\+ BLE (commissioning)} (esp_fan);
-
-% ---- Wi-Fi cloud symbol (LAN) ----
-\node[font=\scriptsize, text=gray] at (3.5, 1) {Local Area Network (192.168.x.x)};
-
+  \draw[connector] (browser) -- node[note, above, yshift=3pt]{HTTP REST + WebSocket} (hub);
+  \draw[connector] (hub.east) -- node[note, above, pos=0.58, yshift=3pt]{Matter-over-IP + BLE setup} (lightNode.west);
+  \draw[connector] (hub.east) -- node[note, below, pos=0.58, yshift=-3pt]{Matter-over-IP + BLE setup} (fanNode.west);
 \end{tikzpicture}

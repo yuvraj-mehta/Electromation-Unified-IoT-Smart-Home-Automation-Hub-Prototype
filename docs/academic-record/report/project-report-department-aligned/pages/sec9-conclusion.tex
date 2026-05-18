@@ -10,16 +10,16 @@
 The primary outcome of this project is not merely a working dashboard, but a
 documented local-first Matter reference implementation. This work demonstrates
 that a smart home hub can unify browser UX, device commissioning,
-persistent automation state, real-time event delivery, and custom hardware
-validation without depending on proprietary cloud services. In that sense, the
-work serves as both an engineering artifact and a reproducible academic case
-study of a deployable Matter stack.
+persistent automation state, real-time event delivery, and a
+hardware-targeted validation path without depending on proprietary cloud
+services. In that sense, the work serves as both an engineering artifact and a
+reproducible academic case study of a deployable Matter stack.
 
 Rather than focusing only on feature completion, the project contributes a
 concrete architecture for secure local control: a React-based dashboard, a
 Node.js/\texttt{matter.js} controller, SQLite-backed persistence, a parallel
-boot lifecycle, and an ESP32 hardware harness that grounds the system in real
-device behaviour.
+boot lifecycle, and an ESP32 validation environment that can be used for
+hardware-targeted evaluation alongside the repository-backed software path.
 
 The following objectives, as defined in
 Section~\ref{sec:problem-objectives}, have been achieved at the system level:
@@ -31,14 +31,14 @@ Section~\ref{sec:problem-objectives}, have been achieved at the system level:
     \item \textbf{Unified Web Dashboard}: The React+Redux dashboard provides a
     single interface for all commissioned devices, with real-time state
     synchronization via WebSocket.
-    \item \textbf{Custom Testing Harness}: Matter-compliant ESP32 firmware for
-    both a dimmable light and a speed-controlled fan was successfully developed
-    as a custom testing harness to rigorously validate the hub's performance.
+    \item \textbf{Custom Testing Harness}: An ESP32-based Matter validation
+    environment is documented to support hardware-targeted evaluation of the
+    hub beyond the repository-backed dashboard/server proof surface.
     \item \textbf{Secure Multi-User Authentication}: JWT-based access control
-    with 15-minute token expiry, refresh token rotation, and per-user WebSocket
-    isolation has been implemented.
-    \item \textbf{Real-Time Updates}: Sub-50\,ms optimistic updates with
-    WebSocket loopback confirmation provide a high-fidelity user experience.
+    with 15-minute token expiry, refresh token rotation, and per-user
+    notification delivery has been implemented.
+    \item \textbf{Real-Time Updates}: Optimistic client-side updates combined
+    with WebSocket synchronization provide a responsive user experience.
     \item \textbf{Extensible Architecture}: The trait-based device feature
     model and Matter-cluster mapping ensure that new device types can be added
     without changing the core server.

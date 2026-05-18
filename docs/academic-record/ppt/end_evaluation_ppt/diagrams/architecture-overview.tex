@@ -10,19 +10,22 @@
                 minimum height=0.85cm, align=center, font=\scriptsize\bfseries,
                 fill=green!12},
   arr/.style={->, >=Latex, semithick},
-  note/.style={font=\scriptsize, align=center},
-  scale=0.82, transform shape
+  note/.style={font=\scriptsize, align=center, fill=white, inner sep=1.5pt},
+  scale=0.78, transform shape
 ]
 
 \node[box]   (client) at (0, 0)    {Dashboard\\{\footnotesize Browser / React}};
-\node[box]   (hub)    at (5.1, 0)  {Local Hub\\{\footnotesize Server + WebSocket}};
-\node[box]   (device) at (10.2, 0) {Matter Devices\\{\footnotesize Light / Fan}};
-\node[store] (db)     at (5.1, -2.05) {SQLite Persistence};
+\node[box]   (hub)    at (5.25, 0) {Local Hub\\{\footnotesize Server + WebSocket}};
+\node[box]   (device) at (10.9, 0) {Matter Devices\\{\footnotesize Light / Fan}};
+\node[store] (db)     at (5.25, -2.60) {SQLite Persistence};
 
 \draw[arr] (client) -- node[above, note]{REST} (hub);
-\draw[arr, dashed] (client.south east) to[bend right=16] node[below, note]{WebSocket} (hub.south west);
+\draw[arr, dashed] (client.south east) to[bend right=16] (hub.south west);
+\node[note] at (2.65, -1.18) {WebSocket};
 \draw[arr] (hub) -- node[above, note]{Matter-over-IP} (device);
-\draw[arr, dashed] (hub.south east) to[bend right=16] node[below, note]{BLE commissioning} (device.south west);
-\draw[arr] (hub) -- node[right, note]{rooms, devices,\\sessions, schedules} (db);
+\draw[arr, dashed] (hub.south east) to[bend right=16] (device.south west);
+\node[note] at (9.20, -1.46) {BLE\\commissioning};
+\draw[arr] (hub) -- (db);
+\node[note, text width=2.75cm] at (5.25, -1.62) {rooms, devices,\\sessions, schedules};
 
 \end{tikzpicture}

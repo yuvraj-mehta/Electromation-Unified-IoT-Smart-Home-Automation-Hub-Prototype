@@ -40,6 +40,10 @@ principles:
     categories to be added without redesigning the core workflow.
 \end{enumerate}
 
+\noindent\textit{Unless otherwise stated, the implementation claims in this
+section are grounded in the repository-backed dashboard/server surface;
+hardware-targeted evaluation components are described separately.}
+
 \subsection{System Architecture}
 \subsubsection{High-Level Architecture}
 The proposed smart home hub follows a three-tier, local-network architecture
@@ -67,9 +71,9 @@ with no cloud dependency:
 \subsubsection{Technology Stack}
 \begin{table}[H]
 \centering
-\caption{Implementation Technology Stack}
+\caption{Repository-Backed Software Stack}
 \label{tab:techstack}
-\begin{tabular}{|l|l|l|}
+\begin{tabular}{|p{0.24\textwidth}|p{0.24\textwidth}|p{0.34\textwidth}|}
 \hline
 \textbf{Component} & \textbf{Technology} & \textbf{Version / Notes} \\
 \hline\hline
@@ -83,8 +87,20 @@ Matter SDK          & \texttt{@project-chip/matter.js} & v0.11.x, embedded in se
 Database            & SQLite               & via \texttt{better-sqlite3} \\
 Authentication      & JSON Web Tokens      & Access: 15 min; Refresh: 365 days \\
 Real-Time Transport & WebSocket            & Native \texttt{ws} 8.x library \\
-Testing Firmware SDK & ESP-IDF / ESP-Matter & v5.x firmware build path in \texttt{esp-firmware} \\
-Testing Hardware    & ESP32 DevKit         & Dual-core, Wi-Fi + BLE \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Associated Hardware-Targeted Evaluation Environment}
+\label{tab:hardware-eval-stack}
+\begin{tabular}{|p{0.24\textwidth}|p{0.24\textwidth}|p{0.34\textwidth}|}
+\hline
+\textbf{Component} & \textbf{Technology} & \textbf{Qualification} \\
+\hline\hline
+Testing Firmware SDK & ESP-IDF / ESP-Matter & Documented build path in \texttt{esp-firmware}; not treated here as dashboard/server proof \\
+Testing Hardware    & ESP32 DevKit         & Intended Wi-Fi + BLE evaluation target; described separately from repository-backed runtime claims \\
 \hline
 \end{tabular}
 \end{table}
@@ -102,10 +118,10 @@ tables:
 \hline
 \textbf{Table} & \textbf{Primary Key} & \textbf{Description} \\
 \hline\hline
-\texttt{users}            & \texttt{id} (INTEGER) & User credentials, tokens \\
-\texttt{rooms}            & \texttt{id} (INTEGER) & Room names, per-user \\
-\texttt{devices}          & \texttt{id} (INTEGER) & Matter node ID, room FK, device type \\
-\texttt{device\_features} & \texttt{id} (INTEGER) & Per-trait value: power, brightness, color, speed \\
+\texttt{users}            & \texttt{id} (TEXT)    & User credentials, tokens \\
+\texttt{rooms}            & \texttt{id} (TEXT)    & Room names, per-user \\
+\texttt{devices}          & \texttt{id} (TEXT)    & Matter node ID, room FK, device type \\
+\texttt{device\_features} & \texttt{id} (TEXT)    & Per-trait value: power, brightness, color, speed \\
 \texttt{notifications}    & \texttt{id} (TEXT)    & Alert messages, per-user, capped at 200 \\
 \texttt{sessions}         & \texttt{id} (TEXT)    & Auth refresh token store, per-user \\
 \texttt{schedules}        & \texttt{id} (TEXT)    & Automation schedules and cron rules \\
@@ -116,9 +132,11 @@ tables:
 
 \subsubsection{API Design}
 \label{subsec:api}
-The server exposes a versioned REST API at \texttt{/api/v1/}. All endpoints
-except \texttt{/api/v1/auth/login} and \texttt{/api/v1/auth/signup} require a
-valid Bearer JWT.
+The server exposes a versioned REST API at \texttt{/api/v1/}. Public endpoints
+include \texttt{/api/v1/auth/setup}, \texttt{/api/v1/auth/signup},
+\texttt{/api/v1/auth/login}, \texttt{/api/v1/auth/token}, and
+\texttt{/api/v1/ping}; protected routes cover application data and
+state-changing operations.
 
 \begin{table}[H]
 \centering
@@ -154,16 +172,17 @@ The following security mechanisms are implemented at the server layer:
     \item \textbf{WebSocket Authentication}: Clients pass the access token as a
     query parameter during the initial WebSocket handshake. The gateway
     validates the token before admitting the connection.
-    \item \textbf{Per-User Event Isolation}: The \texttt{sendToUser()} gateway
-    function ensures that device events and notifications are delivered only to
-    the owning user's sessions.
+    \item \textbf{WebSocket Routing Boundaries}: Notifications are delivered to
+    the owning user's sessions via \texttt{sendToUser()}, while device-state
+    broadcasts currently fan out to all connected authenticated clients.
     \item \textbf{Payload Capping}: All WebSocket messages are rejected if they
     exceed 10\,KB, preventing event-loop stalls from large malicious payloads.
     \item \textbf{Log Sanitation}: Morgan middleware is customized to redact
     \texttt{?token=...} query strings from all access logs.
-    \item \textbf{Atomic Commissioning}: Device commissioning is wrapped in a
-    SQLite transaction with rollback on failure, preventing partial device
-    records from corrupting the database.
+    \item \textbf{Transactional Local Registration}: Matter commissioning occurs
+    first; once cluster probing succeeds, device-record and feature-row
+    creation are wrapped in a SQLite transaction to avoid partial local
+    persistence.
 \end{itemize}
 
 \subsubsection{Hardened Boot Lifecycle}
@@ -179,10 +198,10 @@ availability:
     asynchronously.
     \item \textbf{Readiness Middleware}: During Phase B, requests to
     device-control endpoints receive \texttt{503 Service Unavailable} with a
-    \texttt{Retry-After} header.
-    \item \textbf{Atomic Shutdown}: \texttt{SIGINT}/\texttt{SIGTERM} handlers
-    gracefully close the SQLite connection and drain the WebSocket buffer
-    before process exit.
+    JSON field \texttt{retry\_after\_seconds}.
+    \item \textbf{Graceful Shutdown}: \texttt{SIGINT}/\texttt{SIGTERM} handlers
+    stop background services, clear the WebSocket heartbeat interval, and
+    close the SQLite connections before process exit.
 \end{itemize}
 
 \subsection{Software Engineering Diagrams}
@@ -202,6 +221,16 @@ dashboard, controller layer, and authentication service.
 \label{fig:flow-login}
 \end{figure}
 
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{images/ui-login-auth.png}
+\caption{Dashboard login screen used to establish the JWT-backed session before
+any room, device, or automation requests are issued. This operator-facing state
+corresponds to the authentication path summarised in
+Figure~\ref{fig:flow-login}.}
+\label{fig:ui-login-auth}
+\end{figure}
+
 \subsubsection{Room Creation Flow}
 Figure~\ref{fig:flow-room} shows how room creation moves from the Add Room
 screen to persistence in SQLite and immediate visibility in the dashboard.
@@ -211,6 +240,33 @@ screen to persistence in SQLite and immediate visibility in the dashboard.
 \input{diagrams/flow-room.tex}
 \caption{Process Flow Diagram --- Room creation and UI update.}
 \label{fig:flow-room}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{images/ui-room-entry.png}
+    \caption{Add menu entry point for room creation.}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{images/ui-room-details.png}
+    \caption{Room-details form with name and type selection.}
+\end{subfigure}
+
+\medskip
+
+\begin{subfigure}[t]{0.7\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{images/ui-room-created.png}
+    \caption{Persisted room card returned to the dashboard after creation.}
+\end{subfigure}
+\caption{Room-management walkthrough for the \texttt{POST /api/v1/rooms} path.
+The screens show how the user opens the room flow, submits room metadata, and
+immediately sees the new room reflected in the dashboard interface after the
+backend commit completes.}
+\label{fig:ui-room-flow}
 \end{figure}
 
 \subsubsection{Live Device Control Flow}
@@ -239,12 +295,48 @@ later scheduler-driven execution path used by the automation engine.
 \subsubsection{Device Commissioning Flow}
 Figure~\ref{fig:flow-commissioning} presents the complete onboarding path for a
 new device, from pairing-code entry to the first controllable dashboard state.
+The flow is intentionally two-step: Matter network commissioning is performed
+first, and transactional local registration of device and feature metadata
+occurs only after the commissioning probe succeeds.
 
 \begin{figure}[H]
 \centering
 \input{diagrams/flow-commissioning.tex}
 \caption{Process Flow Diagram --- Matter device commissioning and final registration.}
 \label{fig:flow-commissioning}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{images/ui-device-name.png}
+    \caption{Name the device before commissioning begins.}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{images/ui-device-pairing-code.png}
+    \caption{Submit the Matter pairing code to the commissioner.}
+\end{subfigure}
+
+\medskip
+
+\begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{images/ui-device-commissioned.png}
+    \caption{Receive commissioning success and the assigned node identifier.}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{images/ui-device-room-assignment.png}
+    \caption{Assign the commissioned node to a room before setup completes.}
+\end{subfigure}
+\caption{Device-onboarding walkthrough for the Matter commissioning pipeline.
+These dashboard states mirror the runtime steps in
+Figure~\ref{fig:flow-commissioning}: operator naming, pairing-code submission,
+commissioner success, and final room assignment before the device becomes
+available for control.}
+\label{fig:ui-device-commissioning}
 \end{figure}
 
 \textbf{Engineering Structure Diagrams}
@@ -316,11 +408,12 @@ new device, from pairing-code entry to the first controllable dashboard state.
 \subsubsection{Data Flow Diagram --- Level 1}
 \begin{figure}[H]
 \centering
-\input{diagrams/dfd-l1.tex}
+\resizebox{0.98\textwidth}{!}{\input{diagrams/dfd-l1.tex}}
 \caption{DFD Level 1 --- Internal data flows of the smart home hub.}
 \label{fig:dfd1}
 \end{figure}
 
+\clearpage
 \subsubsection{State Diagram}
 \begin{figure}[H]
 \centering
@@ -358,10 +451,12 @@ configuration:
     login/logout.
     \item \texttt{deviceApiSlice}: Device list and feature values; thunks for
     all device API calls.
-    \item \texttt{deviceSlice}: Legacy local application state used for
-    notifications and statistics.
+    \item \texttt{deviceSlice}: Legacy local application state retained for
+    statistics and older app-scaffolding concerns; it is no longer the
+    authoritative notification store.
     \item \texttt{roomSlice}: Room list and device-to-room assignments.
-    \item \texttt{notificationSlice}: Alert history with type-based icon mapping.
+    \item \texttt{notificationSlice}: Backend-synchronized alert history with
+    type-based icon mapping.
     \item \texttt{automationSlice}: Automation schedules; thunks for CRUD and
     toggle operations.
 \end{itemize}
@@ -464,7 +559,38 @@ The related schedule-creation and execution flow is grouped with the process
 flow diagrams so the runtime path can be read together with the other operator
 workflows.
 
-\subsubsection{Custom ESP32 Testing Harness}
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{images/ui-device-control-panel.png}
+    \caption{Device control surface with live speed state and empty automation slot.}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{images/ui-automation-schedule-modal.png}
+    \caption{Schedule-authoring dialog for a time-based automation rule.}
+\end{subfigure}
+
+\medskip
+
+\begin{subfigure}[t]{0.7\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{images/ui-notification-feedback.png}
+    \caption{Notification center surfacing runtime device feedback to the user.}
+\end{subfigure}
+\caption{Dashboard automation and feedback screens used alongside the automation
+engine. The panels show the device page where schedules are attached, the
+schedule-creation dialog that captures the rule payload, and the notification
+surface that reports system feedback after device interactions.}
+\label{fig:ui-automation-feedback}
+\end{figure}
+
+\subsubsection{Custom ESP32 Validation Environment}
+\textit{This subsection describes the intended hardware-targeted evaluation
+setup. Its firmware-specific details are not treated as repository-backed proof
+within the current dashboard/server-only verification surface.}
+
 \textbf{Development Environment}
 \begin{itemize}
     \item \textbf{ESP-IDF v5.x}: The official Espressif IoT Development
@@ -517,13 +643,12 @@ cluster commands, enabling the UI to remain stable as new device types are
 added.
 
 \subsection{Validation Approach}
-Validation in this project combines repository-backed script/manual checks with
-hardware-backed end-to-end testing. The current repository includes manual
-validation scripts such as \texttt{server/test-api.js} and
-\texttt{server/test-purge.js}, while the documented validation
-priority focuses on authentication/session lifecycle, device feature command
-flows, automation execution, notification behaviour, and WebSocket real-time
-correctness.
+Validation in this project combines repository-backed source inspection with
+operator-facing workflow evidence and an intended hardware-targeted evaluation
+path. Within the current verification scope, the strongest evidence comes from
+the dashboard/server implementation of authentication and session lifecycle,
+device feature command flows, automation execution, notification behaviour, and
+WebSocket real-time correctness.
 
 At the system level, the validated operator flows include login, token
 refresh, room creation, device commissioning, live feature control,

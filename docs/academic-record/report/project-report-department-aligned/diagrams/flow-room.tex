@@ -2,40 +2,37 @@
 % diagrams/flow-room.tex — Room Creation Flow
 % ============================================================
 
-\begin{tikzpicture}[
-  start/.style={draw, circle, fill=black, minimum size=0.45cm},
-  end/.style={draw, circle, fill=black, minimum size=0.45cm, double, double distance=2pt},
-  action/.style={draw, rectangle, rounded corners, minimum width=4.8cm,
-                 minimum height=0.7cm, align=center, font=\small, fill=blue!10},
-  decision/.style={draw, diamond, aspect=2.2, minimum width=3.2cm,
-                   minimum height=0.8cm, align=center, font=\small, fill=yellow!20},
-  arr/.style={->, >=Latex, thin},
-  node distance=0.72cm,
-  scale=0.8, transform shape
-]
+\input{diagrams/theme.tex}
 
-\node[start]    (s)      {};
-\node[action]   (open)   [below=of s] {Open the Add Room screen};
-\node[action]   (fill)   [below=of open] {Enter room name and choose\\room type in the dashboard form};
-\node[action]   (submit) [below=of fill] {Dispatch \texttt{createRoom}\\and send \texttt{POST /api/v1/rooms}};
-\node[decision] (valid)  [below=of submit] {Room name valid?};
-\node[action]   (err)    [left=3.0cm of valid] {Show room-creation error};
-\node[action]   (create) [below=of valid] {RoomService trims the name,\\creates an identifier, and inserts the row};
-\node[action]   (return) [below=of create] {Return the created room\\from SQLite to the dashboard};
-\node[action]   (redux)  [below=of return] {Append the room to Redux\\and navigate back to room management};
-\node[action]   (ready)  [below=of redux] {New room is available for\\device assignment and display};
-\node[end]      (e)      [below=of ready] {};
+\begin{tikzpicture}[node distance=7mm and 18mm]
+  \node[flow term] (start) {};
+  \node[flow step] (open) [below=of start] {Open the Add Room screen};
+  \node[flow step] (fill) [below=of open]
+    {Enter room name and choose room type\\in the dashboard form};
+  \node[flow step] (submit) [below=of fill]
+    {Dispatch \texttt{createRoom} and send\\\texttt{POST /api/v1/rooms}};
+  \node[flow decision] (valid) [below=of submit] {Room name valid?};
+  \node[flow small, fill=diagramRose] (error) [left=30mm of valid]
+    {Show room-creation error};
+  \node[flow step, fill=diagramMint] (create) [below=of valid]
+    {RoomService trims the name, creates an\\identifier, and inserts the row};
+  \node[flow step, fill=diagramMint] (return) [below=of create]
+    {Return the created room from SQLite\\to the dashboard};
+  \node[flow step] (redux) [below=of return]
+    {Append the room to Redux and navigate\\back to room management};
+  \node[flow step, fill=diagramMint] (ready) [below=of redux]
+    {New room is available for device\\assignment and display};
+  \node[flow end] (end) [below=of ready] {};
 
-\draw[arr] (s) -- (open);
-\draw[arr] (open) -- (fill);
-\draw[arr] (fill) -- (submit);
-\draw[arr] (submit) -- (valid);
-\draw[arr] (valid) -- node[above, font=\scriptsize]{No} (err);
-\draw[arr] (err) |- (fill);
-\draw[arr] (valid) -- node[right, font=\scriptsize]{Yes} (create);
-\draw[arr] (create) -- (return);
-\draw[arr] (return) -- (redux);
-\draw[arr] (redux) -- (ready);
-\draw[arr] (ready) -- (e);
-
+  \draw[connector] (start) -- (open);
+  \draw[connector] (open) -- (fill);
+  \draw[connector] (fill) -- (submit);
+  \draw[connector] (submit) -- (valid);
+  \draw[connector] (valid.west) -- node[note, above]{No} (error.east);
+  \draw[connector] (error.north) |- (fill.west);
+  \draw[connector] (valid) -- node[note, right]{Yes} (create);
+  \draw[connector] (create) -- (return);
+  \draw[connector] (return) -- (redux);
+  \draw[connector] (redux) -- (ready);
+  \draw[connector] (ready) -- (end);
 \end{tikzpicture}

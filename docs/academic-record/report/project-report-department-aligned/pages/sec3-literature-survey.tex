@@ -40,6 +40,14 @@ Matter hub.
   {Validates Matter as production-ready IoT standard; informs our hub architecture}
 
 \literaturereview
+  {Belli et al., 2024 \cite{belli_matter_2024}}
+  {Matter interoperability and smart home standardisation}
+  {State-of-the-art survey of the CSA Matter ecosystem}
+  {Frames Matter as an open interoperability standard enabling cross-vendor smart-home compatibility with local-network operation}
+  {Survey paper; does not provide a deploy-and-measure hub implementation}
+  {Directly supports our local-first Matter hub architecture, especially vendor-neutral onboarding, local communication, and scalable multi-device integration}
+
+\literaturereview
   {Ibrahim et al., 2023 \cite{iot_smart_home_pilot}}
   {IoT smart home network design}
   {Raspberry Pi hub + MQTT broker}
@@ -65,6 +73,16 @@ Matter hub.
 
 \end{tabular}
 \end{table}
+
+Belli et al. \cite{belli_matter_2024} strengthen the architectural case for
+this project by positioning Matter as an open interoperability layer rather
+than a single-vendor protocol stack. Their survey emphasises cross-vendor
+compatibility, local-first IoT communication, and the way Matter combines
+standardised commissioning with security primitives that can scale across
+heterogeneous devices. These observations directly support the proposed smart
+hub architecture in this report, where a local controller, vendor-neutral
+device onboarding flow, and room-level automation model are used to build a
+cloud-independent Matter hub.
 
 \begin{table}[H]
 \centering
@@ -95,7 +113,7 @@ Matter hub.
   {H-SecNet: lightweight TLS variant for consumer electronics}
   {Security framework adaptable to resource-constrained IoT devices}
   {Tested only on specific hardware; key exchange overhead}
-  {Benchmarks our 10\,KB WebSocket payload cap and JWT strategy}
+  {Provides security context for conservative payload and token-lifecycle choices}
 
 \literaturereview
   {Tran et al., 2026 \cite{promesh_framework}}

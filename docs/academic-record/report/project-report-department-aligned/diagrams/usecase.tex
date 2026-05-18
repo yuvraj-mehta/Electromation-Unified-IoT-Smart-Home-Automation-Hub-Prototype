@@ -1,58 +1,46 @@
 % ============================================================
-% diagrams/usecase.tex — Use Case Diagram
-% Uses TikZ to render a UML-style Use Case diagram
+% diagrams/usecase.tex --- Use Case Diagram
 % ============================================================
 
-\begin{tikzpicture}[
-  actor/.style={draw, rectangle, rounded corners, minimum width=2cm, minimum height=0.7cm,
-                align=center, font=\small},
-  usecase/.style={draw, ellipse, minimum width=3.2cm, minimum height=0.8cm,
-                  align=center, font=\small},
-  system/.style={draw, rectangle, dashed, inner sep=0.6cm, rounded corners},
-  arr/.style={->, >=Latex, thin},
-  scale=0.88, transform shape
-]
+\input{diagrams/theme.tex}
 
-% Actors
-\node[actor] (user)  at (-5, 0)   {Registered User};
-\node[actor] (admin) at (-5, -4)  {Admin};
-\node[actor] (device) at (9, -2)  {ESP32 Device};
+\begin{tikzpicture}[scale=0.94, transform shape, line cap=round, line join=round]
+  \node[actor] (user) at (-7.2, 0.6) {Registered User};
+  \node[actor] (admin) at (-7.2, -3.8) {Admin};
+  \node[actor] (device) at (7.4, -0.3) {ESP32 Device};
 
-% Use Cases (inside system boundary)
-\node[usecase] (login)     at (0,  1.5)  {Login / Register};
-\node[usecase] (view)      at (0,  0)    {View Dashboard};
-\node[usecase] (toggle)    at (0, -1.5)  {Toggle Device};
-\node[usecase] (brightness) at (3.5,  0)  {Adjust Brightness};
-\node[usecase] (color)     at (3.5, -1.5) {Set Color};
-\node[usecase] (speed)     at (3.5, -3)  {Set Fan Speed};
-\node[usecase] (commission) at (0, -4)  {Commission Device};
-\node[usecase] (rooms)     at (0, -5.5) {Manage Rooms};
-\node[usecase] (notif)     at (3.5, -5) {View Notifications};
+  \node[usecase] (login) at (-2.8, 2.5) {Login / Register};
+  \node[usecase] (view) at (-2.8, 1.2) {View Dashboard};
+  \node[usecase] (rooms) at (-2.8, -0.1) {Manage Rooms};
+  \node[usecase] (control) at (-2.8, -1.6) {Control Device};
+  \node[usecase] (notif) at (2.6, -2.9) {View Notifications};
+  \node[usecase] (commission) at (2.8, -0.1) {Commission Device};
+  \node[usecase] (brightness) at (-5.1, -5.4) {Adjust Brightness};
+  \node[usecase] (color) at (-1.8, -5.4) {Set Color};
+  \node[usecase] (speed) at (1.7, -5.4) {Set Fan Speed};
 
-% System boundary
-\begin{scope}[on background layer]
-  \node[system, fit=(login)(view)(toggle)(brightness)(color)(speed)(commission)(rooms)(notif),
-        label=above:{\textbf{Smart Home Hub System}}] (sys) {};
-\end{scope}
+  \begin{scope}[on background layer]
+    \node[system, fit=(login)(view)(rooms)(control)(notif)(commission)(brightness)(color)(speed),
+      label={[font=\sffamily\footnotesize\bfseries, yshift=3pt]above:Smart Home Hub System}] {};
+  \end{scope}
 
-% User → Use Cases
-\draw[arr] (user) -- (login);
-\draw[arr] (user) -- (view);
-\draw[arr] (user) -- (toggle);
-\draw[arr] (user) -- (brightness);
-\draw[arr] (user) -- (color);
-\draw[arr] (user) -- (speed);
-\draw[arr] (user) -- (rooms);
-\draw[arr] (user) -- (notif);
+  % Registered-user actions
+  \draw[connector] (user.east) -- (login.west);
+  \draw[connector] (user.east) -- (view.west);
+  \draw[connector] (user.east) -- (rooms.west);
+  \draw[connector] (user.east) -- (control.west);
+  \draw[connector] (user.east) -- ++(1.0,0) |- (notif.west);
 
-% Admin
-\draw[arr] (admin) -- (commission);
-\draw[arr] (admin) -- (rooms);
+  % Admin-only commissioning lane
+  \draw[connector] (admin.east) -- ++(1.0,0) |- ([yshift=-7pt]commission.south west);
 
-% Device (external)
-\draw[arr] (toggle) -- (device);
-\draw[arr] (brightness) -- (device);
-\draw[arr] (color) -- (device);
-\draw[arr] (speed) -- (device);
+  % Control specialisations
+  \node[note] at ($(control.south)+(0.1,-0.72)$) {mode};
+  \draw[connector dashed] (control.south west) to[out=-120, in=82] (brightness.north east);
+  \draw[connector dashed] (control.south) -- ++(0,-0.9) -| (color.north);
+  \draw[connector dashed] (control.south east) to[out=-60, in=100] (speed.north west);
 
+  % Device-facing interactions
+  \draw[connector] (commission.east) -- (device.west);
+  \draw[connector] (control.east) to[out=0, in=222] (device.south west);
 \end{tikzpicture}

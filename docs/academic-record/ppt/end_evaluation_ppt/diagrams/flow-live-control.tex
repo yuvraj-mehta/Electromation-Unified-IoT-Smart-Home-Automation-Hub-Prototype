@@ -3,21 +3,21 @@
 % ============================================================
 
 \begin{tikzpicture}[
-  box/.style={draw, rounded corners=4pt, minimum width=2.55cm,
-              minimum height=0.9cm, align=center, font=\scriptsize,
+  box/.style={draw, rounded corners=4pt, text width=2.55cm,
+              minimum height=1.0cm, align=center, font=\scriptsize,
               fill=blue!10},
   arr/.style={->, >=Latex, semithick},
-  scale=0.82, transform shape
+  scale=0.78, transform shape
 ]
 
-\node[box] (a1) at (0, 0)      {1. User\\action};
-\node[box] (a2) at (3.25, 0)   {2. Frontend\\request};
-\node[box] (a3) at (6.5, 0)    {3. Server\\validation};
-\node[box] (a4) at (9.75, 0)   {4. Matter\\command};
-\node[box] (a5) at (9.75, -2.1){5. Device\\state update};
-\node[box] (a6) at (6.5, -2.1) {6. Persist\\state};
-\node[box] (a7) at (3.25, -2.1){7. WebSocket\\broadcast};
-\node[box] (a8) at (0, -2.1)   {8. UI\\refresh};
+\node[box] (a1) at (0, 0)       {1. Dashboard\\control action};
+\node[box] (a2) at (3.45, 0)    {2. Frontend\\POST feature request};
+\node[box] (a3) at (6.90, 0)    {3. JWT auth};
+\node[box] (a4) at (10.35, 0)   {4. Feature/value\\validation};
+\node[box] (a5) at (10.35, -2.3){5. Matter cluster\\command};
+\node[box] (a6) at (6.90, -2.3) {6. SQLite update};
+\node[box] (a7) at (3.45, -2.3) {7. {\tiny\texttt{DEVICE\_STATE\_CHANGED}}\\broadcast};
+\node[box] (a8) at (0, -2.3)    {8. Redux store\\update + UI refresh};
 
 \draw[arr] (a1) -- (a2);
 \draw[arr] (a2) -- (a3);

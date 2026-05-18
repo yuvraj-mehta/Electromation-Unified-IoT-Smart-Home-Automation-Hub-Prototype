@@ -27,7 +27,7 @@
 \usepackage[colorlinks=true, allcolors=blue]{hyperref}
 \usepackage{xcolor}
 \usepackage{tikz}               % SE diagrams
-\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds, automata, external}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds, automata, external, calc}
 % \tikzexternalize % Enable TikZ caching to prevent Overleaf timeouts (Comment out for local compilation)
 \usepackage{float}
 \usepackage{caption}
@@ -144,8 +144,7 @@
 % ---- BIBLIOGRAPHY ----
 \newpage
 \addcontentsline{toc}{section}{References}
-\nocite{*}
-\bibliographystyle{unsrt}
+\bibliographystyle{IEEEtran}
 \bibliography{references}
 
 \end{document}

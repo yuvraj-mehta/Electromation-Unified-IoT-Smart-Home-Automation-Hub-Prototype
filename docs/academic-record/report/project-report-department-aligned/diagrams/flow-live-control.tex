@@ -2,39 +2,41 @@
 % diagrams/flow-live-control.tex — Live Device Control Flow
 % ============================================================
 
-\begin{tikzpicture}[
-  start/.style={draw, circle, fill=black, minimum size=0.45cm},
-  end/.style={draw, circle, fill=black, minimum size=0.45cm, double, double distance=2pt},
-  action/.style={draw, rectangle, rounded corners, minimum width=4.8cm,
-                 minimum height=0.7cm, align=center, font=\small, fill=blue!10},
-  arr/.style={->, >=Latex, thin},
-  node distance=0.72cm,
-  scale=0.82, transform shape
-]
+\input{diagrams/theme.tex}
 
-\node[start]  (s) {};
-\node[action] (ui)      [below=of s]  {User adjusts a device control\\(dial, toggle, or preset)};
-\node[action] (thunk)   [below=of ui] {Redux thunk dispatches\\feature update request};
-\node[action] (api)     [below=of thunk] {Send \texttt{POST /api/v1/devices/:id/features/:featureId/value}};
-\node[action] (validate)[below=of api] {DeviceService validates the feature,\\value range, node, and endpoint};
-\node[action] (matter)  [below=of validate] {Matter helper sends the cluster command\\to the commissioned device};
-\node[action] (device)  [below=of matter] {ESP32 device applies the requested\\state change over Matter-over-IP};
-\node[action] (report)  [below=of device] {Device reports the updated attribute\\value back to the hub};
-\node[action] (db)      [below=of report] {Server updates \texttt{device\_features}\\and marks the device online};
-\node[action] (ws)      [below=of db] {WebSocket gateway broadcasts\\\texttt{DEVICE\_STATE\_CHANGED}};
-\node[action] (redux)   [below=of ws] {Dashboard updates Redux state\\and refreshes the visible UI};
-\node[end]    (e)       [below=of redux] {};
+\begin{tikzpicture}[node distance=6.5mm]
+  \node[flow term] (start) {};
+  \node[flow step] (ui) [below=of start]
+    {User adjusts a device control\\(dial, toggle, or preset)};
+  \node[flow step] (thunk) [below=of ui]
+    {Redux thunk dispatches the\\feature update request};
+  \node[flow step] (api) [below=of thunk]
+    {Send \texttt{POST /api/v1/devices/:id/features/:featureId/value}};
+  \node[flow step, fill=diagramMint] (validate) [below=of api]
+    {DeviceService validates the feature,\\value range, node, and endpoint};
+  \node[flow step, fill=diagramMint] (matter) [below=of validate]
+    {Matter helper sends the cluster\\command to the commissioned device};
+  \node[flow step, fill=diagramSand] (device) [below=of matter]
+    {ESP32 device applies the requested\\state change over Matter-over-IP};
+  \node[flow step, fill=diagramMint] (report) [below=of device]
+    {Device reports the updated\\attribute value back to the hub};
+  \node[flow step, fill=diagramMint] (db) [below=of report]
+    {Server updates \texttt{device\_features}\\and marks the device online};
+  \node[flow step] (ws) [below=of db]
+    {WebSocket gateway broadcasts\\\texttt{DEVICE\_STATE\_CHANGED}};
+  \node[flow step] (refresh) [below=of ws]
+    {Dashboard updates Redux state\\and refreshes the visible UI};
+  \node[flow end] (end) [below=of refresh] {};
 
-\draw[arr] (s) -- (ui);
-\draw[arr] (ui) -- (thunk);
-\draw[arr] (thunk) -- (api);
-\draw[arr] (api) -- (validate);
-\draw[arr] (validate) -- (matter);
-\draw[arr] (matter) -- (device);
-\draw[arr] (device) -- (report);
-\draw[arr] (report) -- (db);
-\draw[arr] (db) -- (ws);
-\draw[arr] (ws) -- (redux);
-\draw[arr] (redux) -- (e);
-
+  \draw[connector] (start) -- (ui);
+  \draw[connector] (ui) -- (thunk);
+  \draw[connector] (thunk) -- (api);
+  \draw[connector] (api) -- (validate);
+  \draw[connector] (validate) -- (matter);
+  \draw[connector] (matter) -- (device);
+  \draw[connector] (device) -- (report);
+  \draw[connector] (report) -- (db);
+  \draw[connector] (db) -- (ws);
+  \draw[connector] (ws) -- (refresh);
+  \draw[connector] (refresh) -- (end);
 \end{tikzpicture}

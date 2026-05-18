@@ -42,11 +42,42 @@ model exposes device capabilities as standard functional blocks such as
 application developers a stable abstraction for building interoperable control
 systems \cite{matter_energy_2024}.
 
+\subsection{Practical Connection Workflows}
+The fragmentation problem can be illustrated with the setup workflow of a
+commercial Wi-Fi bulb. In the Wipro Garnet 9W smart-bulb guide, the user first
+installs the bulb in a standard holder, powers it on, installs the
+\textit{Wipro Next Smart Home} application, creates an account with email
+verification, and selects the bulb as a \textit{Light Source}
+\cite{wipro_setup_video}. The bulb must then be reset by repeated power
+cycling until it blinks rapidly, the phone must be connected to a
+2.4\,GHz Wi-Fi network, location permission must be granted, and the user must
+enter the Wi-Fi password before the vendor application can complete pairing.
+After pairing, the same application is used for on/off control, brightness,
+white/color modes, scenes, and schedules.
+
+The connection workflow implemented in Electromation for a Matter device is
+shorter and more standardized. The user authenticates in the dashboard, enters
+a device name and pairing code, and the hub performs BLE-based Matter
+commissioning before assigning the new node to a room. The resulting device is
+then exposed through standardized controls derived from Matter clusters rather
+than vendor-specific application logic. This commissioning path is detailed
+later in Section~\ref{sec:methodology}, particularly in the process flow shown
+in Figure~\ref{fig:flow-commissioning} and the corresponding dashboard
+walkthrough in Figure~\ref{fig:ui-device-commissioning}.
+
+This contrast is important for the motivation of the project. The Wipro bulb
+workflow is functional, but it depends on a vendor account, a proprietary
+application, a specific reset sequence, and a 2.4\,GHz Wi-Fi pairing
+assumption. In contrast, the hub developed in this work shifts device
+connection to a Matter-native, hub-managed process that is reusable across
+compliant devices and keeps ongoing control inside a single local dashboard
+\cite{matter_spec_csa,matter_energy_2024}.
+
 \subsection{Project Overview}
 This work presents a local-first, open-source smart home automation hub
 designed and implemented as a B.Tech. minor project. The core system consists
-of two tightly coupled software components, evaluated using a custom hardware
-harness:
+of two tightly coupled software components, documented alongside a custom
+hardware-targeted validation environment:
 
 \begin{enumerate}
     \item \textbf{Dashboard Interface} (\texttt{dashboard}): A modern
@@ -60,12 +91,12 @@ harness:
     serves a JWT-authenticated REST API with a WebSocket gateway for live
     event broadcasting.
 
-    \item \textbf{ESP32 Testing Harness} (\texttt{esp-firmware}): Matter-compliant
-    device firmware built specifically to test the hub's performance properly. It
-    implements the \texttt{dimmable\_light} and \texttt{fan} device types for
-    the primary validation path, while the repository also contains a
-    \texttt{motion\_sensor} firmware path for extended sensor-oriented testing
-    using the Espressif IoT Development Framework (ESP-IDF).
+    \item \textbf{ESP32 Testing Harness} (\texttt{esp-firmware}): An associated
+    hardware-targeted evaluation environment built around Matter-compliant
+    device firmware. Within the validated dashboard/server stack, the project
+    exposes support paths for \texttt{dimmable\_light}, \texttt{fan}, and
+    sensor-oriented Matter features, while firmware-specific validation remains
+    outside the current proof base.
 \end{enumerate}
 
 \subsection{Scope}
@@ -73,10 +104,11 @@ This project covers the design, implementation, and evaluation of the
 proposed smart home hub within the following scope:
 
 \begin{itemize}
-    \item \textbf{Included (Core validated scope)}: Matter Light (dimmable),
+    \item \textbf{Included (Core implemented scope)}: Matter Light (dimmable),
     Matter Fan (multi-speed), user authentication, room management,
-    notification system, real-time WebSocket updates, and a custom ESP32
-    testing harness for performance evaluation.
+    notification system, real-time WebSocket updates, and the documented
+    software path needed to operate with a hardware-targeted validation
+    environment.
     \item \textbf{Included (Implemented, with supplemental validation)}:
     A schedule-based automation engine, device-level automation UI, and support
     paths for extended Matter clusters and device categories including

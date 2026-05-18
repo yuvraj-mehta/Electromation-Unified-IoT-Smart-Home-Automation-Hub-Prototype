@@ -11,13 +11,21 @@ import { motion } from "framer-motion";
 import { useSelector } from "react-redux";
 import type { RootState } from "../store/store";
 
-const NAV = [
+interface NavItem {
+  icon: React.ElementType;
+  label: string;
+  path: string;
+  external?: boolean;
+}
+
+const NAV: NavItem[] = [
   { icon: Home, label: "Home", path: "/" },
   { icon: Bell, label: "Notifications", path: "/notifications" },
   { icon: Clock, label: "Automations", path: "/automations" },
   { icon: Settings, label: "Settings", path: "/settings" },
   { icon: BarChart2, label: "Statistics", path: "/device/statistics" },
 ];
+
 
 export default function Sidebar() {
   const { pathname } = useLocation();
@@ -128,7 +136,7 @@ export default function Sidebar() {
           }`}
         >
           <Plus size={19} strokeWidth={2} className="flex-shrink-0" />
-          <span className="text-sm font-semibold">Add Device</span>
+          <span className="text-sm font-semibold">Add</span>
         </Link>
       </nav>
 

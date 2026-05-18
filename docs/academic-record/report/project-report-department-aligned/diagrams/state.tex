@@ -2,36 +2,31 @@
 % diagrams/state.tex — Device Lifecycle State Diagram
 % ============================================================
 
+\input{diagrams/theme.tex}
 
-\begin{tikzpicture}[
-  ->, >=Latex,
-  shorten >=1pt,
-  auto,
-  node distance=4cm,
-  state/.style={draw, circle, minimum size=2.2cm, align=center,
-                font=\small, fill=blue!10},
-  initial state/.style={state, fill=green!15},
-  final state/.style={state, fill=red!15, double},
-  font=\small,
-  scale=0.9, transform shape
-]
+\begin{tikzpicture}[scale=0.9, transform shape]
+  \node[flow term] (start) at (-6.0, 2.0) {};
+  \node[state initial] (unregistered) at (-6.0, 0.4) {Unregistered};
+  \node[state node] (commissioning) at (-1.7, 0.4) {Commissioning};
+  \node[state node] (online) at (3.1, 0.4) {Online};
+  \node[state node] (offline) at (-1.0, -3.3) {Offline};
+  \node[state node] (controlled) at (6.1, -3.5) {Controlled};
+  \node[state final] (decommissioned) at (-6.0, -3.3) {Decommissioned};
 
-\node[initial state, initial above] (unregistered) at (0, 0)         {Unregistered};
-\node[state]                        (commissioning) at (5, 0)         {Commissioning};
-\node[state]                        (online)        at (10, 0)        {Online};
-\node[state]                        (controlled)    at (10, -3.5)     {Controlled};
-\node[state]                        (offline)       at (5, -3.5)      {Offline};
-\node[final state]                  (decommissioned) at (0, -3.5)    {Decommissioned};
-
-% Transitions
-\draw (unregistered)  -- node[above]{\scriptsize User submits pairing code}    (commissioning);
-\draw (commissioning)  -- node[above]{\scriptsize BLE/CASE handshake success}  (online);
-\draw (commissioning)  -- node[right]{\scriptsize Timeout / pairing fails}     (unregistered);
-\draw (online)         -- node[right]{\scriptsize User sends command}           (controlled);
-\draw (controlled)     -- node[below]{\scriptsize Command processed; idle}      (online);
-\draw (online)         -- node[below]{\scriptsize Device unreachable}           (offline);
-\draw (offline)        -- node[above]{\scriptsize Device reconnects}            (online);
-\draw (offline)        -- node[below]{\scriptsize User removes device}          (decommissioned);
-\draw (online)         -- node[left, bend right=20]{\scriptsize User removes}  (decommissioned);
-
+  \draw[connector] (start) -- (unregistered);
+  \draw[connector] (unregistered) -- node[note, above]{Pairing code} (commissioning);
+  \draw[connector] (commissioning) -- node[note, above]{PASE / CASE success} (online);
+  \draw[connector] (commissioning) to[bend left=22]
+    node[note, below, pos=0.52, yshift=-2pt]{Timeout} (unregistered);
+  \draw[connector] (online.east) to[out=-38, in=108]
+    node[note, above right, pos=0.32, xshift=8pt, yshift=2pt]{Command} (controlled.north west);
+  \draw[connector] (controlled.west) to[out=108, in=-32]
+    node[note, right, pos=0.74, xshift=10pt]{Idle} (online.south east);
+  \draw[connector] (online) to[out=-155, in=35]
+    node[note, above left, pos=0.42, xshift=-10pt, yshift=2pt]{Unreachable} (offline);
+  \draw[connector] (offline) to[out=25, in=-150]
+    node[note, below right, pos=0.58, xshift=10pt, yshift=-2pt]{Reconnect} (online);
+  \draw[connector] (offline.west) -- node[note, above, yshift=2pt]{Remove device} (decommissioned.east);
+  \draw[connector] (online) to[out=-170, in=25]
+    node[note, left, pos=0.72, xshift=-6pt, yshift=2pt]{Remove device} (decommissioned);
 \end{tikzpicture}

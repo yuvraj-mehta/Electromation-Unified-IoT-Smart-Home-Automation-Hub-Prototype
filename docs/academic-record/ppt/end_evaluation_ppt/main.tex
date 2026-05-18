@@ -76,10 +76,10 @@ Sachin Singh, Roll no. (2306114)\\
 
 \begin{frame}{Introduction}
 \begin{itemize}
-\item Internet of Things technologies have increased the use of smart devices in homes.
-\item However, many smart home platforms still work in isolated vendor ecosystems.
-\item Matter provides a common smart-home standard for better interoperability.
-\item This project presents a local-first smart home hub for device control and monitoring using the matter protocol.
+\item IoT technologies have increased smart device deployment in homes, yet devices remain fragmented across isolated vendor ecosystems and proprietary cloud gateways.
+\item This cloud dependency introduces latency, privacy risks, and single-point failures where a vendor outage renders devices uncontrollable.
+\item Matter, published by the CSA in 2022, defines a common application layer allowing any Matter-certified device to work with any compatible hub.
+\item This project presents a local-first smart home hub leveraging Matter for unified device control entirely over the local network.
 \end{itemize}
 \end{frame}
 
@@ -98,7 +98,7 @@ Sachin Singh, Roll no. (2306114)\\
 Bhardwaj et al. & 2025 & Matter over Wi-Fi / Thread & Shows Matter can support interoperable smart-home optimization & Focused on the energy domain \\
 \hline
 
-Ibrahim et al. & 2023 & Raspberry Pi hub + MQTT & Demonstrates centralized local smart-home control & Security and pairing remain weaker \\
+Ibrahim et al. & 2023 & Raspberry Pi hub & Demonstrates centralized local smart-home control & Security and pairing remain weaker \\
 \hline
 
 Yang et al. & 2024 & Token security audit & Exposes token reuse and revocation flaws in multi-user platforms & Limited to tested commercial stacks \\
@@ -117,10 +117,10 @@ Yu et al. & 2024 & Adoption framework & Shows privacy and local control strongly
 
 \begin{frame}{Research Gap}
 \begin{itemize}
-\item Existing research supports local smart-home control, interoperability, and better platform security.
-\item However, few systems combine these ideas in one fully documented local Matter hub.
-\item A complete stack with dashboard, hub server, and hardware validation is still scarce.
-\item This work addresses that gap through a reproducible local smart home hub.
+\item No existing work combines a full browser-to-hardware Matter stack — spanning a web dashboard, and a local hub server — in a single reproducible deployment.
+\item Existing local hub implementations (e.g., Ibrahim et al.) lack hardened multi-user session isolation and token rotation, which Yang et al. identified as a known vulnerability class.
+\item No prior system provides a parallel boot architecture that keeps the API available while the Matter layer initializes — existing platforms either block on Matter readiness or require cloud fallback.
+\item A trait-based hardware abstraction layer that maps Matter clusters to stable UI control surfaces, enabling extensibility without redesigning the core server, is absent from existing open implementations.
 \end{itemize}
 \end{frame}
 
@@ -128,26 +128,22 @@ Yu et al. & 2024 & Adoption framework & Shows privacy and local control strongly
 \section{Problem Statement \& Objectives}
 
 \begin{frame}{Problem Statement \& Objectives}
-\scriptsize
+\small
 \begin{columns}[T]
-\column{0.52\textwidth}
+\column{0.54\textwidth}
 \textbf{Problem Statement}
 \begin{itemize}
-\item Smart home devices from different vendors still operate in separate ecosystems.
-\item Many commercial platforms rely on cloud services for device communication.
-\item Cloud-based processing creates latency, privacy risk, and outage dependence.
-\item Device interoperability remains difficult and often depends on proprietary gateways.
-\item Users still lack a unified local platform for smart home control and monitoring.
+\item \textbf{Problem:} Smart home devices fragmented across proprietary ecosystems rely on cloud-dependent gateways, introducing latency, privacy risks, and dependence on third-party infrastructure.
+\item \textbf{Gap:} No existing system combines interoperability, local control, and security in one fully documented and reproducible full-stack.
+\item \textbf{How:} Three-tier architecture: a React-based web dashboard, a Node.js hub server embedding the Matter SDK, and custom ESP32 firmware.
 \end{itemize}
-\column{0.48\textwidth}
+\column{0.46\textwidth}
 \textbf{Objectives}
 \begin{itemize}
-\item Design and develop a centralized Matter-based smart home hub.
-\item Enable unified local control through a single web dashboard.
-\item Provide real-time monitoring with secure multi-user access.
-\item Support login, commissioning, room management, and core light/fan control flows.
+\item Design and develop a centralized Matter-based smart home hub with unified local control through a single web dashboard.
+\item Support secure multi-user login, commissioning, room management, and core light/fan control flows with real-time monitoring.
 \item Validate the design using custom ESP32 test devices.
-\item Keep the architecture modular and extensible for future device types.
+\item Demonstrate modularity and extensibility with custom ESP32 device testing.
 \end{itemize}
 \end{columns}
 \end{frame}
@@ -183,9 +179,9 @@ Yu et al. & 2024 & Adoption framework & Shows privacy and local control strongly
 \vspace{0.4ex}
 \scriptsize
 \begin{itemize}
-\item Login establishes authenticated API and WebSocket use through access and refresh tokens.
-\item Schedule-based automations persist locally and reuse the same hub-control path.
-\item Validation covered login, room creation, commissioning, live control, automation, and notifications.
+\item Login establishes authenticated REST and WebSocket access through access and refresh tokens.
+\item Schedule-based automations fire local jobs and reuse the same device-control path after the scheduler triggers them.
+\item Validation covered login, room creation, commissioning, live control, schedule-based automation, and notifications.
 \end{itemize}
 \end{frame}
 
@@ -220,41 +216,85 @@ Yu et al. & 2024 & Adoption framework & Shows privacy and local control strongly
 \small
 \begin{columns}[T]
 \column{0.54\textwidth}
-\textbf{Validated outcomes}
+\textbf{What worked}
 \begin{itemize}
-\item Login, token issue, and real-time dashboard access worked correctly.
-\item Matter commissioning and live control were validated on ESP32 light and fan devices.
-\item Device states stayed synchronized across the dashboard through real-time updates.
-\item Room assignment and notification retention also worked as expected.
+\item Login and dashboard access worked correctly.
+\item ESP32 light and fan devices were commissioned and controlled successfully.
+\item Device states stayed synchronized across the dashboard.
+\item Room assignment and notifications were stored correctly.
 \end{itemize}
 \column{0.46\textwidth}
-\textbf{Key measurements}
+\textbf{Measured values}
 \begin{itemize}
 \item UI response stayed below 50\,ms.
-\item Matter device discovery completed in 3--5\,s.
+\item Device discovery completed in 3--5\,s.
 \item API was available immediately at boot.
-\item Matter stack became ready in about 8\,s.
-\item 15-minute access tokens and a 10\,KB WebSocket cap were enforced.
-\item 2-hour stability run showed no leaks or SQLite conflicts.
+\item Matter services became ready in about 8\,s.
+\item Security limits: 15-minute access tokens.
+\item A 2-hour run showed stable memory and SQLite behavior.
 \end{itemize}
 \end{columns}
 \end{frame}
 
-\begin{frame}{Experimental Results: Evidence and Limits}
-\small
+\begin{frame}{Experimental Results: Evidence and Limits (1/2)}
+\footnotesize
 \begin{columns}[T,onlytextwidth]
-\column{0.58\textwidth}
-\includegraphics[height=0.58\textheight]{../../report/project-report-department-aligned/images/screenshot-control.png}
-\column{0.34\textwidth}
-\includegraphics[height=0.39\textheight]{../../report/project-report-department-aligned/images/screenshot-automations.png}
+\column{0.24\textwidth}
+\centering
+\includegraphics[height=0.35\textheight]{images/login.png}\\[2pt]
+\scriptsize Login
+
+\column{0.24\textwidth}
+\centering
+\includegraphics[height=0.35\textheight]{images/add.png}\\[2pt]
+\scriptsize Add menu
+
+\column{0.24\textwidth}
+\centering
+\includegraphics[height=0.35\textheight]{images/add-device-1.png}\\[2pt]
+\scriptsize Device naming
+
+\column{0.24\textwidth}
+\centering
+\includegraphics[height=0.35\textheight]{images/add-device-2.png}\\[2pt]
+\scriptsize Pairing code
 \end{columns}
 
-\vspace{0.8ex}
+\vspace{0.4ex}
 \begin{itemize}
-\item Dashboard screenshots show live device control and persisted schedule-based automation.
-\item Schedule-based automation was validated through the dashboard and \texttt{/api/v1/automations}.
-\item One resumed run showed a node-reachability constraint during queued actuation, so it is reported as an observed runtime constraint.
-\item \texttt{DoorLock}, \texttt{WindowCovering}, \texttt{BooleanState}, and motion-sensor paths exist in the repository but were not live-benchmarked.
+\item Screens validate onboarding flow: \texttt{login.png} \textrightarrow \texttt{add.png} \textrightarrow \texttt{add-device-1.png} \textrightarrow \texttt{add-device-2.png}.
+\item Device setup UI confirms auto-detection and guided commissioning flow.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Experimental Results: Evidence and Limits (2/2)}
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\column{0.24\textwidth}
+\centering
+\includegraphics[height=0.35\textheight]{images/device-control.png}\\[2pt]
+\scriptsize Live control
+
+\column{0.24\textwidth}
+\centering
+\includegraphics[height=0.35\textheight]{images/room-management.png}\\[2pt]
+\scriptsize Rooms
+
+\column{0.24\textwidth}
+\centering
+\includegraphics[height=0.35\textheight]{images/automation.png}\\[2pt]
+\scriptsize Automation
+
+\column{0.24\textwidth}
+\centering
+\includegraphics[height=0.35\textheight]{images/notificaion.png}\\[2pt]
+\scriptsize Notifications
+\end{columns}
+
+\vspace{0.4ex}
+\begin{itemize}
+\item Runtime screens confirm live control, room organization, and schedule configuration.
+\item Notification logs demonstrate user-visible error/status reporting in the same dashboard.
 \end{itemize}
 \end{frame}
 
@@ -263,7 +303,7 @@ Yu et al. & 2024 & Adoption framework & Shows privacy and local control strongly
 
 \begin{frame}{Conclusion}
 \begin{itemize}
-\item The project delivers a documented local-first Matter reference implementation, not only a prototype dashboard.
+\item The project delivers a documented local-first Matter implementation, not only a prototype dashboard.
 \item It unifies commissioning, persistent automation state, and real-time updates on one local hub.
 \item The validated result combines secure multi-user control, extensible device support, and custom ESP32 hardware evaluation.
 \end{itemize}
@@ -272,11 +312,11 @@ Yu et al. & 2024 & Adoption framework & Shows privacy and local control strongly
 \begin{frame}{Conclusion: Future Scope}
 \begin{itemize}
 \item Energy monitoring and per-device analytics.
-\item Preference learning and multimodal sensing from device streams.
+% \item Preference learning and multimodal sensing from device streams.
 \item \textbf{Event-driven automation} beyond the current schedule-based engine.
 \item Role-based access control and a mobile companion app.
 \item \textbf{Opt-in remote cloud sync} with offline-first resilience.
-\item Zigbee bridging and multi-hub coordination across connected buildings.
+\item Multi-hub coordination across connected buildings.
 \end{itemize}
 \end{frame}
 

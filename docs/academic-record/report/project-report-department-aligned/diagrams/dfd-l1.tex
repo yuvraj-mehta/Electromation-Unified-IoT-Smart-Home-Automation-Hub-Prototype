@@ -1,54 +1,80 @@
 % ============================================================
-% diagrams/dfd-l1.tex — Data Flow Diagram Level 1
-% Internal data flows of the smart home hub
+% diagrams/dfd-l1.tex --- Data Flow Diagram Level 1
 % ============================================================
 
+\input{diagrams/theme.tex}
 
-\begin{tikzpicture}[
-  external/.style={draw, rectangle, minimum width=2.5cm, minimum height=0.9cm,
-                   align=center, font=\small, fill=gray!15},
-  process/.style={draw, circle, minimum size=2.2cm, align=center,
-                  font=\footnotesize\bfseries, fill=blue!15},
-  datastore/.style={draw, rectangle, minimum width=3.5cm, minimum height=0.65cm,
-                    align=center, font=\small, fill=green!15},
-  arr/.style={->, >=Latex, thin},
-  lbl/.style={font=\scriptsize, align=center},
-  scale=0.85, transform shape
-]
+\begin{tikzpicture}[scale=0.82, transform shape, line cap=round, line join=round]
+  % External entities
+  \node[external, minimum width=30mm] (user) at (-11.2, 0.7) {User};
+  \node[external, minimum width=35mm] (device) at (13.6, 0.9) {ESP32\\Device};
 
-% External entities
-\node[external] (user)   at (-7, 1)   {User};
-\node[external] (device) at (7,  1)   {ESP32\\Device};
+  % Core processes
+  \node[process, minimum width=30mm, minimum height=22mm] (auth) at (-6.9, 4.4) {P1\\Auth};
+  \node[process, minimum width=34mm, minimum height=22mm] (control) at (0.9, 4.5) {P2\\Device\\Control};
+  \node[process, minimum width=34mm, minimum height=22mm] (bridge) at (8.1, 4.5) {P4\\Matter\\Bridge};
+  \node[process, minimum width=34mm, minimum height=24mm] (notify) at (1.2, -2.5) {P3\\Notification};
 
-% Processes
-\node[process] (p1) at (-3, 3)  {P1\\Auth};
-\node[process] (p2) at (0,  3)  {P2\\Device\\Control};
-\node[process] (p3) at (-3, -1) {P3\\Notification};
-\node[process] (p4) at (3,  3)  {P4\\Matter\\Bridge};
+  % Data stores
+  \node[datastore, minimum width=42mm] (d1) at (-6.2, 1.4) {D1: users / rooms};
+  \node[datastore, minimum width=46mm] (d2) at (5.3, 1.4) {D2: devices / features};
+  \node[datastore, minimum width=42mm] (d3) at (1.2, -5.8) {D3: notifications};
 
-% Data stores
-\node[datastore] (d1) at (0, 1)   {D1: SQLite (users, rooms)};
-\node[datastore] (d2) at (0, -1)  {D2: SQLite (devices, features)};
-\node[datastore] (d3) at (-3,-3)  {D3: SQLite (notifications)};
+  % User and authentication flows
+  \draw[connector]
+    (user.north east) to[out=32, in=205]
+    node[note, above left, pos=0.46, xshift=-4pt, yshift=4pt]{Credentials}
+    (auth.west);
 
-% User flows
-\draw[arr] (user) -- node[above, lbl]{Credentials} (p1);
-\draw[arr] (p1)   -- node[right, lbl]{JWT Token} (user);
-\draw[arr] (user) -- node[above, lbl]{Device Cmd} (p2);
-\draw[arr] (p3)   -- node[left,  lbl]{Alert Event} (user);
+  \draw[connector]
+    (auth.west) to[out=220, in=38]
+    node[note, below left, pos=0.72, xshift=-2pt, yshift=-2pt]{JWT token}
+    (user.north east);
 
-% Process → Datastore
-\draw[arr] (p1) -- node[left,  lbl]{R/W} (d1);
-\draw[arr] (p2) -- node[right, lbl]{R/W Feature} (d2);
-\draw[arr] (p3) -- node[left,  lbl]{Write Alert} (d3);
-\draw[arr] (d2) -- node[right, lbl]{Read State} (p4);
+  \draw[connector]
+    (user.east) -- ++(0.6,0)
+    |- ([xshift=-8pt,yshift=-10pt]d1.south west)
+    -- node[note, below, pos=0.42, yshift=-3pt]{Command}
+    ([xshift=10pt,yshift=-10pt]d1.south east)
+    to[out=8, in=212] (control.west);
 
-% Process → Process
-\draw[arr] (p2) -- node[above, lbl]{Control Req} (p4);
-\draw[arr] (p4) -- node[above, lbl]{State Update} (p3);
+  % Process and store interactions
+  \draw[connector]
+    (auth.south) -- node[note, right, xshift=8pt]{R/W} (d1.north);
 
-% Matter Bridge → Device
-\draw[arr] (p4)    -- node[above, lbl]{Cluster Cmd} (device);
-\draw[arr] (device) -- node[below, lbl]{Attr Report} (p4);
+  \draw[connector]
+    (control.south east) to[out=-105, in=118]
+    node[note, left, pos=0.52, xshift=-6pt, yshift=6pt]{R/W}
+    (d2.north west);
 
+  \draw[connector]
+    (bridge.south west) to[out=-142, in=22]
+    node[note, above left, pos=0.36, xshift=-2pt, yshift=4pt]{Read}
+    (d2.north east);
+
+  \draw[connector]
+    (control.east) -- node[note, above]{Control request} (bridge.west);
+
+  % Device interaction
+  \draw[connector]
+    (bridge.east) to[out=4, in=142]
+    node[note, above right, pos=0.5, xshift=6pt, yshift=4pt]{Cluster command}
+    (device.north west);
+
+  \draw[connector]
+    (device.west) to[out=198, in=-18]
+    node[note, below left, pos=0.5, xshift=-6pt, yshift=-4pt]{Attribute report}
+    (bridge.south east);
+
+  % Notification path
+  \draw[connector]
+    (d2.south) -- node[note, right, pos=0.42, xshift=8pt, yshift=2pt]{State update} (notify.north);
+
+  \draw[connector]
+    (notify.south) -- node[note, right]{Write} (d3.north);
+
+  \draw[connector]
+    (notify.west) to[out=180, in=-90]
+    node[note, left, pos=0.56]{Alert}
+    (user.south);
 \end{tikzpicture}

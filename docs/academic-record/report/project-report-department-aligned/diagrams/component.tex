@@ -1,49 +1,57 @@
 % ============================================================
 % diagrams/component.tex — Component Diagram
-% Three-component smart home system with interfaces
 % ============================================================
 
+\input{diagrams/theme.tex}
 
-\begin{tikzpicture}[
-  comp/.style={draw, rectangle, rounded corners=4pt, minimum width=4cm,
-               minimum height=1.2cm, align=center, font=\small\bfseries, fill=blue!15},
-  iface/.style={draw, circle, minimum size=0.5cm, fill=white, font=\scriptsize},
-  pkg/.style={draw, rectangle, dashed, rounded corners, inner sep=0.8cm},
-  arr/.style={->, >=Latex, thin},
-  label/.style={font=\scriptsize, align=center},
-  scale=0.9, transform shape
-]
+\begin{tikzpicture}[scale=0.84, transform shape]
+  \node[component box, text width=40mm] (dashboard) at (-5.6, 0.8)
+    {Dashboard\\React / Redux Toolkit / Vite};
+  \node[component child, minimum width=28mm] (redux) at (-6.9, -1.6) {Redux Store};
+  \node[component child, minimum width=30mm] (wsClient) at (-4.3, -1.6) {WebSocket Client};
 
-% ---- Components ----
-\node[comp] (dashboard) at (0, 0)     {dashboard\\{\footnotesize React / Redux Toolkit / Vite}};
-\node[comp] (server)    at (6, 0)     {hub-server\\{\footnotesize Node.js / Express / matter.js}};
-\node[comp] (firmware)  at (12, 0)    {esp-testing-harness\\{\footnotesize ESP32 / ESP-IDF / Matter SDK}};
+  \node[component box, text width=44mm] (server) at (0.0, 0.8)
+    {Hub Server\\Node.js / Express / matter.js};
+  \node[component child, minimum width=30mm] (rest) at (-1.8, -1.6) {REST Router};
+  \node[component child, minimum width=30mm] (wsGateway) at (1.8, -1.6) {WS Gateway};
+  \node[component child, minimum width=36mm] (matterCtrl) at (0.0, -4.0) {MatterController};
+  \node[component child, minimum width=30mm] (sqlite) at (0.0, -5.7) {SQLite};
 
-% ---- Sub-modules ----
-\node[comp, minimum width=3cm, fill=blue!8] (redux) at (-1.5, -2.5)  {Redux Store};
-\node[comp, minimum width=3cm, fill=blue!8] (ws_client) at (1.5, -2.5) {WebSocket Client};
+  \node[component box, text width=40mm] (firmware) at (5.6, 0.8)
+    {ESP32 Test Devices\\ESP-IDF / Matter SDK};
+  \node[component child, minimum width=28mm] (light) at (4.3, -1.6) {Dimmable Light};
+  \node[component child, minimum width=28mm] (fan) at (6.9, -1.6) {Fan Harness};
 
-\node[comp, minimum width=3cm, fill=blue!8] (rest)   at (4.5, -2.5)  {REST Router};
-\node[comp, minimum width=3cm, fill=blue!8] (ws_gw)  at (7.5, -2.5)  {WS Gateway};
-\node[comp, minimum width=3cm, fill=blue!8] (matter_ctrl) at (6, -4)  {MatterController};
-\node[comp, minimum width=3cm, fill=blue!8] (db)     at (6, -5.5)    {SQLite (better-sqlite3)};
+  \begin{scope}[on background layer]
+    \node[group box, fit=(dashboard)(redux)(wsClient),
+      label={[font=\sffamily\scriptsize\bfseries, yshift=2pt]above:Client Layer}] {};
+    \node[group box, fit=(server)(rest)(wsGateway)(matterCtrl)(sqlite),
+      label={[font=\sffamily\scriptsize\bfseries, yshift=2pt]above:Hub Layer}] {};
+    \node[group box, fit=(firmware)(light)(fan),
+      label={[font=\sffamily\scriptsize\bfseries, yshift=2pt]above:Device Layer}] {};
+  \end{scope}
 
-\node[comp, minimum width=3cm, fill=blue!8] (light_fw) at (11, -2.5) {dimmable\_light};
-\node[comp, minimum width=3cm, fill=blue!8] (fan_fw)   at (13, -2.5) {fan};
+  \coordinate (clientBusLeft) at ($(dashboard.north east)+(0.18,0.34)$);
+  \coordinate (clientBusRight) at ($(server.north west)+(-0.18,0.34)$);
+  \coordinate (matterBusLeft) at ($(server.north east)+(0.18,0.34)$);
+  \coordinate (matterBusRight) at ($(firmware.north west)+(-0.18,0.34)$);
 
-% ---- Interfaces / Connections ----
-\draw[arr] (dashboard) -- node[above, label]{REST API\\(HTTP :5002)} (server);
-\draw[arr] (server)    -- node[above, label]{Matter-over-IP\\(Wi-Fi)} (firmware);
+  \draw[connector] (dashboard.east) -| (clientBusLeft)
+    -- (clientBusRight) |- (server.west);
+  \node[note] at ($(clientBusLeft)!0.5!(clientBusRight)+(0,0.28)$) {REST API + WebSocket};
 
-\draw[arr, dashed] (dashboard) -- node[right, label]{WebSocket\\(:5002)} (server);
+  \draw[connector] (server.east) -| (matterBusLeft)
+    -- (matterBusRight) |- (firmware.west);
+  \node[note] at ($(matterBusLeft)!0.5!(matterBusRight)+(0,0.28)$) {Matter-over-IP (Wi-Fi)};
 
-\draw[arr] (dashboard) -- (redux);
-\draw[arr] (dashboard) -- (ws_client);
-\draw[arr] (server) -- (rest);
-\draw[arr] (server) -- (ws_gw);
-\draw[arr] (server) -- (matter_ctrl);
-\draw[arr] (matter_ctrl) -- (db);
-\draw[arr] (firmware) -- (light_fw);
-\draw[arr] (firmware) -- (fan_fw);
+  \draw[connector] (dashboard.south west) -- (redux.north);
+  \draw[connector] (dashboard.south east) -- (wsClient.north);
 
+  \draw[connector] (server.south west) -- (rest.north);
+  \draw[connector] (server.south east) -- (wsGateway.north);
+  \draw[connector] (server.south) -- ++(0,-0.6) -- (matterCtrl.north);
+  \draw[connector] (matterCtrl.south) -- (sqlite.north);
+
+  \draw[connector] (firmware.south west) -- (light.north);
+  \draw[connector] (firmware.south east) -- (fan.north);
 \end{tikzpicture}

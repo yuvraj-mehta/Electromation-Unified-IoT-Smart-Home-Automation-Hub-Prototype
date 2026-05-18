@@ -1,60 +1,57 @@
 % ============================================================
 % diagrams/activity.tex — Activity Diagram
-% User Authentication and Device Control Workflow
 % ============================================================
 
+\input{diagrams/theme.tex}
 
-\begin{tikzpicture}[
-  start/.style={draw, circle, fill=black, minimum size=0.5cm},
-  end/.style={draw, circle, fill=black, minimum size=0.5cm,
-              double, double distance=2pt},
-  action/.style={draw, rectangle, rounded corners, minimum width=4cm,
-                 minimum height=0.7cm, align=center, font=\small, fill=blue!10},
-  decision/.style={draw, diamond, aspect=2.5, minimum width=3cm,
-                   minimum height=0.8cm, align=center, font=\small, fill=yellow!20},
-  arr/.style={->, >=Latex, thin},
-  scale=0.85, transform shape,
-  node distance=0.9cm
-]
+\begin{tikzpicture}[scale=0.82, transform shape, node distance=6.2mm and 15mm]
+  \node[flow term] (start) {};
+  \node[flow step, minimum width=56mm] (open) [below=of start] {Open dashboard URL};
+  \node[flow decision] (logged) [below=of open] {Session active?};
 
-\node[start]    (s)   {};
-\node[action]   (open) [below=of s] {Open Dashboard URL};
-\node[decision] (logd) [below=of open] {Logged in?};
+  \node[flow small] (login) [below=of logged]
+    {Enter email and password};
+  \node[flow small] (auth) [below=of login]
+    {Send \texttt{POST /auth/login}};
+  \node[flow decision] (valid) [below=of auth] {Credentials valid?};
+  \node[flow small, fill=diagramRose] (error) [left=28mm of valid]
+    {Show error message};
+  \node[flow small, fill=diagramMint] (token) [below=of valid]
+    {Store JWT in Redux};
 
-\node[action]   (login)  [below left=1cm and 1.5cm of logd] {Enter Email + Password};
-\node[action]   (auth)   [below=of login]  {POST /auth/login};
-\node[decision] (authdec)[below=of auth]   {Credentials valid?};
-\node[action]   (err)    [left=2cm of authdec] {Show error message};
-\node[action]   (token)  [below=of authdec] {Store JWT in Redux};
+  \node[flow step, minimum width=56mm, fill=diagramMint] (dash) [below=of token]
+    {Load dashboard};
+  \node[flow step, minimum width=56mm] (select) [below=of dash] {Select device};
+  \node[flow step, minimum width=56mm] (interact) [below=of select]
+    {Interact through toggle, dial, or color control};
+  \node[flow step, minimum width=56mm] (optimistic) [below=of interact]
+    {Optimistic UI update};
+  \node[flow step, minimum width=56mm] (patch) [below=of optimistic]
+    {Send \texttt{POST /devices/:id/features/:featureId}};
+  \node[flow step, minimum width=56mm, fill=diagramMint] (matter) [below=of patch]
+    {MatterController sends the cluster command};
+  \node[flow step, minimum width=56mm] (ws) [below=of matter]
+    {WebSocket broadcasts the resulting state change};
+  \node[flow step, minimum width=56mm, fill=diagramMint] (refresh) [below=of ws]
+    {Redux store updated and UI confirmed};
+  \node[flow end] (end) [below=of refresh] {};
 
-\node[action]   (dash)   [below=1cm of logd] {Load Dashboard};
-\node[action]   (seldev) [below=of dash]   {Select Device};
-\node[action]   (interact) [below=of seldev]{Interact (toggle/dial/color)};
-\node[action]   (optim)  [below=of interact]{Optimistic UI update};
-\node[action]   (patch)  [below=of optim]  {POST /devices/:id/features/:featureId};
-\node[action]   (matter) [below=of patch]  {MatterController sends cluster command};
-\node[action]   (ws)     [below=of matter] {WebSocket broadcasts state change};
-\node[action]   (refresh)[below=of ws]     {Redux store updated; UI confirmed};
-\node[end]      (e)      [below=of refresh]{};
-
-% Flow
-\draw[arr] (s) -- (open);
-\draw[arr] (open) -- (logd);
-\draw[arr] (logd) -- node[right, font=\scriptsize]{Yes} (dash);
-\draw[arr] (logd) -| node[above, font=\scriptsize]{No} (login);
-\draw[arr] (login) -- (auth);
-\draw[arr] (auth) -- (authdec);
-\draw[arr] (authdec) -- node[right, font=\scriptsize]{Yes} (token);
-\draw[arr] (authdec) -- node[above, font=\scriptsize]{No} (err);
-\draw[arr] (err) |- (login);
-\draw[arr] (token) |- (dash);
-\draw[arr] (dash) -- (seldev);
-\draw[arr] (seldev) -- (interact);
-\draw[arr] (interact) -- (optim);
-\draw[arr] (optim) -- (patch);
-\draw[arr] (patch) -- (matter);
-\draw[arr] (matter) -- (ws);
-\draw[arr] (ws) -- (refresh);
-\draw[arr] (refresh) -- (e);
-
+  \draw[connector] (start) -- (open);
+  \draw[connector] (open) -- (logged);
+  \draw[connector] (logged) -- node[note, right]{No} (login);
+  \draw[connector] (login) -- (auth);
+  \draw[connector] (auth) -- (valid);
+  \draw[connector] (valid.west) -- node[note, above]{No} (error.east);
+  \draw[connector] (error.north) |- (login.west);
+  \draw[connector] (valid) -- node[note, right]{Yes} (token);
+  \draw[connector] (logged.east) -- ++(15mm,0) |- node[note, near start, above]{Yes} (dash.east);
+  \draw[connector] (token) -- (dash);
+  \draw[connector] (dash) -- (select);
+  \draw[connector] (select) -- (interact);
+  \draw[connector] (interact) -- (optimistic);
+  \draw[connector] (optimistic) -- (patch);
+  \draw[connector] (patch) -- (matter);
+  \draw[connector] (matter) -- (ws);
+  \draw[connector] (ws) -- (refresh);
+  \draw[connector] (refresh) -- (end);
 \end{tikzpicture}
