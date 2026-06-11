@@ -34,7 +34,7 @@ electromation-server/
 │   │   ├── room.service.js
 │   │   └── notification.service.js
 │   ├── matter/
-│   │   └── matterController.js ← ⚡ YUVRAJ ONLY — Matter SDK wrapper (do not edit)
+│   │   └── matter/             ← ⚡ YUVRAJ ONLY — Matter SDK modules (do not edit)
 │   ├── websocket/
 │   │   └── gateway.js          ← WebSocket server + sendToUser() function
 │   └── utils/                  ← Small helper utilities
@@ -137,13 +137,13 @@ The `auth.middleware.js` file verifies this on every protected route.
 
 ## The Matter Layer (Yuvraj's Domain)
 
-> ⚡ **You do not need to touch `matter/matterController.js`.** Yuvraj owns it.
+> ⚡ **You do not need to touch `matter/modules/*`.** Yuvraj owns it.
 > See [`../yuvraj-matter-firmware/matter-controller.md`](../yuvraj-matter-firmware/matter-controller.md) for internals.
 
 **What you need to know as the server owner:**
 
-- `device.service.js` calls functions like `setPower()`, `setMatterBrightness()` etc. — these are imported from `matterController.js`. The calls are already wired. Do not remove them.
-- The `readiness.middleware.js` checks a `matterReady` flag exported by `matterController.js`. While it is `false` (first ~8 seconds of boot), all `/devices` and `/matter` routes return `503`. This is correct behaviour — do not bypass it.
+- `device.service.js` calls functions like `setMatterPower()`, `setMatterBrightness()` etc. — these are imported from `src/matter/index.js`. The calls are already wired. Do not remove them.
+- The `readiness.middleware.js` checks a Matter readiness flag exported by `src/matter/index.js`. While it is `false` (first ~8 seconds of boot), all `/devices` and `/matter` routes return `503`. This is correct behaviour — do not bypass it.
 - If a device endpoint returns `503` during local testing, simply wait 10 seconds and retry.
 
 ---

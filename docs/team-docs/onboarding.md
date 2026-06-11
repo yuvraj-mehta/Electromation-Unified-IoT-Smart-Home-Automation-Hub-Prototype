@@ -41,7 +41,7 @@ Add the new cluster mapping in `electromation-server/src/db/schema.js`. Ensure y
 
 ### Step B: Wiring the Logic
 1. **Service**: Add a handler in `device.service.js` to process the incoming UI command.
-2. **Controller**: Map the internal command to the Matter bridge in `matterController.js`.
+2. **Controller**: Map the internal command to the Matter bridge in `src/matter/modules/*`.
 3. **Redux**: Update the dashboard `deviceApiSlice.ts` to include the new feature type.
 
 ---

@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import type { AppDispatch, RootState } from './store/store';
 import { wsClient } from './api/websocket';
-import { wsUpdateDevice, wsUpdateFeature, setWsConnected, fetchDevices } from './store/deviceApiSlice';
+import { wsUpdateDevice, wsUpdateFeature, setWsConnected, fetchDevices, removeDevice } from './store/deviceApiSlice';
 import { addNotification } from './store/notificationSlice';
 import { fetchRooms } from './store/roomSlice';
 import { fetchSchedules, scheduleFired } from './store/automationSlice';
@@ -81,6 +81,8 @@ export default function App() {
           value: event.value, 
           last_updated: event.last_updated 
         }));
+      } else if (event.type === 'DEVICE_DELETED' && event.deviceId) {
+        dispatch(removeDevice(event.deviceId));
       } else if (event.type === 'NEW_NOTIFICATION' && event.notification) {
         dispatch(addNotification(event.notification));
       } else if (event.type === 'SCHEDULE_FIRED' && event.scheduleId && event.last_fired_at) {

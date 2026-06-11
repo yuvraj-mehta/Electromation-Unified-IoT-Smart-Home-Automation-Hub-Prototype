@@ -13,8 +13,7 @@
    - `cd electromation-server && npm install`
 2. Install dashboard dependencies:
    - `cd ../electromation-dashboard && npm install`
-3. Install portal dependencies:
-   - `cd ../electromation-portal && npm install`
+The current checkout has two runnable Node apps: `electromation-server` and `electromation-dashboard`.
 
 ## Environment Configuration
 
@@ -29,9 +28,11 @@ Critical variables:
 - `JWT_REFRESH_EXPIRES_IN`
 - `SQLITE_PATH`
 - `UPLOADS_DIR`
-- `MATTER_STORAGE_PATH`
 - `WIFI_SSID`
 - `WIFI_PASSWORD`
+- `HUB_TIME_ZONE`
+- `HUB_LATITUDE`
+- `HUB_LONGITUDE`
 
 Suggested local baseline:
 
@@ -44,9 +45,11 @@ JWT_REFRESH_EXPIRES_IN=365d
 CORS_ORIGINS=http://localhost:5173,http://localhost:5174
 SQLITE_PATH=./data/electromation.db
 UPLOADS_DIR=./uploads
-MATTER_STORAGE_PATH=./data/matter
 WIFI_SSID=
 WIFI_PASSWORD=
+HUB_TIME_ZONE=Asia/Kolkata
+HUB_LATITUDE=19.076
+HUB_LONGITUDE=72.8777
 ```
 
 ## Running the Stack
@@ -55,14 +58,10 @@ WIFI_PASSWORD=
    - `cd electromation-server && npm run dev`
 2. Start dashboard:
    - `cd ../electromation-dashboard && npm run dev`
-3. Start portal:
-   - `cd ../electromation-portal && npm run dev`
-
 Default local ports:
 
 - API: `5002`
 - Dashboard: `5173`
-- Portal: `5174`
 
 Startup expectation:
 
@@ -74,7 +73,6 @@ Startup expectation:
 
 - API health: `GET /api/v1/ping`
 - Dashboard loads and authenticates
-- Portal sidebar loads documentation sections and renders markdown
 
 Optional smoke checks:
 

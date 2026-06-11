@@ -21,7 +21,8 @@ import type { AppDispatch, RootState } from "../store/store";
 import { setFeatureValue } from "../store/deviceApiSlice";
 import type { Device } from "../api/types";
 import { getFeature, isPowerOn } from "../api/types";
-import { useState } from "react";
+import { userApi } from "../api/user.api";
+import { useEffect, useState } from "react";
 
 const typeIconMap: Record<string, React.ElementType> = {
   light: Lightbulb,
@@ -54,6 +55,33 @@ export default function Home() {
     targetRoom || rooms[0]?.name || "",
   );
   const [searchQuery, setSearchQuery] = useState("");
+  const profilePictureKey = user?.profile_picture ?? null;
+  const [profilePicture, setProfilePicture] = useState<{ key: string; url: string | null } | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    let objectUrl: string | null = null;
+
+    if (!profilePictureKey) return undefined;
+
+    userApi.getPictureObjectUrl()
+      .then((url) => {
+        if (!active) {
+          if (url) URL.revokeObjectURL(url);
+          return;
+        }
+        objectUrl = url;
+        setProfilePicture({ key: profilePictureKey, url });
+      })
+      .catch(() => {
+        if (active) setProfilePicture({ key: profilePictureKey, url: null });
+      });
+
+    return () => {
+      active = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [profilePictureKey]);
 
   // Update active tab when rooms load
   const currentTab = activeTab || rooms[0]?.name || "";
@@ -96,6 +124,7 @@ export default function Home() {
     ? (user.firstname[0] + (user.lastname?.[0] ?? "")).toUpperCase()
     : "?";
   const displayName = user ? user.firstname : "there";
+  const profilePictureUrl = profilePicture?.key === profilePictureKey ? profilePicture.url : null;
 
   return (
     <div className="flex flex-col min-h-screen animate-in fade-in duration-300 pb-32 md:pb-8">
@@ -126,9 +155,9 @@ export default function Home() {
               whileTap={{ scale: 0.95 }}
               className="w-12 h-12 bg-white rounded-full overflow-hidden border-2 border-white/20 relative cursor-pointer"
             >
-              {user?.profile_picture ? (
+              {profilePictureUrl ? (
                 <img
-                  src={`http://localhost:5002/uploads/${user.profile_picture}`}
+                  src={profilePictureUrl}
                   alt="Profile"
                   className="w-full h-full object-cover"
                 />

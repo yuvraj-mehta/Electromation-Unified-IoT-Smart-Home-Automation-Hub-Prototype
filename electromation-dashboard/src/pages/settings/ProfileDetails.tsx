@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Camera, Loader2, Check } from 'lucide-react';
 import type { AppDispatch, RootState } from '../../store/store';
@@ -17,13 +17,40 @@ export default function ProfileDetails() {
   const [avatarTs,     setAvatarTs]     = useState(Date.now());      // cache-buster
   const [uploading,    setUploading]    = useState(false);
   const [uploadError,  setUploadError]  = useState<string | null>(null);
+  const pictureKey = user?.profile_picture ? `${user.profile_picture}:${avatarTs}` : null;
+  const [picture,      setPicture]      = useState<{ key: string; url: string | null } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-
-  const pictureUrl = userApi.getPictureUrl();
 
   const initials = user
     ? (user.firstname[0] + (user.lastname?.[0] ?? '')).toUpperCase()
     : '?';
+
+  useEffect(() => {
+    let active = true;
+    let objectUrl: string | null = null;
+
+    if (!pictureKey) return undefined;
+
+    userApi.getPictureObjectUrl()
+      .then((url) => {
+        if (!active) {
+          if (url) URL.revokeObjectURL(url);
+          return;
+        }
+        objectUrl = url;
+        setPicture({ key: pictureKey, url });
+      })
+      .catch(() => {
+        if (active) setPicture({ key: pictureKey, url: null });
+      });
+
+    return () => {
+      active = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [pictureKey]);
+
+  const pictureUrl = picture?.key === pictureKey ? picture.url : null;
 
   /* ── Save profile ─────────────────────────────────────────────────────── */
   const handleSave = async () => {
@@ -47,8 +74,8 @@ export default function ProfileDetails() {
       // Update Redux user so avatar shows everywhere immediately
       if (user) dispatch(setUser({ ...user, profile_picture: res.profile_picture }));
       setAvatarTs(Date.now());
-    } catch (err: any) {
-      setUploadError(err.message ?? 'Upload failed');
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : 'Upload failed');
     } finally {
       setUploading(false);
       if (fileRef.current) fileRef.current.value = '';
@@ -70,7 +97,7 @@ export default function ProfileDetails() {
           <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-blue-100 bg-[#93c5fd] flex items-center justify-center">
             {pictureUrl ? (
               <img
-                src={`${pictureUrl}&t=${avatarTs}`}
+                src={pictureUrl}
                 alt={user?.firstname ?? ''}
                 className="w-full h-full object-cover"
                 onError={e => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}

@@ -10,7 +10,7 @@ Files:
 
 - `electromation-server/src/server.js`
 - `electromation-server/src/config/db.js`
-- `electromation-server/src/matter/matterController.js`
+- `electromation-server/src/matter/modules/*`
 
 Checklist:
 
@@ -74,7 +74,7 @@ Symptoms:
 
 Checks:
 
-1. Confirm `MATTER_STORAGE_PATH` and credentials.
+1. Confirm `matter_storage` rows exist in SQLite and commissioning credentials are valid.
 2. Inspect node connect retries and endpoint probe logs.
 3. Verify endpoint `> 0` has supported clusters.
 4. Validate cluster-to-feature mapping in DB.

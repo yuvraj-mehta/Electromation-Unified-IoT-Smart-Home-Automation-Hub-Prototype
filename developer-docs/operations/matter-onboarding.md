@@ -51,16 +51,16 @@ In the Electromation codebase, we map these concepts to a **Trait Model**:
 
 ---
 
-# 02: Hub Architecture — Inside `matterController.js`
+# 02: Hub Architecture — Inside the Matter Modules
 
-The Electromation Hub uses the **Matter.js** (Project CHIP) library to provide an embedded Matter stack. All heavy lifting happens in `electromation-server/src/matter/matterController.js`.
+The Electromation Hub uses the **Matter.js** (Project CHIP) library to provide an embedded Matter stack. Current runtime logic is split across `electromation-server/src/matter/modules/*` and re-exported from `src/matter/index.js`.
 
 ## 1. The Lifecycle
 
 ### Initialization (`initMatter`)
 When the server starts:
 1. It loads necessary Matter modules (Lazy loading to save memory).
-2. It sets up a **StorageService** in `./data/matter` to persist fabric information (so devices stay paired after a restart).
+2. It sets up a **StorageService** backed by SQLite `matter_storage` to persist fabric information (so devices stay paired after a restart).
 3. It starts a `CommissioningController`.
 4. It calls `handleNode()` for every device that was previously paired.
 
@@ -225,25 +225,25 @@ If a device isn't responding or showing up correctly:
 2. **Inspect the DB**: Open the SQLite database and check the `devices` and `device_features` tables. 
     - Is the `matter_node_id` correct?
     - Does the feature have the right `endpoint_id`?
-3. **Use the "Discovery Retry" Loop**: If a device is partially missing features, it might be an ESP32 timing issue. You can increase the retry count in `matterController.js` (look for `for (let i = 0; i < 10; i++)`).
+3. **Use the "Discovery Retry" Loop**: If a device is partially missing features, it might be an ESP32 timing issue. You can tune the retry loop in `src/matter/modules/commissioning.js`.
 
 ## 2. Adding a New Cluster (e.g., Temperature Sensor)
 To support a new Matter cluster:
 1. **Identify the Cluster**: Find its ID in the Matter Spec (e.g., `TemperatureMeasurement` is `0x402`).
-2. **Load the Module**: Update `loadMatterModules()` in `matterController.js` to include the cluster.
+2. **Load the Module**: Update `loadMatterModules()` in `src/matter/modules/loader.js` to include the cluster.
 3. **Add a Listener**: In `listenToStateChange()`, add a listener for the new attribute (e.g., `MeasuredValue`).
 4. **Sync state**: Update `syncInitialState()` to fetch the value on startup.
-5. **Update DB/Templates**: Ensure the backend's `deviceFeatureTemplates.js` knows about this type so it can provision the device correctly during pairing.
+5. **Update Cluster Mapping**: Ensure `CLUSTER_FEATURE_MAP` in `device.service.js` knows about this type so it can provision the device correctly during pairing.
 
 ## 3. Dealing with "Ghost Features"
 If a device shows a control it doesn't have (e.g., a "Color" picker on a white-only light):
 - Matter devices often report **supported features** inside a cluster. 
-- In `matterController.js`, check `color.supportedFeatures`. We use this to decide whether to listen for Hue/Saturation vs. Color Temperature.
+- In `src/matter/modules/listeners.js`, check `color.supportedFeatures`. We use this to decide whether to listen for Hue/Saturation vs. Color Temperature.
 
 ## 4. Resetting the Stack
 If the Matter data becomes corrupted:
 1. Stop the server.
-2. Delete the contents of `./data/matter/`. 
+2. Inspect or clear the relevant SQLite `matter_storage` rows only when you intentionally want to force recommissioning.
 3. **Caution**: This will require you to re-pair ALL devices.
 
 ---
@@ -437,4 +437,3 @@ The firmware is **Decoupled**.
 
 
 ---
-

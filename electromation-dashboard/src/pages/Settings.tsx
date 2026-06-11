@@ -1,11 +1,12 @@
 import { User, Cloud, CreditCard, Activity, Bell, LogOut } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { logoutThunk } from '../store/authSlice';
 import type { AppDispatch, RootState } from '../store/store';
 import PageHeader from '../components/PageHeader';
-import { API_BASE, tokenStore } from '../api/client';
 import { isPowerOn } from '../api/types';
+import { userApi } from '../api/user.api';
 
 const settingsOptions = [
   { id: 'account',       icon: User,       title: 'Account & Profile',    subtitle: 'Manage your profile settings',  iconBg: 'bg-blue-100',    iconColor: 'text-blue-500' },
@@ -23,14 +24,39 @@ export default function Settings() {
   const runningCount = devices.filter(d => isPowerOn(d)).length;
 
   const initials   = user ? (user.firstname[0] + (user.lastname?.[0] ?? '')).toUpperCase() : '?';
-  const pictureUrl = tokenStore.getAccess()
-    ? `${API_BASE}/me/picture?token=${tokenStore.getAccess()}`
-    : null;
+  const pictureKey = user?.profile_picture ?? null;
+  const [picture, setPicture] = useState<{ key: string; url: string | null } | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    let objectUrl: string | null = null;
+
+    if (!pictureKey) return undefined;
+
+    userApi.getPictureObjectUrl()
+      .then((url) => {
+        if (!active) {
+          if (url) URL.revokeObjectURL(url);
+          return;
+        }
+        objectUrl = url;
+        setPicture({ key: pictureKey, url });
+      })
+      .catch(() => {
+        if (active) setPicture({ key: pictureKey, url: null });
+      });
+
+    return () => {
+      active = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [pictureKey]);
 
   const handleLogout = () =>
     dispatch(logoutThunk()).then(() => navigate('/login'));
 
-  const AvatarRight = () => (
+  const pictureUrl = picture?.key === pictureKey ? picture.url : null;
+  const avatarRight = (
     <div className="relative">
       <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-white/30 bg-[#93c5fd] flex items-center justify-center">
         {pictureUrl ? (
@@ -46,7 +72,7 @@ export default function Settings() {
 
   return (
     <div className="min-h-screen bg-[#EEF0F8] flex flex-col pb-32 md:pb-10">
-      <PageHeader title="Settings" right={<AvatarRight />}>
+      <PageHeader title="Settings" right={avatarRight}>
         {/* Running device count strip */}
         <div className="flex items-center gap-1.5 mt-1">
           <span className="w-2 h-2 rounded-full bg-green-400 inline-block" />

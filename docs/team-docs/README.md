@@ -7,7 +7,7 @@
 
 | Person | Roll No. | Owns | Folder to Read |
 |:-------|:---------|:-----|:---------------|
-| **Yuvraj Mehta** | 2306123 | ESP32 Firmware · Matter SDK · Device Commissioning · `matterController.js` | `shared/` → `yuvraj-matter-firmware/` |
+| **Yuvraj Mehta** | 2306123 | ESP32 Firmware · Matter SDK · Device Commissioning · `src/matter/modules/*` | `shared/` → `yuvraj-matter-firmware/` |
 | **Priya Kumari** | 2306142 | React Dashboard · Redux · WebSocket Client · UI Components | `shared/` → `priya-dashboard/` |
 | **Sachin Singh** | 2306114 | Node.js Server · REST API · SQLite · WebSocket Gateway | `shared/` → `sachin-server/` |
 
@@ -34,7 +34,7 @@ team-docs/
 │
 └── yuvraj-matter-firmware/        ← ⚡ Yuvraj's domain (others don't need to touch this)
     ├── firmware-guide.md          ← ESP-IDF setup, build/flash, commissioning ESP32
-    └── matter-controller.md      ← matterController.js deep dive — Matter SDK internals
+    └── matter-controller.md      ← Matter modules deep dive — SDK internals
 ```
 
 ---
@@ -57,7 +57,7 @@ team-docs/
 ### Yuvraj — Matter + Firmware
 1. [`shared/project-overview.md`](./shared/project-overview.md) — overview
 2. [`yuvraj-matter-firmware/firmware-guide.md`](./yuvraj-matter-firmware/firmware-guide.md) — ESP-IDF + build + flash
-3. [`yuvraj-matter-firmware/matter-controller.md`](./yuvraj-matter-firmware/matter-controller.md) — matterController.js internals
+3. [`yuvraj-matter-firmware/matter-controller.md`](./yuvraj-matter-firmware/matter-controller.md) — Matter module internals
 
 ---
 

@@ -91,7 +91,7 @@ sequenceDiagram
 The Hub implements a **Parallel Boot Sequence** ensuring max availability bypassing SDK limits:
 
 1. **Phase A (Immediate Start)**: SQLite mounts explicitly. REST routing layers load on Port 5002 dynamically injecting global `readiness` rejections (`503 Service Unavailable` handling). WebSocket routing logic executes securely on standard payload configurations.
-2. **Phase B (Background Hardware Bind)**: The core Matter Node stack initializes slowly probing known endpoints asynchronously in `matterController.js`.
+2. **Phase B (Background Hardware Bind)**: The core Matter Node stack initializes slowly, probing known endpoints asynchronously through `src/matter/modules/*`.
 3. **Phase C (Resolution)**: Once Matter fully aligns endpoints, the wait-locks attached globally via middle-ware are dropped allowing interactions smoothly without crashing UIs.
 
 ### Frontend Entry Lifecycle (`src/main.tsx`)

@@ -1,9 +1,10 @@
 import { Outlet } from 'react-router-dom';
+import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import type { RootState } from '../../store/store';
 import PageHeader from '../../components/PageHeader';
 import { isPowerOn } from '../../api/types';
-import { API_BASE, tokenStore } from '../../api/client';
+import { userApi } from '../../api/user.api';
 
 export default function ProfileLayout() {
   const user    = useSelector((s: RootState) => s.auth.user);
@@ -12,11 +13,36 @@ export default function ProfileLayout() {
 
   const firstName   = user?.firstname ?? 'there';
   const initials    = user ? (user.firstname[0] + (user.lastname?.[0] ?? '')).toUpperCase() : '?';
-  const pictureUrl  = tokenStore.getAccess()
-    ? `${API_BASE}/me/picture?token=${tokenStore.getAccess()}`
-    : null;
+  const pictureKey = user?.profile_picture ?? null;
+  const [picture, setPicture] = useState<{ key: string; url: string | null } | null>(null);
 
-  const AvatarRight = () => (
+  useEffect(() => {
+    let active = true;
+    let objectUrl: string | null = null;
+
+    if (!pictureKey) return undefined;
+
+    userApi.getPictureObjectUrl()
+      .then((url) => {
+        if (!active) {
+          if (url) URL.revokeObjectURL(url);
+          return;
+        }
+        objectUrl = url;
+        setPicture({ key: pictureKey, url });
+      })
+      .catch(() => {
+        if (active) setPicture({ key: pictureKey, url: null });
+      });
+
+    return () => {
+      active = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [pictureKey]);
+
+  const pictureUrl = picture?.key === pictureKey ? picture.url : null;
+  const avatarRight = (
     <div className="relative">
       <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-white/40 shadow-lg bg-[#93c5fd] flex items-center justify-center">
         {pictureUrl ? (
@@ -32,7 +58,7 @@ export default function ProfileLayout() {
 
   return (
     <div className="min-h-screen bg-[#EEF0F8] flex flex-col pb-32 md:pb-10">
-      <PageHeader title="Profile" right={<AvatarRight />}>
+      <PageHeader title="Profile" right={avatarRight}>
         {/* Greeting strip inside the blue header */}
         <div className="flex items-center justify-between mt-1">
           <div>

@@ -49,7 +49,7 @@ export interface Room {
 
 // ─── Devices ───────────────────────────────────────────────────────────────
 
-export type FeatureType = 'power' | 'brightness' | 'color' | 'speed' | 'position' | 'locked' | 'temperature' | 'humidity' | 'motion' | 'level' | 'color_temperature';
+export type FeatureType = 'power' | 'brightness' | 'color' | 'speed' | 'position' | 'lock' | 'locked' | 'contact' | 'temperature' | 'humidity' | 'motion' | 'level' | 'color_temperature';
 
 export interface DeviceFeature {
   id: string;
@@ -64,6 +64,7 @@ export interface DeviceFeature {
   read_only: number;
   current_value: string | null;
   matter_cluster: string | null;
+  endpoint_id: number;
   last_updated: string | null;
 }
 

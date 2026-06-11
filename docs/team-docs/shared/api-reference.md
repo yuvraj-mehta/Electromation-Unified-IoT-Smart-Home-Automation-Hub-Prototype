@@ -190,7 +190,7 @@ Remove a device from the hub (decommissions it).
 
 ## Matter (`/matter`) 🔒 ⚡ Yuvraj's Domain
 
-> The implementation of these endpoints lives in `matter.routes.js` → `matterController.js`.
+> The implementation of these endpoints lives in `matter.routes.js` → `src/matter/index.js` → `src/matter/modules/*`.
 > Sachin: routes are already wired. Priya: call these from the dashboard's `AddDevice.tsx`.
 > For deep implementation details see [`../yuvraj-matter-firmware/matter-controller.md`](../yuvraj-matter-firmware/matter-controller.md).
 

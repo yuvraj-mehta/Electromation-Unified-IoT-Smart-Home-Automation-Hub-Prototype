@@ -1,5 +1,5 @@
 # Matter Controller — Deep Dive
-## `electromation-server/src/matter/matterController.js`
+## `electromation-server/src/matter/modules/*`
 
 > **Owner: Yuvraj** — This file is the heart of the Matter SDK integration.
 > Priya and Sachin do not need to modify this file.
@@ -8,8 +8,8 @@
 
 ## What This File Does
 
-`matterController.js` is the single wrapper around the `matter.js` SDK.
-Everything Matter-related in the server flows through this one file:
+The current Matter runtime is split into focused modules and re-exported through `src/matter/index.js`.
+Everything Matter-related in the server flows through these modules:
 - Starting and stopping the Matter stack
 - Commissioning (pairing) new ESP32 devices over BLE
 - Sending cluster commands to commissioned devices (power, brightness, color, speed)
@@ -26,7 +26,7 @@ server.js calls: initMatter()    ← runs in background, non-blocking
 matterController.initMatter()
      │
      ├─ Creates MatterServer instance (matter.js)
-     ├─ Sets storage path (from env: MATTER_STORAGE_PATH)
+     ├─ Sets SQLite-backed Matter storage (`matter_storage`)
      ├─ Registers cluster command handlers (OnOff, LevelControl, ColorControl, FanControl)
      ├─ Loads previously commissioned nodes from persistent storage
      ├─ Sets up attribute change listeners for all known nodes
@@ -43,7 +43,7 @@ matterController.initMatter()
 ### `initMatter()` — async
 Starts the Matter SDK. Called once on boot. Sets the global `matterReady` flag.
 ```javascript
-import { initMatter } from './matter/matterController.js';
+import { initMatter } from './matter/index.js';
 await initMatter();  // called in server.js — do NOT await it (runs in background)
 ```
 
@@ -131,7 +131,7 @@ This is what makes the dashboard update in real-time even when a device is contr
 ## The `matterReady` Flag
 
 ```javascript
-// Exported from matterController.js — used by readiness.middleware.js
+// Exported from src/matter/index.js — used by readiness.middleware.js
 export let matterReady = false;
 ```
 
@@ -145,10 +145,10 @@ HTTP 503 Service Unavailable
 
 ## Matter Node Storage
 
-Commissioned node credentials are persisted to disk by the `matter.js` SDK itself (NOT in SQLite). The storage location is set via `MATTER_STORAGE_PATH` env variable.
+Commissioned node credentials and fabric state are persisted through the Matter SDK storage adapter into SQLite `matter_storage`.
 
 - SQLite stores: device metadata (name, room, features, current values)
-- matter.js storage: cryptographic credentials, fabric membership, node operational keys
+- `matter_storage`: cryptographic credentials, fabric membership, node operational keys
 
 Both must be present for a commissioned device to work. If you delete either, you'll need to recommission.
 
@@ -160,7 +160,7 @@ Both must be present for a commissioned device to work. If you delete either, yo
 
 1. **Flash new firmware** to the ESP32 with the new cluster(s)
 2. **Commission** the device using `/api/v1/matter/commission`
-3. **In `matterController.js`:** add a new handler for the new cluster
+3. **In `src/matter/modules/commands.js`:** add a new handler for the new cluster
    ```javascript
    case 'DoorLock':
      await commissionedNode.getClusterClient(DoorLock)
@@ -169,7 +169,7 @@ Both must be present for a commissioned device to work. If you delete either, yo
    ```
 4. **In `device.service.js`:** add a new `case` for the new feature `type`
    ```javascript
-   case 'locked':
+   case 'lock':
      await MatterController.setDoorLock(nodeId, value === 'LOCKED');
      break;
    ```
@@ -184,5 +184,5 @@ Both must be present for a commissioned device to work. If you delete either, yo
 | `Matter: BLE scan timeout` | ESP32 not powered or already commissioned | Power cycle ESP32; erase flash if needed |
 | `Matter: PASE failed` | Wrong pairing code | Check `menuconfig` → verify `CHIP_DEVICE_CONFIG_USE_TEST_SETUP_PIN_CODE` |
 | Device shows offline after server restart | Normal — matter.js reconnects | Wait 10–15 seconds |
-| Matter init fails on boot | Port conflict or corrupt storage | Delete matter storage dir and restart |
+| Matter init fails on boot | Port conflict or corrupt storage | Inspect or clear relevant `matter_storage` rows, then recommission if needed |
 | `Cannot read property of undefined` in listener | Cluster not supported by this device type | Only register listeners for clusters present on the device |

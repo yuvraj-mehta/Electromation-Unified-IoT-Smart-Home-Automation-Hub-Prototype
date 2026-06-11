@@ -73,13 +73,13 @@ This document provides a high-fidelity breakdown of the development phases requi
 
 ## Phase 5: Settings & Notification System
 
-**Goal**: Finalize the core application settings menu and persistent alerting system, explicitly excluding external cloud services.
+**Goal**: Finalize the core application settings menu and persistent alerting system for the local-first hub.
 **Status**: ⬜ Not Started
 
 ### ⚙️ 5.1 Local Application Settings
 
 - **Implementation**: Complete all device, profile, and system settings pages (`Settings.tsx`, `profile/*`).
-- **Exclusions**: Cloud syncing and Subscription UI elements are explicitly skipped/disabled for this local-first version.
+- **Scope**: Complete local account/profile/device/system settings. External backup, migration, and subscription flows are separate future work and should not be started until the local data model is stable.
 
 ### 🔔 5.2 Notification Engine Completion
 

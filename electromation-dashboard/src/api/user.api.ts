@@ -18,10 +18,19 @@ export const userApi = {
   changePassword: (data: { current_password: string; new_password: string }) =>
     api.patch<{ success: boolean }>('/me/password', data),
 
-  /** Get profile picture URL (direct static URL, uses Bearer token) */
-  getPictureUrl: () => {
+  /** Get profile picture as an authenticated object URL. Caller should revoke it. */
+  getPictureObjectUrl: async () => {
     const token = tokenStore.getAccess();
-    return token ? `${API_BASE}/me/picture?token=${token}` : null;
+    if (!token) return null;
+    const res = await fetch(`${API_BASE}/me/picture`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (res.status === 404) return null;
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      throw new Error(body.message ?? 'Failed to load profile picture');
+    }
+    return URL.createObjectURL(await res.blob());
   },
 
   /** Upload a new profile picture (multipart/form-data, field: "picture") */

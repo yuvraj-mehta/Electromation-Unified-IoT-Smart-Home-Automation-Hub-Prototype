@@ -7,7 +7,7 @@ The backend service entrypoint is `electromation-server/src/server.js`.
 Startup sequence:
 
 1. Load environment variables (`dotenv/config`).
-2. Initialize SQLite and DuckDB connectors.
+2. Initialize SQLite connectors for operational data and sensor logs.
 3. Register middleware (`cors`, `express.json`, `morgan`, static uploads).
 4. Mount REST routes under `/api/v1/*`.
 5. Attach error middleware.
@@ -101,7 +101,7 @@ Typed errors live in `electromation-server/src/utils/errors.js`.
 
 ## Matter Runtime Notes
 
-From `matterController.js`:
+From `src/matter/modules/*`:
 
 - Matter modules are lazy-loaded via `moduleLoadPromise`.
 - Commissioning controller restores existing nodes on boot.

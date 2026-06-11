@@ -88,9 +88,9 @@ This document traces exactly what happens at every step when you interact with a
    └─ esp_matter reports AttributeChanged event back to SDK
 
 8. matter.js: receives attribute change confirmation from ESP32
-   └─ Fires state listener callback in matterController.js
+   └─ Fires state listener callback in src/matter/modules/listeners.js
 
-9. matterController.js listener:
+9. Matter listener:
    └─ DeviceService.updateFeatureValue(deviceId, featureId, value=203) → SQLite updated
    └─ gateway.sendToUser(userId, 'DEVICE_FEATURE_UPDATED', { deviceId, featureId, value: 203 })
 

@@ -49,6 +49,10 @@ class ElecWsClient {
           if (this.pongTimeout) clearTimeout(this.pongTimeout);
           return;
         }
+        if (data.type === 'ERROR' && /unauthorized|session/i.test(data.message ?? '')) {
+          this.shouldReconnect = false;
+          tokenStore.clear();
+        }
         this.listeners.forEach(fn => fn(data));
       } catch { /* ignore malformed */ }
     };
@@ -57,9 +61,15 @@ class ElecWsClient {
       console.warn('[WS] Error:', e);
     };
 
-    this.ws.onclose = () => {
+    this.ws.onclose = (event) => {
       console.log('[WS] Disconnected');
       this.clearTimers();
+      if (event.code === 1008) {
+        this.shouldReconnect = false;
+        tokenStore.clear();
+        this.listeners.forEach(fn => fn({ type: 'ERROR', message: 'Session expired' }));
+        return;
+      }
       this.listeners.forEach(fn => fn({ type: 'ERROR', message: 'Disconnected' }));
       if (this.shouldReconnect) {
         this.reconnectTimer = setTimeout(() => this.connect(), 3000);

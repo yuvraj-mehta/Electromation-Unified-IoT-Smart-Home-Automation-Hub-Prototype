@@ -63,7 +63,8 @@ JWT_ACCESS_EXPIRES_IN=15m
 JWT_REFRESH_EXPIRES_IN=365d
 SQLITE_PATH=./data/electromation.db
 UPLOADS_DIR=./uploads
-MATTER_SERVER_URL=http://localhost:5001
+WIFI_SSID=
+WIFI_PASSWORD=
 CORS_ORIGINS=http://localhost:5173,http://localhost:3000
 ```
 

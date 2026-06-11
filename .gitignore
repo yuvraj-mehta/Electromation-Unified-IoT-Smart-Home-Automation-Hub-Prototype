@@ -43,6 +43,7 @@ esp-firmware/*/dependencies.lock
 .gemini/
 .gsd/
 adapters/
+docs/
 scripts/
 GSD-STYLE.md
 PROJECT_RULES.md
@@ -60,3 +61,6 @@ ui/
 docs/verification/docs-verification-plan.md
 
 **/project-report-final
+rebuild-history.sh
+.gitignore
+gen-gpg-keys.sh
