@@ -12,11 +12,13 @@ import fs from 'fs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // Project root = two levels up from src/config/
+import { UPLOADS_DIR_ENV } from './env.js';
+
 const PROJECT_ROOT = path.resolve(__dirname, '../../');
 
 export const UPLOADS_DIR = path.resolve(
   PROJECT_ROOT,
-  process.env.UPLOADS_DIR || './uploads',
+  UPLOADS_DIR_ENV,
 );
 
 export const DATA_DIR = path.resolve(

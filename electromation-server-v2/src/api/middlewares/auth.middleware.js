@@ -1,9 +1,7 @@
 import { verifyToken } from '../../utils/jwt.js';
 import { AuthError } from '../../utils/errors.js';
-import db from '../../config/db.js';
 import { isAccessSessionActive } from '../../services/auth.service.js';
-
-const stmtUserExists = db.prepare('SELECT id FROM users WHERE id = ?');
+import { findUserExists } from '../../repositories/auth.repository.js';
 
 export default function authMiddleware(req, res, next) {
   const header = req.headers['authorization'];
@@ -20,7 +18,7 @@ export default function authMiddleware(req, res, next) {
   }
 
   // Hardening: Verify the user and backing session still exist.
-  const user = stmtUserExists.get(payload.userId);
+  const user = findUserExists(payload.userId);
   if (!user) {
     return next(new AuthError('User no longer exists. Please log in again.'));
   }

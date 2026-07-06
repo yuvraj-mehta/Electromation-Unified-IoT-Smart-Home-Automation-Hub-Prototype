@@ -5,55 +5,10 @@
  */
 
 import { v4 as uuidv4 } from 'uuid';
-import db from '../config/db.js';
 import { sendToUser } from '../websocket/gateway.js';
 import { NotFoundError } from '../utils/errors.js';
 import { eventBus } from './eventBus.service.js';
-
-// ─── SQL Utilities ────────────────────────────────────────────────────────
-
-const stmtInsert = db.prepare(`
-  INSERT INTO notifications (id, user_id, title, message, category, icon, is_read, device_id, endpoint_id, created_at)
-  VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, ?)
-`);
-
-const stmtGetVisible = db.prepare(`
-  SELECT * FROM notifications 
-  WHERE user_id = ? 
-  ORDER BY created_at DESC 
-  LIMIT 100
-`);
-
-const stmtMarkRead = db.prepare(`
-  UPDATE notifications SET is_read = 1 WHERE id = ? AND user_id = ?
-`);
-
-const stmtMarkAllRead = db.prepare(`
-  UPDATE notifications SET is_read = 1 WHERE user_id = ?
-`);
-
-const stmtDelete = db.prepare(`
-  DELETE FROM notifications WHERE id = ? AND user_id = ?
-`);
-
-const stmtDeleteAll = db.prepare(`
-  DELETE FROM notifications WHERE user_id = ?
-`);
-
-const stmtGetById = db.prepare(`
-  SELECT * FROM notifications WHERE id = ? AND user_id = ?
-`);
-
-const stmtPurge = db.prepare(`
-  DELETE FROM notifications 
-  WHERE user_id = ? 
-  AND id NOT IN (
-    SELECT id FROM notifications 
-    WHERE user_id = ? 
-    ORDER BY created_at DESC 
-    LIMIT 200
-  )
-`);
+import * as NotificationRepository from '../repositories/notification.repository.js';
 
 // ─── Service Methods ──────────────────────────────────────────────────────
 
@@ -74,12 +29,12 @@ export async function createNotification({ user_id, title, message, category = '
   const id = uuidv4();
   const created_at = new Date().toISOString();
 
-  stmtInsert.run(id, user_id, title, message, category, icon, device_id, endpoint_id, created_at);
-  const notification = stmtGetById.get(id, user_id);
+  NotificationRepository.insert(id, user_id, title, message, category, icon, device_id, endpoint_id, created_at);
+  const notification = NotificationRepository.findById(id, user_id);
 
   // 🛡️ RETENTION-FIX: Keep only the latest 200 notifications per user
   try {
-    stmtPurge.run(user_id, user_id);
+    NotificationRepository.purgeStale(user_id);
   } catch (err) {
     console.warn('[Notification] Cleanup failed:', err.message);
   }
@@ -99,7 +54,7 @@ export async function createNotification({ user_id, title, message, category = '
  * @returns {Array<object>} List of notifications.
  */
 export function getNotifications(user_id) {
-  return stmtGetVisible.all(user_id);
+  return NotificationRepository.findVisible(user_id);
 }
 
 /**
@@ -110,7 +65,7 @@ export function getNotifications(user_id) {
  * @throws {NotFoundError} If the notification is not found.
  */
 export function markRead(user_id, id) {
-  const result = stmtMarkRead.run(id, user_id);
+  const result = NotificationRepository.markRead(id, user_id);
   if (result.changes === 0) throw new NotFoundError('Notification not found');
   return { success: true };
 }
@@ -121,7 +76,7 @@ export function markRead(user_id, id) {
  * @returns {object} An object indicating success (`{ success: true }`).
  */
 export function markAllRead(user_id) {
-  stmtMarkAllRead.run(user_id);
+  NotificationRepository.markAllRead(user_id);
   return { success: true };
 }
 
@@ -133,7 +88,7 @@ export function markAllRead(user_id) {
  * @throws {NotFoundError} If the notification is not found.
  */
 export function deleteNotification(user_id, id) {
-  const result = stmtDelete.run(id, user_id);
+  const result = NotificationRepository.remove(id, user_id);
   if (result.changes === 0) throw new NotFoundError('Notification not found');
   return { success: true };
 }
@@ -144,7 +99,7 @@ export function deleteNotification(user_id, id) {
  * @returns {object} An object indicating success (`{ success: true }`).
  */
 export function deleteAllNotifications(user_id) {
-  stmtDeleteAll.run(user_id);
+  NotificationRepository.removeAll(user_id);
   return { success: true };
 }
 

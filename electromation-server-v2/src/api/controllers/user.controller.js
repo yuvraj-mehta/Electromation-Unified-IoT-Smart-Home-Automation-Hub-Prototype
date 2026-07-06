@@ -9,11 +9,9 @@ import fs from 'fs';
 import * as UserService from '../../services/user.service.js';
 import * as AuthService from '../../services/auth.service.js';
 import { asyncHandler } from '../middlewares/asyncHandler.js';
-import {
-  resolveUploadFile,
-  removeUploadFileIfPresent,
-  validateUploadedImage,
-} from '../../utils/uploadPaths.js';
+import { resolveUploadFile } from '../../utils/uploadPaths.js';
+import { sendSuccess } from '../../utils/api-response.js';
+import { notFound, badRequest } from '../../utils/api-error.js';
 
 /**
  * Retrieves the profile details of the current authenticated user.
@@ -23,9 +21,7 @@ import {
  * @returns {Promise<void>} Resolves when the user profile is returned.
  */
 export const getMe = asyncHandler(async (req, res, next) => {
-  try {
-    res.json(UserService.getMe(req.user.userId));
-  } catch (e) { next(e); }
+  sendSuccess(res, UserService.getMe(req.user.userId));
 });
 
 /**
@@ -37,16 +33,15 @@ export const getMe = asyncHandler(async (req, res, next) => {
  * @returns {Promise<void>} Resolves when the updated profile is returned.
  */
 export const updateMe = asyncHandler(async (req, res, next) => {
-  try {
-    if (req.body.firstname !== undefined && req.body.firstname.trim() === '') {
-      return res.status(400).json({ message: 'firstname cannot be empty' });
-    }
-    if (req.body.lastname !== undefined && req.body.lastname.trim() === '') {
-      return res.status(400).json({ message: 'lastname cannot be empty' });
-    }
+  if (req.body.firstname !== undefined && req.body.firstname.trim() === '') {
+    throw badRequest('firstname cannot be empty');
+  }
+  if (req.body.lastname !== undefined && req.body.lastname.trim() === '') {
+    throw badRequest('lastname cannot be empty');
+  }
 
-    res.json(UserService.updateMe(req.user.userId, req.body));
-  } catch (e) { next(e); }
+  const updated = UserService.updateMe(req.user.userId, req.body);
+  sendSuccess(res, updated);
 });
 
 /**
@@ -57,11 +52,9 @@ export const updateMe = asyncHandler(async (req, res, next) => {
  * @returns {Promise<void>} Resolves when password is changed.
  */
 export const changePassword = asyncHandler(async (req, res, next) => {
-  try {
-    const result = await UserService.changePassword(req.user.userId, req.body);
-    AuthService.revokeOtherSessions(req.user.userId, req.user.sessionId);
-    res.json(result);
-  } catch (e) { next(e); }
+  const result = await UserService.changePassword(req.user.userId, req.body);
+  AuthService.revokeOtherSessions(req.user.userId, req.user.sessionId);
+  sendSuccess(res, result);
 });
 
 /**
@@ -73,19 +66,11 @@ export const changePassword = asyncHandler(async (req, res, next) => {
  * @returns {Promise<void>} Resolves when profile picture is updated.
  */
 export const uploadPicture = asyncHandler(async (req, res, next) => {
-  try {
-    if (!req.file) {
-      return res.status(400).json({ message: 'No file uploaded' });
-    }
-    try {
-      validateUploadedImage(req.file);
-    } catch (e) {
-      removeUploadFileIfPresent(req.file.filename);
-      throw e;
-    }
-    const result = UserService.setProfilePicture(req.user.userId, req.file.filename);
-    res.json(result);
-  } catch (e) { next(e); }
+  if (!req.file) {
+    throw badRequest('No file uploaded');
+  }
+  const result = UserService.validateAndSetPicture(req.user.userId, req.file);
+  sendSuccess(res, result);
 });
 
 /**
@@ -97,17 +82,15 @@ export const uploadPicture = asyncHandler(async (req, res, next) => {
  * @returns {Promise<void>} Resolves when the file is sent.
  */
 export const getPicture = asyncHandler(async (req, res, next) => {
-  try {
-    const filename = UserService.getProfilePicture(req.user.userId);
-    if (!filename) {
-      return res.status(404).json({ message: 'No profile picture set' });
-    }
-    const filePath = resolveUploadFile(filename);
-    if (!fs.existsSync(filePath)) {
-      return res.status(404).json({ message: 'Picture file not found on disk' });
-    }
-    res.sendFile(filePath);
-  } catch (e) { next(e); }
+  const filename = UserService.getProfilePicture(req.user.userId);
+  if (!filename) {
+    throw notFound('No profile picture set');
+  }
+  const filePath = resolveUploadFile(filename);
+  if (!fs.existsSync(filePath)) {
+    throw notFound('Picture file not found on disk');
+  }
+  res.sendFile(filePath);
 });
 
 /**
@@ -118,9 +101,7 @@ export const getPicture = asyncHandler(async (req, res, next) => {
  * @returns {Promise<void>} Resolves when the list is returned.
  */
 export const getSecondaryEmails = asyncHandler(async (req, res, next) => {
-  try {
-    res.json(UserService.getSecondaryEmails(req.user.userId));
-  } catch (e) { next(e); }
+  sendSuccess(res, UserService.getSecondaryEmails(req.user.userId));
 });
 
 /**
@@ -132,15 +113,13 @@ export const getSecondaryEmails = asyncHandler(async (req, res, next) => {
  * @returns {Promise<void>} Resolves when the email is added.
  */
 export const addSecondaryEmail = asyncHandler(async (req, res, next) => {
-  try {
-    const { email } = req.body;
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      return res.status(400).json({ message: 'Invalid email format' });
-    }
+  const { email } = req.body;
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    throw badRequest('Invalid email format');
+  }
 
-    const emails = UserService.addSecondaryEmail(req.user.userId, req.body.email);
-    res.status(201).json(emails);
-  } catch (e) { next(e); }
+  const emails = UserService.addSecondaryEmail(req.user.userId, req.body.email);
+  sendSuccess(res, emails, 201, 'Created');
 });
 
 /**
@@ -151,11 +130,9 @@ export const addSecondaryEmail = asyncHandler(async (req, res, next) => {
  * @returns {Promise<void>} Resolves when the email is removed.
  */
 export const removeSecondaryEmail = asyncHandler(async (req, res, next) => {
-  try {
-    const emails = UserService.removeSecondaryEmail(
-      req.user.userId,
-      decodeURIComponent(req.params.email),
-    );
-    res.json(emails);
-  } catch (e) { next(e); }
+  const emails = UserService.removeSecondaryEmail(
+    req.user.userId,
+    decodeURIComponent(req.params.email),
+  );
+  sendSuccess(res, emails);
 });

@@ -11,13 +11,15 @@ import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { initSchema } from '../db/schema.js';
 
+import { SQLITE_PATH } from './env.js';
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // Allow the path to be overridden via env (relative paths are resolved from
 // the project root so `./data/electromation.db` works correctly).
 const DB_PATH = path.resolve(
   path.join(__dirname, '../../'),
-  process.env.SQLITE_PATH || './data/electromation.db'
+  SQLITE_PATH
 );
 
 // Ensure parent directory exists

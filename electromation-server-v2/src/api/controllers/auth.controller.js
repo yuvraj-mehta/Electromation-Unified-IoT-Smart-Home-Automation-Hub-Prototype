@@ -7,6 +7,8 @@
 
 import * as AuthService from '../../services/auth.service.js';
 import { asyncHandler } from '../middlewares/asyncHandler.js';
+import { sendSuccess } from '../../utils/api-response.js';
+import { notFound } from '../../utils/api-error.js';
 
 /**
  * Checks whether initial hub registration setup is required.
@@ -16,9 +18,7 @@ import { asyncHandler } from '../middlewares/asyncHandler.js';
  * @returns {Promise<void>} Resolves when the response is sent.
  */
 export const setupCheck = asyncHandler(async (req, res, next) => {
-  try {
-    res.json({ setup_required: AuthService.isSetupRequired() });
-  } catch (e) { next(e); }
+  sendSuccess(res, { setup_required: AuthService.isSetupRequired() });
 });
 
 /**
@@ -30,10 +30,8 @@ export const setupCheck = asyncHandler(async (req, res, next) => {
  * @returns {Promise<void>} Resolves when profile is created.
  */
 export const signup = asyncHandler(async (req, res, next) => {
-  try {
-    const result = await AuthService.signup(req.body, req.headers['user-agent']);
-    res.status(201).json(result);
-  } catch (e) { next(e); }
+  const result = await AuthService.signup(req.body, req.headers['user-agent']);
+  sendSuccess(res, result, 201, 'Created');
 });
 
 /**
@@ -45,10 +43,8 @@ export const signup = asyncHandler(async (req, res, next) => {
  * @returns {Promise<void>} Resolves when user is logged in.
  */
 export const login = asyncHandler(async (req, res, next) => {
-  try {
-    const result = await AuthService.login(req.body, req.headers['user-agent']);
-    res.json(result);
-  } catch (e) { next(e); }
+  const result = await AuthService.login(req.body, req.headers['user-agent']);
+  sendSuccess(res, result);
 });
 
 /**
@@ -59,11 +55,9 @@ export const login = asyncHandler(async (req, res, next) => {
  * @returns {Promise<void>} Resolves when token is rotated.
  */
 export const refreshToken = asyncHandler(async (req, res, next) => {
-  try {
-    const { refresh_token } = req.body;
-    const tokens = await AuthService.refreshToken(refresh_token);
-    res.json(tokens);
-  } catch (e) { next(e); }
+  const { refresh_token } = req.body;
+  const tokens = await AuthService.refreshToken(refresh_token);
+  sendSuccess(res, tokens);
 });
 
 /**
@@ -74,10 +68,8 @@ export const refreshToken = asyncHandler(async (req, res, next) => {
  * @returns {Promise<void>} Resolves when user session is logged out.
  */
 export const logout = asyncHandler(async (req, res, next) => {
-  try {
-    AuthService.revokeSession(req.user.sessionId, req.user.userId);
-    res.json({ success: true });
-  } catch (e) { next(e); }
+  AuthService.revokeSession(req.user.sessionId, req.user.userId);
+  sendSuccess(res, { success: true });
 });
 
 /**
@@ -88,10 +80,8 @@ export const logout = asyncHandler(async (req, res, next) => {
  * @returns {Promise<void>} Resolves when the list of sessions is returned.
  */
 export const getSessions = asyncHandler(async (req, res, next) => {
-  try {
-    const sessions = AuthService.listSessions(req.user.userId);
-    res.json(sessions);
-  } catch (e) { next(e); }
+  const sessions = AuthService.listSessions(req.user.userId);
+  sendSuccess(res, sessions);
 });
 
 /**
@@ -103,9 +93,7 @@ export const getSessions = asyncHandler(async (req, res, next) => {
  * @returns {Promise<void>} Resolves when session is revoked.
  */
 export const revokeSession = asyncHandler(async (req, res, next) => {
-  try {
-    const ok = AuthService.revokeSession(req.params.id, req.user.userId);
-    if (!ok) return res.status(404).json({ message: 'Session not found' });
-    res.json({ success: true });
-  } catch (e) { next(e); }
+  const ok = AuthService.revokeSession(req.params.id, req.user.userId);
+  if (!ok) throw notFound('Session not found');
+  sendSuccess(res, { success: true });
 });

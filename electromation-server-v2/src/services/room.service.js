@@ -8,25 +8,8 @@
  */
 
 import { v4 as uuidv4 } from 'uuid';
-import db from '../config/db.js';
 import { NotFoundError, ValidationError } from '../utils/errors.js';
-
-// ─── Cached prepared statements (BUG-4) ───────────────────────────────────
-
-const stmtAllRooms        = db.prepare('SELECT * FROM rooms ORDER BY name ASC');
-const stmtRoomById        = db.prepare('SELECT * FROM rooms WHERE id = ?');
-const stmtInsertRoom      = db.prepare(`
-  INSERT INTO rooms (id, name, icon, created_by, created_at, updated_at)
-  VALUES (?, ?, ?, ?, ?, ?)
-`);
-const stmtUpdateRoom      = db.prepare(`
-  UPDATE rooms SET name = ?, icon = ?, updated_at = ? WHERE id = ?
-`);
-const stmtDeleteRoom      = db.prepare('DELETE FROM rooms WHERE id = ?');
-const stmtDevicesByRoom   = db.prepare('SELECT * FROM devices WHERE room_id = ?');
-const stmtFeaturesByDevice = db.prepare(
-  'SELECT * FROM device_features WHERE device_id = ? ORDER BY type'
-);
+import * as RoomRepository from '../repositories/room.repository.js';
 
 // ─── Internal helpers ──────────────────────────────────────────────────────
 
@@ -36,7 +19,7 @@ const stmtFeaturesByDevice = db.prepare(
  * @returns {object} The device object enriched with its features.
  */
 function attachFeatures(device) {
-  return { ...device, features: stmtFeaturesByDevice.all(device.id) };
+  return { ...device, features: RoomRepository.findFeaturesByDeviceId(device.id) };
 }
 
 // ─── List all rooms ────────────────────────────────────────────────────────
@@ -46,7 +29,7 @@ function attachFeatures(device) {
  * @returns {Array<object>} List of rooms.
  */
 export function getAllRooms() {
-  return stmtAllRooms.all();
+  return RoomRepository.findAll();
 }
 
 // ─── Get one room ──────────────────────────────────────────────────────────
@@ -57,7 +40,7 @@ export function getAllRooms() {
  * @returns {object} The room record.
  */
 export function getRoomById(id) {
-  const room = stmtRoomById.get(id);
+  const room = RoomRepository.findById(id);
   if (!room) throw new NotFoundError('Room not found');
   return room;
 }
@@ -78,8 +61,8 @@ export function createRoom({ name, icon = 'Home' }, userId) {
   const now = new Date().toISOString();
   const id  = uuidv4();
 
-  stmtInsertRoom.run(id, name.trim(), icon, userId, now, now);
-  return stmtRoomById.get(id);
+  RoomRepository.insert(id, name.trim(), icon, userId, now, now);
+  return RoomRepository.findById(id);
 }
 
 // ─── Update room ───────────────────────────────────────────────────────────
@@ -93,11 +76,11 @@ export function createRoom({ name, icon = 'Home' }, userId) {
  * @returns {object} The updated room record.
  */
 export function updateRoom(id, { name, icon }) {
-  const room = stmtRoomById.get(id);
+  const room = RoomRepository.findById(id);
   if (!room) throw new NotFoundError('Room not found');
 
-  stmtUpdateRoom.run(name ?? room.name, icon ?? room.icon, new Date().toISOString(), id);
-  return stmtRoomById.get(id);
+  RoomRepository.update(name ?? room.name, icon ?? room.icon, new Date().toISOString(), id);
+  return RoomRepository.findById(id);
 }
 
 // ─── Delete room ───────────────────────────────────────────────────────────
@@ -108,8 +91,8 @@ export function updateRoom(id, { name, icon }) {
  * @returns {object} An object indicating success.
  */
 export function deleteRoom(id) {
-  if (!stmtRoomById.get(id)) throw new NotFoundError('Room not found');
-  stmtDeleteRoom.run(id);
+  if (!RoomRepository.findById(id)) throw new NotFoundError('Room not found');
+  RoomRepository.remove(id);
   return { success: true };
 }
 
@@ -121,6 +104,6 @@ export function deleteRoom(id) {
  * @returns {Array<object>} List of devices in the room, enriched with features.
  */
 export function getDevicesInRoom(roomId) {
-  if (!stmtRoomById.get(roomId)) throw new NotFoundError('Room not found');
-  return stmtDevicesByRoom.all(roomId).map(attachFeatures);
+  if (!RoomRepository.findById(roomId)) throw new NotFoundError('Room not found');
+  return RoomRepository.findDevicesByRoomId(roomId).map(attachFeatures);
 }

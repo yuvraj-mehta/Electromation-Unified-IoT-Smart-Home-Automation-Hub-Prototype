@@ -5,6 +5,7 @@ import { broadcast } from '../websocket/gateway.js';
 import { ValidationError, NotFoundError } from '../utils/errors.js';
 import { logSensorReading } from '../config/sensorDb.js';
 import { createNotification } from '../services/notification.service.js';
+import { WIFI_SSID, WIFI_PASSWORD, MATTER_STORAGE_PATH } from '../config/env.js';
 
 // Standard internal helpers to access device/feature database
 const stmtDeviceByNodeId = db.prepare('SELECT * FROM devices WHERE matter_node_id = ?');
@@ -87,7 +88,7 @@ export async function initMatter() {
   console.log("[Matter] Initialising embedded Matter stack...");
 
   try {
-    const storagePath    = process.env.MATTER_STORAGE_PATH || "./data/matter";
+    const storagePath    = MATTER_STORAGE_PATH;
     const environment    = Environment.default;
     Logger.defaultLogLevel = LogLevel.Notice;
     const storageService = environment.get(StorageService);
@@ -502,8 +503,8 @@ export async function commissionDevice(pairingCode) {
       regulatoryLocation: 0,
       regulatoryCountryCode: 'XX',
       regulatoryLocationType: 0,
-      wifiSsid: process.env.WIFI_SSID, 
-      wifiPassword: process.env.WIFI_PASSWORD
+      wifiSsid: WIFI_SSID, 
+      wifiPassword: WIFI_PASSWORD
     },
     discovery: {
       identifierData: isQrCode

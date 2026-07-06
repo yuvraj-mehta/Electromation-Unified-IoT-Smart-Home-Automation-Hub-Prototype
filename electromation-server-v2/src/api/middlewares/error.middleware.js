@@ -6,14 +6,16 @@
  */
 
 import { AppError } from '../../utils/errors.js';
+import { ApiError } from '../../utils/api-error.js';
+import { NODE_ENV } from '../../config/env.js';
 
 // eslint-disable-next-line no-unused-vars
 export default function errorMiddleware(err, req, res, next) {
-  const isDev = process.env.NODE_ENV !== 'production';
+  const isDev = NODE_ENV !== 'production';
 
-  if (err instanceof AppError) {
+  if (err instanceof ApiError || err instanceof AppError) {
     return res.status(err.statusCode).json({
-      error: err.name,
+      error: err.errorCode ?? err.name,
       message: err.message,
     });
   }

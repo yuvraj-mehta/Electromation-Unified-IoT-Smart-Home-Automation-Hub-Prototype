@@ -4,6 +4,7 @@
 
 import * as DeviceService from '../../services/device.service.js';
 import { asyncHandler } from '../middlewares/asyncHandler.js';
+import { sendSuccess } from '../../utils/api-response.js';
 
 /**
  * Retrieves all registered devices, optionally filtered by room.
@@ -13,10 +14,8 @@ import { asyncHandler } from '../middlewares/asyncHandler.js';
  * @returns {void}
  */
 export function getDevices(req, res, next) {
-  try {
-    const { room_id } = req.query;
-    res.json(DeviceService.getAllDevices({ room_id }));
-  } catch (e) { next(e); }
+  const { room_id } = req.query;
+  sendSuccess(res, DeviceService.getAllDevices({ room_id }));
 }
 
 /**
@@ -27,9 +26,7 @@ export function getDevices(req, res, next) {
  * @returns {void}
  */
 export function getDevice(req, res, next) {
-  try {
-    res.json(DeviceService.getDeviceById(req.params.id));
-  } catch (e) { next(e); }
+  sendSuccess(res, DeviceService.getDeviceById(req.params.id));
 }
 
 /**
@@ -40,10 +37,8 @@ export function getDevice(req, res, next) {
  * @returns {Promise<void>} Resolves when response is sent.
  */
 export const createDevice = asyncHandler(async (req, res, next) => {
-  try {
-    const device = await DeviceService.createDevice(req.body);
-    res.status(201).json(device);
-  } catch (e) { next(e); }
+  const device = await DeviceService.createDevice(req.body);
+  sendSuccess(res, device, 201, 'Created');
 });
 
 /**
@@ -54,10 +49,8 @@ export const createDevice = asyncHandler(async (req, res, next) => {
  * @returns {void}
  */
 export function updateDevice(req, res, next) {
-  try {
-    const device = DeviceService.updateDevice(req.params.id, req.body);
-    res.json(device);
-  } catch (e) { next(e); }
+  const device = DeviceService.updateDevice(req.params.id, req.body);
+  sendSuccess(res, device);
 }
 
 /**
@@ -68,41 +61,20 @@ export function updateDevice(req, res, next) {
  * @returns {Promise<void>} Resolves when response is sent.
  */
 export const deleteDevice = asyncHandler(async (req, res, next) => {
-  try {
-    res.json(await DeviceService.deleteDevice(req.params.id));
-  } catch (e) { next(e); }
+  const result = await DeviceService.deleteDevice(req.params.id);
+  sendSuccess(res, result);
 });
-
-const lastCommandTime = new Map();
 
 /**
  * Sets the value of a specific feature of a device (e.g., toggles power, modifies brightness).
- * Implements client rate-limiting per device (max 1 command per 250ms) to safeguard the Matter mesh network.
  * @param {import('express').Request} req - Express request containing device ID in `req.params.id`, feature ID in `req.params.featureId`, and new value in `req.body.value`.
  * @param {import('express').Response} res - Express response object.
  * @param {import('express').NextFunction} next - Express next middleware function.
  * @returns {Promise<void>} Resolves when value change is executed and responded.
  */
 export const setFeatureValue = asyncHandler(async (req, res, next) => {
-  try {
-    const { id: deviceId, featureId } = req.params;
-    const { value } = req.body;
-
-    if (value === undefined || value === null) {
-      return res.status(400).json({ error: 'ValidationError', message: '"value" is required in request body' });
-    }
-
-    const now = Date.now();
-    const last = lastCommandTime.get(deviceId) || 0;
-    if (now - last < 250) {
-      return res.status(429).json({ 
-        error: 'TooManyRequests', 
-        message: 'Commands are being sent too quickly. Please wait 250ms to protect the Matter network.' 
-      });
-    }
-    lastCommandTime.set(deviceId, now);
-
-    const updated = await DeviceService.setFeatureValue(deviceId, featureId, value, req.user?.userId);
-    res.json(updated);
-  } catch (e) { next(e); }
+  const { id: deviceId, featureId } = req.params;
+  const { value } = req.body;
+  const updated = await DeviceService.setFeatureValue(deviceId, featureId, value, req.user?.userId);
+  sendSuccess(res, updated);
 });

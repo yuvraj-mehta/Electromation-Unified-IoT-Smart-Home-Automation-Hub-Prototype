@@ -5,8 +5,8 @@
  * Automation Scheduler, and listens on PORT.
  */
 
-import 'dotenv/config';
 import { fileURLToPath } from 'url';
+import { PORT } from './config/env.js';
 
 // ── Express App instance ──────────────────────────────────────────────────
 import { app, server } from './app.js';
@@ -37,8 +37,6 @@ function installProcessErrorHandlers() {
     process.exit(1);
   });
 }
-
-const PORT = process.env.PORT || 5002;
 
 export function startServer() {
   installProcessErrorHandlers();

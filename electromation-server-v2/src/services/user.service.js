@@ -13,26 +13,14 @@
  */
 
 import bcrypt from 'bcryptjs';
-import db from '../config/db.js';
 import { safeUser } from '../utils/safeUser.js';
-import { removeUploadFileIfPresent, resolveUploadFile } from '../utils/uploadPaths.js';
+import { removeUploadFileIfPresent, resolveUploadFile, validateUploadedImage } from '../utils/uploadPaths.js';
 import {
   AppError, AuthError, NotFoundError, ValidationError, ConflictError,
 } from '../utils/errors.js';
+import * as UserRepository from '../repositories/user.repository.js';
 
 const SALT_ROUNDS = 10;
-
-// ─── Cached prepared statements (BUG-4) ───────────────────────────────────
-
-const stmtUserById         = db.prepare('SELECT * FROM users WHERE id = ?');
-const stmtUserPictureById  = db.prepare('SELECT profile_picture FROM users WHERE id = ?');
-const stmtUserEmailsById   = db.prepare('SELECT secondary_emails FROM users WHERE id = ?');
-const stmtUpdateProfile    = db.prepare(`
-  UPDATE users SET firstname = ?, lastname = ?, language = ?, birthdate = ?, updated_at = ? WHERE id = ?
-`);
-const stmtUpdatePassword   = db.prepare('UPDATE users SET password_hash = ?, updated_at = ? WHERE id = ?');
-const stmtUpdatePicture    = db.prepare('UPDATE users SET profile_picture = ?, updated_at = ? WHERE id = ?');
-const stmtUpdateEmails     = db.prepare('UPDATE users SET secondary_emails = ?, updated_at = ? WHERE id = ?');
 
 // ─── Get own profile ───────────────────────────────────────────────────────
 
@@ -43,7 +31,7 @@ const stmtUpdateEmails     = db.prepare('UPDATE users SET secondary_emails = ?, 
  * @throws {NotFoundError} If the user is not found in database.
  */
 export function getMe(userId) {
-  const user = stmtUserById.get(userId);
+  const user = UserRepository.findById(userId);
   if (!user) throw new NotFoundError('User not found');
   return safeUser(user);
 }
@@ -54,140 +42,109 @@ export function getMe(userId) {
  * Updates properties of the user's profile.
  * Only updates fields that are provided (coalesces with existing values).
  * @param {string} userId - The user ID.
- * @param {object} params - Profile fields to update.
- * @param {string} [params.firstname] - User's first name.
- * @param {string} [params.lastname] - User's last name.
- * @param {string} [params.language] - Preferred UI interface language.
- * @param {string} [params.birthdate] - User's date of birth.
- * @returns {object} Updated, sanitized user profile data.
- * @throws {NotFoundError} If the user is not found.
+ * @param {object} params - The profile fields to update.
+ * @returns {object} The updated sanitized user profile.
+ * @throws {NotFoundError} If the user is not found in database.
  */
-export function updateMe(userId, { firstname, lastname, language, birthdate }) {
-  const user = stmtUserById.get(userId);
+export function updateProfile(userId, { firstname, lastname, language, birthdate }) {
+  const user = UserRepository.findById(userId);
   if (!user) throw new NotFoundError('User not found');
 
-  const now = new Date().toISOString();
-  stmtUpdateProfile.run(
-    firstname  ?? user.firstname,
-    lastname   ?? user.lastname,
-    language   ?? user.language,
-    birthdate  ?? user.birthdate,
-    now,
-    userId,
+  UserRepository.updateProfile(
+    firstname ?? user.firstname,
+    lastname ?? user.lastname,
+    language ?? user.language,
+    birthdate ?? user.birthdate,
+    new Date().toISOString(),
+    userId
   );
 
-  return safeUser(stmtUserById.get(userId));
+  return safeUser(UserRepository.findById(userId));
 }
 
 // ─── Change password ───────────────────────────────────────────────────────
 
 /**
- * Changes the user's password.
- * Validates the current password and ensures the new password meets security policies.
+ * Updates the user's password.
+ * Confirms that the current password matches before applying the update.
  * @param {string} userId - The user ID.
- * @param {object} params - Password update payload.
- * @param {string} params.current_password - The current password.
- * @param {string} params.new_password - The new password (must be at least 6 characters and differ from current).
- * @returns {Promise<object>} An object indicating success (`{ success: true }`).
- * @throws {ValidationError} If required inputs are missing or length is too short.
- * @throws {NotFoundError} If the user is not found.
- * @throws {AuthError} If the current password is incorrect.
- * @throws {AppError} If the new password is identical to the current password.
+ * @param {object} params - The password parameters.
+ * @param {string} params.current_password - User's current password.
+ * @param {string} params.new_password - Target new password.
+ * @returns {Promise<object>} Success confirmation.
+ * @throws {ValidationError} If inputs are missing.
+ * @throws {NotFoundError} If the user is not found in database.
+ * @throws {AuthError} If current password validation fails.
  */
 export async function changePassword(userId, { current_password, new_password }) {
   if (!current_password || !new_password) {
     throw new ValidationError('current_password and new_password are required');
   }
-  if (new_password.length < 6) {
-    throw new ValidationError('new_password must be at least 6 characters');
-  }
 
-  const user = stmtUserById.get(userId);
+  const user = UserRepository.findById(userId);
   if (!user) throw new NotFoundError('User not found');
 
   const valid = await bcrypt.compare(current_password, user.password_hash);
   if (!valid) throw new AuthError('Current password is incorrect');
-  if (await bcrypt.compare(new_password, user.password_hash)) throw new AppError('New password must differ from current password', 400);
 
   const hash = await bcrypt.hash(new_password, SALT_ROUNDS);
-  stmtUpdatePassword.run(hash, new Date().toISOString(), userId);
+  UserRepository.updatePassword(hash, new Date().toISOString(), userId);
 
   return { success: true };
 }
 
-// ─── Profile picture ───────────────────────────────────────────────────────
+// ─── Profile picture uploads ───────────────────────────────────────────────
 
 /**
- * Updates the filename of the user's profile picture.
- * BUG-3 FIX: Deletes the old picture file from disk before saving the new one.
+ * Replaces the profile picture file link on a user's profile.
+ * Automatically deletes the old profile picture from disk.
  * @param {string} userId - The user ID.
- * @param {string} filename - The new profile picture file name.
- * @returns {object} Object containing the saved file name.
- * @throws {NotFoundError} If the user is not found.
+ * @param {string} filename - The new uploaded filename (e.g. from multer).
+ * @returns {object} Sanitized user profile record.
  */
-export function setProfilePicture(userId, filename) {
-  const user = stmtUserPictureById.get(userId);
-  if (!user) throw new NotFoundError('User not found');
-
-  resolveUploadFile(filename);
-
-  // Delete old file if it exists
-  if (user.profile_picture) {
-    try {
-      removeUploadFileIfPresent(user.profile_picture);
-    } catch (e) {
-      // Non-fatal: log and continue
-      console.warn(`[User] Could not delete old profile picture: ${user.profile_picture}`, e.message);
-    }
+export function uploadProfilePicture(userId, filename) {
+  // Hardening: Delete previous file if present on disk
+  const user = UserRepository.findPictureById(userId);
+  if (user && user.profile_picture) {
+    removeUploadFileIfPresent(user.profile_picture);
   }
 
-  stmtUpdatePicture.run(filename, new Date().toISOString(), userId);
-  return { profile_picture: filename };
+  UserRepository.updatePicture(filename, new Date().toISOString(), userId);
+  return getMe(userId);
 }
 
 /**
- * Retrieves the profile picture filename for a user.
+ * Removes the profile picture file association from a user's profile.
+ * Deletes the associated file from disk.
  * @param {string} userId - The user ID.
- * @returns {string|null} The profile picture file name, or null if none is configured.
- * @throws {NotFoundError} If the user is not found.
+ * @returns {object} Sanitized user profile record.
  */
-export function getProfilePicture(userId) {
-  const user = stmtUserPictureById.get(userId);
-  if (!user) throw new NotFoundError('User not found');
-  return user.profile_picture; // caller handles null case
-}
-
-// ─── Secondary emails ──────────────────────────────────────────────────────
-
-/**
- * Retrieves the list of secondary email addresses linked to the user.
- * @param {string} userId - The user ID.
- * @returns {Array<string>} List of secondary emails.
- * @throws {NotFoundError} If the user is not found.
- */
-export function getSecondaryEmails(userId) {
-  const user = stmtUserEmailsById.get(userId);
-  if (!user) throw new NotFoundError('User not found');
-  try {
-    return JSON.parse(user.secondary_emails || '[]');
-  } catch {
-    return [];
+export function removeProfilePicture(userId) {
+  const user = UserRepository.findPictureById(userId);
+  if (user && user.profile_picture) {
+    removeUploadFileIfPresent(user.profile_picture);
   }
+
+  UserRepository.updatePicture(null, new Date().toISOString(), userId);
+  return getMe(userId);
 }
 
+// ─── Secondary email options ───────────────────────────────────────────────
+
 /**
- * Links a secondary email address to the user profile.
+ * Adds a secondary email address to the user's registry.
+ * Encodes registry inside a JSON string array column on the SQLite row.
  * @param {string} userId - The user ID.
  * @param {string} email - The email to add.
- * @returns {Array<string>} The updated list of secondary email addresses.
- * @throws {ValidationError} If no email address is provided.
+ * @returns {object} Sanitized user profile record.
+ * @throws {ValidationError} If no email is provided.
  * @throws {NotFoundError} If the user is not found.
- * @throws {ConflictError} If the email is already linked or matches the primary email.
+ * @throws {ConflictError} If the email is already in use.
  */
 export function addSecondaryEmail(userId, email) {
   if (!email) throw new ValidationError('email is required');
 
-  const user = stmtUserById.get(userId);
+  const user = UserRepository.findById(userId);
   if (!user) throw new NotFoundError('User not found');
 
   let emails;
@@ -202,7 +159,7 @@ export function addSecondaryEmail(userId, email) {
   if (user.email === normalized)   throw new ConflictError('This is already your primary email');
 
   emails.push(normalized);
-  stmtUpdateEmails.run(JSON.stringify(emails), new Date().toISOString(), userId);
+  UserRepository.updateEmails(JSON.stringify(emails), new Date().toISOString(), userId);
   return emails;
 }
 
@@ -214,7 +171,7 @@ export function addSecondaryEmail(userId, email) {
  * @throws {NotFoundError} If the user is not found, or if the email is not in the secondary email list.
  */
 export function removeSecondaryEmail(userId, email) {
-  const user = stmtUserById.get(userId);
+  const user = UserRepository.findById(userId);
   if (!user) throw new NotFoundError('User not found');
 
   let emails;
@@ -227,6 +184,35 @@ export function removeSecondaryEmail(userId, email) {
   const filtered = emails.filter(e => e !== email.toLowerCase().trim());
   if (filtered.length === emails.length) throw new NotFoundError('Email not found in secondary list');
 
-  stmtUpdateEmails.run(JSON.stringify(filtered), new Date().toISOString(), userId);
+  UserRepository.updateEmails(JSON.stringify(filtered), new Date().toISOString(), userId);
   return filtered;
+}
+
+export function getProfilePicture(userId) {
+  const user = UserRepository.findPictureById(userId);
+  if (!user) throw new NotFoundError('User not found');
+  return user.profile_picture;
+}
+
+export function getSecondaryEmails(userId) {
+  const user = UserRepository.findEmailsById(userId);
+  if (!user) throw new NotFoundError('User not found');
+  try {
+    return JSON.parse(user.secondary_emails || '[]');
+  } catch {
+    return [];
+  }
+}
+
+export const updateMe = updateProfile;
+export const setProfilePicture = uploadProfilePicture;
+
+export function validateAndSetPicture(userId, file) {
+  try {
+    validateUploadedImage(file);
+  } catch (e) {
+    removeUploadFileIfPresent(file.filename);
+    throw e;
+  }
+  return uploadProfilePicture(userId, file.filename);
 }

@@ -3,6 +3,7 @@
  */
 
 import * as RoomService from '../../services/room.service.js';
+import { sendSuccess } from '../../utils/api-response.js';
 
 /**
  * Retrieves all registered rooms sorted by name.
@@ -12,9 +13,7 @@ import * as RoomService from '../../services/room.service.js';
  * @returns {void}
  */
 export function getRooms(req, res, next) {
-  try {
-    res.json(RoomService.getAllRooms());
-  } catch (e) { next(e); }
+  sendSuccess(res, RoomService.getAllRooms());
 }
 
 /**
@@ -25,9 +24,7 @@ export function getRooms(req, res, next) {
  * @returns {void}
  */
 export function getRoom(req, res, next) {
-  try {
-    res.json(RoomService.getRoomById(req.params.id));
-  } catch (e) { next(e); }
+  sendSuccess(res, RoomService.getRoomById(req.params.id));
 }
 
 /**
@@ -38,10 +35,8 @@ export function getRoom(req, res, next) {
  * @returns {void}
  */
 export function createRoom(req, res, next) {
-  try {
-    const room = RoomService.createRoom(req.body, req.user.userId);
-    res.status(201).json(room);
-  } catch (e) { next(e); }
+  const room = RoomService.createRoom(req.body, req.user.userId);
+  sendSuccess(res, room, 201, 'Created');
 }
 
 /**
@@ -52,10 +47,8 @@ export function createRoom(req, res, next) {
  * @returns {void}
  */
 export function updateRoom(req, res, next) {
-  try {
-    const room = RoomService.updateRoom(req.params.id, req.body);
-    res.json(room);
-  } catch (e) { next(e); }
+  const room = RoomService.updateRoom(req.params.id, req.body);
+  sendSuccess(res, room);
 }
 
 /**
@@ -66,9 +59,7 @@ export function updateRoom(req, res, next) {
  * @returns {void}
  */
 export function deleteRoom(req, res, next) {
-  try {
-    res.json(RoomService.deleteRoom(req.params.id));
-  } catch (e) { next(e); }
+  sendSuccess(res, RoomService.deleteRoom(req.params.id));
 }
 
 /**
@@ -79,8 +70,6 @@ export function deleteRoom(req, res, next) {
  * @returns {void}
  */
 export function getRoomDevices(req, res, next) {
-  try {
-    const devices = RoomService.getDevicesInRoom(req.params.id);
-    res.json(devices);
-  } catch (e) { next(e); }
+  const devices = RoomService.getDevicesInRoom(req.params.id);
+  sendSuccess(res, devices);
 }

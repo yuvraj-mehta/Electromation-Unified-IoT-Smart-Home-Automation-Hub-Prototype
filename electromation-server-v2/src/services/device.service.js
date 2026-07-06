@@ -21,11 +21,12 @@
  */
 
 import { v4 as uuidv4 } from 'uuid';
-import db from '../config/db.js';
 import { broadcast } from '../websocket/gateway.js';
 import { ConflictError, NotFoundError, ValidationError } from '../utils/errors.js';
+import { ApiError } from '../utils/api-error.js';
 import * as notificationService from './notification.service.js';
 import { setMatterPower, setMatterBrightness, setMatterColor, setMatterFanSpeed, setMatterLock, setMatterWindowPosition, decommissionDevice, getNodeSupportedClusters } from '../matter/index.js';
+import * as DeviceRepository from '../repositories/device.repository.js';
 
 // ─── Cluster-Driven Feature Engine ────────────────────────────────────────
 
@@ -258,38 +259,7 @@ export function buildFeaturesFromClusters(inferredType, endpointsMap) {
   );
 }
 
-// ─── Cached prepared statements (BUG-4) ───────────────────────────────────
-
-const stmtDeviceById = db.prepare('SELECT * FROM devices WHERE id = ?');
-const stmtDeviceByNodeId = db.prepare('SELECT * FROM devices WHERE matter_node_id = ?');
-const stmtAllDevices = db.prepare('SELECT * FROM devices ORDER BY name');
-const stmtDevicesByRoom = db.prepare('SELECT * FROM devices WHERE room_id = ? ORDER BY name');
-const stmtFeaturesByDevice = db.prepare('SELECT * FROM device_features WHERE device_id = ? ORDER BY type');
-const stmtFeatureById = db.prepare('SELECT * FROM device_features WHERE id = ? AND device_id = ?');
-const stmtFeatureByCluster = db.prepare(
-  'SELECT * FROM device_features WHERE device_id = ? AND matter_cluster = ?'
-);
-const stmtFeatureByClusterAndEndpoint = db.prepare(
-  'SELECT * FROM device_features WHERE device_id = ? AND matter_cluster = ? AND endpoint_id = ?'
-);
-const stmtInsertDevice = db.prepare(`
-  INSERT INTO devices (id, matter_node_id, name, nickname, type, brand, room_id, icon, is_online, created_at, updated_at)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)
-`);
-const stmtInsertFeature = db.prepare(`
-  INSERT INTO device_features
-    (id, device_id, name, category, type, min_value, max_value, step, unit, read_only, current_value, matter_cluster, endpoint_id, last_updated)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-`);
-const stmtUpdateDevice = db.prepare(`
-  UPDATE devices SET name = ?, nickname = ?, brand = ?, room_id = ?, icon = ?, updated_at = ? WHERE id = ?
-`);
-const stmtDeleteDevice = db.prepare('DELETE FROM devices WHERE id = ?');
-const stmtUpdateFeature = db.prepare(
-  'UPDATE device_features SET current_value = ?, last_updated = ? WHERE id = ?'
-);
-const stmtMarkOnline = db.prepare('UPDATE devices SET is_online = 1, updated_at = ? WHERE id = ?');
-const stmtMarkAllOffline = db.prepare('UPDATE devices SET is_online = 0');
+const lastCommandTime = new Map();
 
 // ─── Startup ───────────────────────────────────────────────────────────────
 
@@ -298,13 +268,11 @@ const stmtMarkAllOffline = db.prepare('UPDATE devices SET is_online = 0');
  * @returns {void}
  */
 export function resetAllDevicesOffline() {
-  const result = stmtMarkAllOffline.run();
+  const result = DeviceRepository.markAllOffline();
   console.log(`[Device] Reset ${result.changes} device(s) to offline on startup`);
 }
 
 // ─── Internal helpers ──────────────────────────────────────────────────────
-
-const stmtRoomExists = db.prepare('SELECT id FROM rooms WHERE id = ?');
 
 /**
  * Internal helper to retrieve a device record or throw if not found.
@@ -314,7 +282,7 @@ const stmtRoomExists = db.prepare('SELECT id FROM rooms WHERE id = ?');
  * @throws {NotFoundError} If the device does not exist.
  */
 function getDeviceOrThrow(id) {
-  const device = stmtDeviceById.get(id);
+  const device = DeviceRepository.findById(id);
   if (!device) throw new NotFoundError('Device not found');
   return device;
 }
@@ -328,7 +296,7 @@ function getDeviceOrThrow(id) {
  * @throws {NotFoundError} If the feature does not exist on this device.
  */
 function getFeatureOrThrow(featureId, deviceId) {
-  const feature = stmtFeatureById.get(featureId, deviceId);
+  const feature = DeviceRepository.findFeatureById(featureId, deviceId);
   if (!feature) throw new NotFoundError('Feature not found on this device');
   return feature;
 }
@@ -340,7 +308,7 @@ function getFeatureOrThrow(featureId, deviceId) {
  * @returns {object} The enriched device object.
  */
 function attachFeatures(device) {
-  return { ...device, features: stmtFeaturesByDevice.all(device.id) };
+  return { ...device, features: DeviceRepository.findFeatures(device.id) };
 }
 
 /**
@@ -361,21 +329,6 @@ function validateStep(value, minValue, step) {
   }
 }
 
-// ─── DESIGN-1 FIX: Transaction wrapping device + features creation ─────────
-
-const createDeviceTx = db.transaction((deviceParams, featureTemplates, deviceId) => {
-  const [id, matter_node_id, name, nickname, type, brand, room_id, icon, now] = deviceParams;
-  stmtInsertDevice.run(id, matter_node_id, name, nickname, type, brand, room_id, icon, now, now);
-
-  for (const tpl of featureTemplates) {
-    stmtInsertFeature.run(
-      uuidv4(), deviceId, tpl.name, tpl.category, tpl.type,
-      tpl.min_value, tpl.max_value, tpl.step, tpl.unit ?? null,
-      tpl.read_only, tpl.current_value, tpl.matter_cluster ?? null, tpl.endpoint_id ?? 1, now,
-    );
-  }
-});
-
 // ─── CRUD ─────────────────────────────────────────────────────────────────
 
 /**
@@ -386,8 +339,8 @@ const createDeviceTx = db.transaction((deviceParams, featureTemplates, deviceId)
  */
 export function getAllDevices({ room_id } = {}) {
   const rows = room_id
-    ? stmtDevicesByRoom.all(room_id)
-    : stmtAllDevices.all();
+    ? DeviceRepository.findByRoomId(room_id)
+    : DeviceRepository.findAll();
   return rows.map(attachFeatures);
 }
 
@@ -430,7 +383,7 @@ export async function createDevice({ name, type, brand, room_id, matter_node_id,
 
   if (matter_node_id) {
     const normalizedNodeId = String(matter_node_id);
-    if (stmtDeviceByNodeId.get(normalizedNodeId)) {
+    if (DeviceRepository.findByNodeId(normalizedNodeId)) {
       throw new ConflictError(`Matter node ${normalizedNodeId} is already registered`);
     }
 
@@ -475,7 +428,7 @@ export async function createDevice({ name, type, brand, room_id, matter_node_id,
   // 🛡️ RELIABILITY FIX: Verify room_id existence to prevent SQLite FK crashes
   let validatedRoomId = room_id || null;
   if (validatedRoomId) {
-    const roomExists = stmtRoomExists.get(validatedRoomId);
+    const roomExists = DeviceRepository.findRoomExists(validatedRoomId);
     if (!roomExists) {
       console.warn(`[Device] Room ID ${validatedRoomId} does not exist. Defaulting device to Unassigned.`);
       validatedRoomId = null;
@@ -483,23 +436,23 @@ export async function createDevice({ name, type, brand, room_id, matter_node_id,
   }
 
   if (!validatedRoomId) {
-    let defaultRoom = db.prepare('SELECT id FROM rooms WHERE name = ?').get('Default Room');
+    let defaultRoom = DeviceRepository.findRoomByName('Default Room');
     if (!defaultRoom) {
       const newRoomId = uuidv4();
-      db.prepare('INSERT INTO rooms (id, name, created_at, updated_at) VALUES (?, ?, ?, ?)').run(newRoomId, 'Default Room', now, now);
+      DeviceRepository.insertRoom(newRoomId, 'Default Room', now, now);
       defaultRoom = { id: newRoomId };
     }
     validatedRoomId = defaultRoom.id;
   }
 
   // DESIGN-1: both inserts in one atomic transaction
-  createDeviceTx(
+  DeviceRepository.createDeviceTx(
     [id, matter_node_id ? String(matter_node_id) : null, name, nickname ?? null, resolvedType, brand ?? null, validatedRoomId, resolvedIcon ?? 'Plug', now],
     templates,
     id,
   );
 
-  return attachFeatures(stmtDeviceById.get(id));
+  return attachFeatures(DeviceRepository.findById(id));
 }
 
 /**
@@ -518,7 +471,7 @@ export function updateDevice(id, { name, nickname, brand, room_id, icon }) {
   const device = getDeviceOrThrow(id);
   const now = new Date().toISOString();
 
-  stmtUpdateDevice.run(
+  DeviceRepository.updateDevice(
     name ?? device.name,
     nickname ?? device.nickname,
     brand ?? device.brand,
@@ -527,7 +480,7 @@ export function updateDevice(id, { name, nickname, brand, room_id, icon }) {
     now, id,
   );
 
-  return attachFeatures(stmtDeviceById.get(id));
+  return attachFeatures(DeviceRepository.findById(id));
 }
 
 /**
@@ -549,7 +502,7 @@ export async function deleteDevice(id) {
     }
   }
 
-  stmtDeleteDevice.run(id);
+  DeviceRepository.deleteDevice(id);
 
   // 📡 WS-SYNC: Inform all clients that this device is gone
   broadcast({ type: 'DEVICE_DELETED', deviceId: id });
@@ -572,6 +525,13 @@ export async function deleteDevice(id) {
  * @throws {ValidationError} If the value validation or Matter command dispatch fails.
  */
 export async function setFeatureValue(deviceId, featureId, rawValue, userId = null) {
+  const nowTime  = Date.now();
+  const last = lastCommandTime.get(deviceId) || 0;
+  if (nowTime - last < 250) {
+    throw new ApiError('Commands are being sent too quickly. Please wait 250ms.', 429, 'TooManyRequests');
+  }
+  lastCommandTime.set(deviceId, nowTime);
+
   const device = getDeviceOrThrow(deviceId);
   const feature = getFeatureOrThrow(featureId, deviceId);
 
@@ -606,7 +566,7 @@ export async function setFeatureValue(deviceId, featureId, rawValue, userId = nu
 
   // LOGIC-5 FIX: skip universal commands if already in desired state — avoids unintended hardware flickering
   if (!device.matter_node_id && String(value) === String(feature.current_value)) {
-    return attachFeatures(stmtDeviceById.get(deviceId)); // no-op, return current state
+    return attachFeatures(DeviceRepository.findById(deviceId)); // no-op, return current state
   }
 
 
@@ -621,10 +581,10 @@ export async function setFeatureValue(deviceId, featureId, rawValue, userId = nu
       if (feature.type === 'power') {
         await setMatterPower(device.matter_node_id, value, feature.endpoint_id);
         if (value === 'OFF') {
-          const speedFeature = stmtFeatureByClusterAndEndpoint.get(device.id, 'FanControl', feature.endpoint_id)
-            || stmtFeatureByCluster.get(device.id, 'FanControl');
+          const speedFeature = DeviceRepository.findFeatureByClusterAndEndpoint(device.id, 'FanControl', feature.endpoint_id)
+            || DeviceRepository.findFeatureByCluster(device.id, 'FanControl');
           if (speedFeature) {
-            stmtUpdateFeature.run('0', new Date().toISOString(), speedFeature.id);
+            DeviceRepository.updateFeature('0', new Date().toISOString(), speedFeature.id);
           }
         }
       } else if (feature.type === 'brightness') {
@@ -660,10 +620,10 @@ export async function setFeatureValue(deviceId, featureId, rawValue, userId = nu
 
   // ── Persist new state ──────────────────────────────────────────────────
   const now = new Date().toISOString();
-  stmtUpdateFeature.run(String(value), now, featureId);
-  stmtMarkOnline.run(now, deviceId);
+  DeviceRepository.updateFeature(String(value), now, featureId);
+  DeviceRepository.markOnline(now, deviceId);
 
-  const updated = attachFeatures(stmtDeviceById.get(deviceId));
+  const updated = attachFeatures(DeviceRepository.findById(deviceId));
 
   // ── WebSocket broadcast ────────────────────────────────────────────────
   broadcast({ type: 'DEVICE_STATE_CHANGED', deviceId, features: updated.features });

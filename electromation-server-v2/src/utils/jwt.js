@@ -8,13 +8,14 @@
  */
 
 import jwt from 'jsonwebtoken';
+import { JWT_SECRET, JWT_ACCESS_EXPIRES_IN, JWT_REFRESH_EXPIRES_IN } from '../config/env.js';
 
 /**
  * Resolves the JWT secret lazily.
  * @returns {string} The JWT secret key.
  */
 function getSecret() {
-  const secret = process.env.JWT_SECRET;
+  const secret = JWT_SECRET;
   if (!secret) throw new Error('[JWT] JWT_SECRET environment variable is not set');
   return secret;
 }
@@ -27,7 +28,7 @@ function getSecret() {
  */
 export function signAccessToken(payload) {
   return jwt.sign(payload, getSecret(), {
-    expiresIn: process.env.JWT_ACCESS_EXPIRES_IN || '15m',
+    expiresIn: JWT_ACCESS_EXPIRES_IN,
   });
 }
 
@@ -39,7 +40,7 @@ export function signAccessToken(payload) {
  */
 export function signRefreshToken(payload) {
   return jwt.sign(payload, getSecret(), {
-    expiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '365d',
+    expiresIn: JWT_REFRESH_EXPIRES_IN,
   });
 }
 

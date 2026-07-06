@@ -1,11 +1,12 @@
 import { v4 as uuidv4 } from 'uuid';
 import SunCalc from 'suncalc';
-import db from '../config/db.js';
 import { NotFoundError, ValidationError } from '../utils/errors.js';
 import { setFeatureValue } from './device.service.js';
 import { eventBus } from './eventBus.service.js';
 import { getIsMatterReady } from '../matter/index.js';
 import cron from 'node-cron';
+import { HUB_LATITUDE, HUB_LONGITUDE, HUB_TIME_ZONE } from '../config/env.js';
+import * as AutomationRepository from '../repositories/automation.repository.js';
 
 /**
  * Advanced Automation Engine — ZERO DEPENDENCY ARCHITECTURE
@@ -13,105 +14,15 @@ import cron from 'node-cron';
  * 1. Native SQLite Job Queue (Persistent, crash-resilient)
  * 2. Node EventEmitter PubSub (Decoupled side-effects)
  * 3. Promise DAG Execution (Concurrent Matter requests)
- * Resolves an environment variable as a number or returns a fallback.
- * @param {string} name - The environment variable name.
- * @param {number} fallback - The fallback value.
- * @returns {number} The environment variable value as a number, or the fallback.
  */
-function numberEnv(name, fallback) {
-  const value = Number(process.env[name]);
-  return Number.isFinite(value) ? value : fallback;
-}
 
-const DEFAULT_LAT = numberEnv('HUB_LATITUDE', 19.0760);
-const DEFAULT_LON = numberEnv('HUB_LONGITUDE', 72.8777);
-const HUB_TIME_ZONE = process.env.HUB_TIME_ZONE
-  || Intl.DateTimeFormat().resolvedOptions().timeZone
-  || 'UTC';
+const DEFAULT_LAT = HUB_LATITUDE;
+const DEFAULT_LON = HUB_LONGITUDE;
 const WEEKDAY_INDEX = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
 const VALID_SCHEDULE_TYPES = new Set(['time', 'sunrise', 'sunset', 'timer']);
 
 let schedulerInterval = null;
 let executorInterval = null;
-
-// ─── SQL Prepared Statements ───────────────────────────────────────────────
-
-const stmtInsert = db.prepare(`
-  INSERT INTO schedules
-    (id, user_id, name, type, device_id, actions, cron_expression,
-     days_of_week, time_of_day, is_enabled, is_one_off, created_at, updated_at)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-`);
-
-const stmtGetAll = db.prepare(`
-  SELECT s.*, d.name AS device_name, d.type AS device_type, d.icon AS device_icon
-  FROM schedules s
-  LEFT JOIN devices d ON s.device_id = d.id
-  WHERE s.user_id = ?
-  ORDER BY s.updated_at DESC
-`);
-
-const stmtGetAllEnabled = db.prepare(`
-  SELECT * FROM schedules WHERE is_enabled = 1
-`);
-
-const stmtGetById = db.prepare(`
-  SELECT s.*, d.name AS device_name, d.type AS device_type, d.icon AS device_icon
-  FROM schedules s
-  LEFT JOIN devices d ON s.device_id = d.id
-  WHERE s.id = ?
-`);
-
-const stmtUpdate = db.prepare(`
-  UPDATE schedules
-  SET name = ?, type = ?, device_id = ?, actions = ?,
-      days_of_week = ?, time_of_day = ?, 
-      is_one_off = ?, updated_at = ?
-  WHERE id = ?
-`);
-
-const stmtSetEnabled = db.prepare(`
-  UPDATE schedules SET is_enabled = ?, updated_at = ? WHERE id = ?
-`);
-
-const stmtSetLastFired = db.prepare(`
-  UPDATE schedules SET last_fired_at = ? WHERE id = ?
-`);
-
-const stmtDelete = db.prepare('DELETE FROM schedules WHERE id = ?');
-
-const stmtFeatureExists = db.prepare(
-  'SELECT id, name, type FROM device_features WHERE id = ? AND device_id = ? AND read_only = 0'
-);
-
-// ── Queue DB Logic ──
-const stmtInsertJob = db.prepare(`
-  INSERT INTO job_queue (id, schedule_id, execute_after, status, created_at, updated_at)
-  VALUES (?, ?, ?, 'pending', ?, ?)
-`);
-
-const stmtGetPendingJobs = db.prepare(`
-  SELECT * FROM job_queue WHERE status = 'pending' AND execute_after <= ?
-`);
-
-const stmtLockJob = db.prepare(`
-  UPDATE job_queue SET status = 'processing', locked_at = ?, updated_at = ? 
-  WHERE id = ? AND status = 'pending'
-`);
-
-const stmtCompleteJob = db.prepare(`
-  UPDATE job_queue SET status = ?, error_log = ?, updated_at = ?
-  WHERE id = ?
-`);
-
-// ── Injector logic ──
-const stmtPowerFeatureByDevice = db.prepare(`
-  SELECT id, type FROM device_features
-  WHERE device_id = ? AND type = 'power' AND read_only = 0
-  LIMIT 1
-`);
-
-const stmtFeatureTypeById = db.prepare('SELECT type FROM device_features WHERE id = ?');
 
 // ─── Core Helpers ────────────────────────────────────────────────────────
 
@@ -201,7 +112,7 @@ function validateActions(actions) {
 
   const validated = actions.map(a => {
     if (!a.device_id || !a.feature_id || a.value === undefined) throw new ValidationError('Actions require device_id, feature_id, value');
-    const feat = stmtFeatureExists.get(a.feature_id, a.device_id);
+    const feat = AutomationRepository.checkFeatureExists(a.feature_id, a.device_id);
     if (!feat) throw new ValidationError(`feature_id "${a.feature_id}" missing or read-only on device "${a.device_id}"`);
     return {
       device_id: a.device_id,
@@ -225,7 +136,7 @@ function validateActions(actions) {
 function injectAndOrderActions(rawActions) {
   const withTypes = rawActions.map(a => ({
     ...a,
-    feature_type: stmtFeatureTypeById.get(a.feature_id)?.type ?? 'unknown',
+    feature_type: AutomationRepository.findFeatureTypeById(a.feature_id)?.type ?? 'unknown',
   }));
 
   const deviceIds = [...new Set(withTypes.map(a => a.device_id))];
@@ -235,7 +146,7 @@ function injectAndOrderActions(rawActions) {
     const hasPower = withTypes.some(a => a.device_id === device_id && a.feature_type === 'power');
     const needsPower = withTypes.some(a => a.device_id === device_id && ['brightness', 'color', 'speed'].includes(a.feature_type));
     if (needsPower && !hasPower) {
-      const powerFeat = stmtPowerFeatureByDevice.get(device_id);
+      const powerFeat = AutomationRepository.findPowerFeatureByDeviceId(device_id);
       if (powerFeat) {
         injected.unshift({ device_id, feature_id: powerFeat.id, value: 'ON', feature_type: 'power' });
       }
@@ -266,7 +177,7 @@ function sweepSchedules() {
   const now = new Date();
   const { dayOfWeek, hhmm: currentHHMM } = getHubClock(now);
 
-  const schedules = stmtGetAllEnabled.all();
+  const schedules = AutomationRepository.findAllEnabledSchedules();
   const currentIso = now.toISOString();
 
   for (const schedule of schedules) {
@@ -305,10 +216,10 @@ function sweepSchedules() {
 
       console.log(`[JobQueue] Injecting Schedule [${schedule.name}]`);
       // Update last fired to debounce gracefully
-      stmtSetLastFired.run(currentIso, schedule.id);
+      AutomationRepository.setScheduleLastFired(currentIso, schedule.id);
 
       // Persist the transient payload directly to WAL memory
-      stmtInsertJob.run(
+      AutomationRepository.insertJob(
         uuidv4(),
         schedule.id,
         currentIso,
@@ -332,18 +243,18 @@ async function processPendingJobs() {
   const now = new Date().toISOString();
   
   // 1. Fetch pending
-  const pendingJobs = stmtGetPendingJobs.all(now);
+  const pendingJobs = AutomationRepository.findPendingJobs(now);
 
   for (const job of pendingJobs) {
     // 2. Lock Job Atomically (Handles multithreading safety theoretically)
-    const lockRes = stmtLockJob.run(now, now, job.id);
+    const lockRes = AutomationRepository.lockJob(now, now, job.id);
     if (lockRes.changes === 0) continue; // Someone else grabbed it
     
     console.log(`[JobQueue] Processing Job [${job.id}]`);
     let errors = [];
 
     try {
-      const scheduleRaw = stmtGetById.get(job.schedule_id);
+      const scheduleRaw = AutomationRepository.findScheduleById(job.schedule_id);
       if (!scheduleRaw) throw new Error('Parent schedule missing or deleted.');
 
       const schedule = parseRow(scheduleRaw);
@@ -375,7 +286,7 @@ async function processPendingJobs() {
       if (schedule.is_one_off || schedule.type === 'timer') deleteSchedule(schedule.id);
 
       const hadFailures = errors.length > 0;
-      stmtCompleteJob.run(hadFailures ? 'failed' : 'completed', JSON.stringify(errors), now, job.id);
+      AutomationRepository.completeJob(hadFailures ? 'failed' : 'completed', JSON.stringify(errors), now, job.id);
 
       // 5. Fire Event Bus Push
       eventBus.emit(hadFailures ? eventBus.events.AUTOMATION_FAILED : eventBus.events.AUTOMATION_FIRED, {
@@ -391,7 +302,7 @@ async function processPendingJobs() {
 
     } catch (criticalErr) {
       console.error(`[JobQueue] Critical failure on job ${job.id}:`, criticalErr.message);
-      stmtCompleteJob.run('failed', JSON.stringify([criticalErr.message]), now, job.id);
+      AutomationRepository.completeJob('failed', JSON.stringify([criticalErr.message]), now, job.id);
     }
   }
 }
@@ -430,7 +341,7 @@ export function stopScheduler() {
  * @returns {Array<object>} List of parsed schedules.
  */
 export function getSchedules(user_id) {
-  return stmtGetAll.all(user_id).map(parseRow);
+  return AutomationRepository.findAllSchedulesByUserId(user_id).map(parseRow);
 }
 
 /**
@@ -440,7 +351,7 @@ export function getSchedules(user_id) {
  * @throws {NotFoundError} If the schedule is not found.
  */
 export function getScheduleById(id) {
-  return parseRow(stmtGetById.get(id));
+  return parseRow(AutomationRepository.findScheduleById(id));
 }
 
 /**
@@ -469,7 +380,7 @@ export function createSchedule(params) {
   const id = uuidv4();
   const now = new Date().toISOString();
 
-  stmtInsert.run(
+  AutomationRepository.insertSchedule(
     id, user_id, name, type, device_id,
     JSON.stringify(validatedActions),
     null, JSON.stringify(days_of_week), time_of_day,
@@ -477,7 +388,7 @@ export function createSchedule(params) {
     now, now
   );
 
-  return parseRow(stmtGetById.get(id));
+  return parseRow(AutomationRepository.findScheduleById(id));
 }
 
 /**
@@ -488,7 +399,7 @@ export function createSchedule(params) {
  * @throws {NotFoundError} If the schedule is not found.
  */
 export function updateSchedule(id, params) {
-  const existing = stmtGetById.get(id); // use stmtGetById which fetches raw without parseRow
+  const existing = AutomationRepository.findScheduleById(id); // use findScheduleById which fetches raw without parseRow
   if (!existing) throw new NotFoundError('Schedule not found');
 
   const name = params.name ?? existing.name;
@@ -506,7 +417,7 @@ export function updateSchedule(id, params) {
 
   const now = new Date().toISOString();
 
-  stmtUpdate.run(
+  AutomationRepository.updateSchedule(
     name, type, device_id, JSON.stringify(validatedActions),
     JSON.stringify(days), time, 
     is_one_off ? 1 : 0, now, id
@@ -524,7 +435,7 @@ export function updateSchedule(id, params) {
  */
 export function toggleSchedule(id, is_enabled) {
   const now = new Date().toISOString();
-  const res = stmtSetEnabled.run(is_enabled ? 1 : 0, now, id);
+  const res = AutomationRepository.setScheduleEnabled(is_enabled ? 1 : 0, now, id);
   if (res.changes === 0) throw new NotFoundError('Schedule not found');
   return getScheduleById(id);
 }
@@ -535,6 +446,6 @@ export function toggleSchedule(id, is_enabled) {
  * @returns {object} An object indicating success (`{ success: true }`).
  */
 export function deleteSchedule(id) {
-  stmtDelete.run(id);
+  AutomationRepository.deleteSchedule(id);
   return { success: true };
 }

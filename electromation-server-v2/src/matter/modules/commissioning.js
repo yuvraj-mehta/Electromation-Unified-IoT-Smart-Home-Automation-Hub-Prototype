@@ -6,6 +6,7 @@
 import { v4 as uuidv4 } from 'uuid';
 import db from '../../config/db.js';
 import { ValidationError } from '../../utils/errors.js';
+import { WIFI_SSID, WIFI_PASSWORD } from '../../config/env.js';
 import {
   loadMatterModules,
   ManualPairingCodeCodec, CommissioningController,
@@ -101,8 +102,8 @@ export async function commissionDevice(pairingCode) {
     };
 
     if (enableBle) {
-      options.commissioning.wifiSsid = process.env.WIFI_SSID;
-      options.commissioning.wifiPassword = process.env.WIFI_PASSWORD;
+      options.commissioning.wifiSsid = WIFI_SSID;
+      options.commissioning.wifiPassword = WIFI_PASSWORD;
     }
 
     return options;

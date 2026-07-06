@@ -13,18 +13,20 @@
 import { Router } from 'express';
 import * as DeviceController from '../controllers/device.controller.js';
 import authMiddleware from '../middlewares/auth.middleware.js';
+import { validate } from '../../middlewares/validate.js';
+import { createDeviceSchema, setFeatureValueSchema } from '../../schemas/device.schema.js';
 
 const router = Router();
 
 router.use(authMiddleware);
 
 router.get('/',                                   DeviceController.getDevices);
-router.post('/',                                  DeviceController.createDevice);
+router.post('/',                                  validate(createDeviceSchema), DeviceController.createDevice);
 router.get('/:id',                                DeviceController.getDevice);
 router.patch('/:id',                              DeviceController.updateDevice);
 router.delete('/:id',                             DeviceController.deleteDevice);
 
 // Feature control — works for any feature type (power, brightness, color, speed, ...)
-router.post('/:id/features/:featureId/value',     DeviceController.setFeatureValue);
+router.post('/:id/features/:featureId/value',     validate(setFeatureValueSchema), DeviceController.setFeatureValue);
 
 export default router;

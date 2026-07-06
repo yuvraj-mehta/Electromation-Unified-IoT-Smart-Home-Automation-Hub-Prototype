@@ -12,52 +12,14 @@
 
 import { v4 as uuidv4 } from 'uuid';
 import bcrypt from 'bcryptjs';
-import db from '../config/db.js';
 import { signAccessToken, signRefreshToken, verifyToken } from '../utils/jwt.js';
 import { safeUser } from '../utils/safeUser.js';
 import {
   AuthError, ConflictError, ValidationError, NotFoundError,
 } from '../utils/errors.js';
+import * as AuthRepository from '../repositories/auth.repository.js';
 
 const SALT_ROUNDS = 10;
-
-// ─── Cached prepared statements (BUG-4) ───────────────────────────────────
-
-const stmtUserCount    = db.prepare('SELECT COUNT(*) as cnt FROM users');
-const stmtUserByEmail  = db.prepare('SELECT * FROM users WHERE email = ?');
-const stmtUserById     = db.prepare('SELECT * FROM users WHERE id = ?');
-const stmtInsertUser   = db.prepare(`
-  INSERT INTO users (id, firstname, lastname, email, password_hash, role, language, created_at, updated_at)
-  VALUES (?, ?, ?, ?, ?, 'admin', ?, ?, ?)
-`);
-const stmtSessionsByUser  = db.prepare('SELECT * FROM sessions WHERE user_id = ? AND revoked = 0');
-const stmtRevokeSession   = db.prepare('UPDATE sessions SET revoked = 1 WHERE id = ?');
-const stmtRevokeByIdUser  = db.prepare('UPDATE sessions SET revoked = 1 WHERE id = ? AND user_id = ?');
-const stmtInsertSession   = db.prepare(`
-  INSERT INTO sessions (id, user_id, refresh_token_hash, user_agent, expires_at, created_at)
-  VALUES (?, ?, ?, ?, ?, ?)
-`);
-// NEW-1: purge stale sessions before inserting a fresh one
-const stmtPurgeStaleSessions = db.prepare(`
-  DELETE FROM sessions
-  WHERE user_id = ? AND (revoked = 1 OR expires_at < ?)
-`);
-const stmtListSessions = db.prepare(`
-  SELECT id, scope, user_agent, expires_at, created_at, revoked
-  FROM sessions
-  WHERE user_id = ?
-  ORDER BY created_at DESC
-`);
-const stmtActiveSession = db.prepare(`
-  SELECT id
-  FROM sessions
-  WHERE id = ? AND user_id = ? AND revoked = 0 AND expires_at > ?
-`);
-const stmtRevokeOtherSessions = db.prepare(`
-  UPDATE sessions
-  SET revoked = 1
-  WHERE user_id = ? AND id != ? AND revoked = 0
-`);
 
 // ─── Setup check (onboarding gate) ────────────────────────────────────────
 
@@ -66,7 +28,7 @@ const stmtRevokeOtherSessions = db.prepare(`
  * @returns {boolean} True if setup is required (no users exist), false otherwise.
  */
 export function isSetupRequired() {
-  return stmtUserCount.get().cnt === 0;
+  return AuthRepository.countUsers() === 0;
 }
 
 // ─── Signup ────────────────────────────────────────────────────────────────
@@ -95,7 +57,7 @@ export async function signup({ firstname, lastname, email, password, language = 
   }
 
   const normalizedEmail = email.toLowerCase().trim();
-  if (stmtUserByEmail.get(normalizedEmail)) {
+  if (AuthRepository.findUserByEmail(normalizedEmail)) {
     throw new ConflictError('Email is already registered');
   }
 
@@ -103,9 +65,9 @@ export async function signup({ firstname, lastname, email, password, language = 
   const id           = uuidv4();
   const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
 
-  stmtInsertUser.run(id, firstname, lastname ?? null, normalizedEmail, passwordHash, language, now, now);
+  AuthRepository.insertUser(id, firstname, lastname ?? null, normalizedEmail, passwordHash, language, now, now);
 
-  const user   = stmtUserById.get(id);
+  const user   = AuthRepository.findUserById(id);
   const tokens = await _createSession(user.id, user.role, userAgent);
 
   return { ...safeUser(user), ...tokens };
@@ -126,7 +88,7 @@ export async function signup({ firstname, lastname, email, password, language = 
 export async function login({ email, password }, userAgent) {
   if (!email || !password) throw new ValidationError('email and password are required');
 
-  const user = stmtUserByEmail.get(email.toLowerCase().trim());
+  const user = AuthRepository.findUserByEmail(email.toLowerCase().trim());
   if (!user) throw new AuthError('Invalid email or password');
 
   const valid = await bcrypt.compare(password, user.password_hash);
@@ -157,7 +119,7 @@ export async function refreshToken(rawRefreshToken) {
     throw new AuthError('Invalid or expired refresh token');
   }
 
-  const sessions = stmtSessionsByUser.all(payload.userId);
+  const sessions = AuthRepository.findSessionsByUser(payload.userId);
 
   let matchedSession = null;
   for (const s of sessions) {
@@ -172,11 +134,11 @@ export async function refreshToken(rawRefreshToken) {
     throw new AuthError('Refresh token expired. Please log in again.');
   }
 
-  const user = stmtUserById.get(payload.userId);
+  const user = AuthRepository.findUserById(payload.userId);
   if (!user) throw new NotFoundError('User not found');
 
   // Rotate: revoke old session, mint new pair
-  stmtRevokeSession.run(matchedSession.id);
+  AuthRepository.revokeSession(matchedSession.id);
   return _createSession(user.id, user.role, matchedSession.user_agent);
 }
 
@@ -189,7 +151,7 @@ export async function refreshToken(rawRefreshToken) {
  * @returns {boolean} True if the session was successfully revoked, false otherwise.
  */
 export function revokeSession(sessionId, userId) {
-  const result = stmtRevokeByIdUser.run(sessionId, userId);
+  const result = AuthRepository.revokeSessionByIdAndUser(sessionId, userId);
   return result.changes > 0;
 }
 
@@ -200,7 +162,7 @@ export function revokeSession(sessionId, userId) {
  * @returns {number} The count of revoked sessions.
  */
 export function revokeOtherSessions(userId, currentSessionId) {
-  const result = stmtRevokeOtherSessions.run(userId, currentSessionId);
+  const result = AuthRepository.revokeOtherSessions(userId, currentSessionId);
   return result.changes;
 }
 
@@ -213,7 +175,7 @@ export function revokeOtherSessions(userId, currentSessionId) {
  */
 export function isAccessSessionActive({ userId, sessionId }) {
   if (!userId || !sessionId) return false;
-  return Boolean(stmtActiveSession.get(sessionId, userId, new Date().toISOString()));
+  return Boolean(AuthRepository.findActiveSession(sessionId, userId, new Date().toISOString()));
 }
 
 // ─── List active sessions ──────────────────────────────────────────────────
@@ -224,7 +186,7 @@ export function isAccessSessionActive({ userId, sessionId }) {
  * @returns {Array<object>} List of session objects.
  */
 export function listSessions(userId) {
-  return stmtListSessions.all(userId);
+  return AuthRepository.listSessions(userId);
 }
 
 // ─── Private: create session + return token pair ───────────────────────────
@@ -252,9 +214,9 @@ async function _createSession(userId, role, userAgent = null) {
 
   // NEW-1/NEW-2: purge revoked/expired sessions before creating a new one
   // Keeps the sessions table lean and prevents O(n) bcrypt scan during refresh
-  stmtPurgeStaleSessions.run(userId, now);
+  AuthRepository.purgeStaleSessions(userId, now);
 
-  stmtInsertSession.run(sessionId, userId, tokenHash, userAgent, expiresAt.toISOString(), now);
+  AuthRepository.insertSession(sessionId, userId, tokenHash, userAgent, expiresAt.toISOString(), now);
 
   return { access_token: accessToken, refresh_token: refreshTkn };
 }

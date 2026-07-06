@@ -24,11 +24,13 @@ export const app = express();
 export const server = createServer(app);
 
 // ── CORS ──────────────────────────────────────────────────────────────────
-const allowedOrigins = (process.env.CORS_ORIGINS || '')
+import { CORS_ORIGINS, NODE_ENV } from './config/env.js';
+
+const allowedOrigins = CORS_ORIGINS
   .split(',')
   .map(o => o.trim())
   .filter(Boolean);
-const isProduction = process.env.NODE_ENV === 'production';
+const isProduction = NODE_ENV === 'production';
 
 function resolveCorsOrigin(origin, callback) {
   if (!origin) {

@@ -6,6 +6,8 @@
 
 import * as notificationService from '../../services/notification.service.js';
 import { asyncHandler } from '../middlewares/asyncHandler.js';
+import { sendSuccess } from '../../utils/api-response.js';
+import { unauthorized } from '../../utils/api-error.js';
 
 /**
  * Retrieves the list of notifications for the authenticated user.
@@ -15,15 +17,11 @@ import { asyncHandler } from '../middlewares/asyncHandler.js';
  * @returns {Promise<void>} Resolves when notifications are sent.
  */
 export const index = asyncHandler(async (req, res, next) => {
-  try {
-    const userId = req.user.userId || req.user.id;
-    if (!userId) return res.status(401).json({ message: 'User ID missing from token' });
-    
-    const list = notificationService.getNotifications(userId);
-    res.json(list);
-  } catch (err) {
-    next(err);
-  }
+  const userId = req.user.userId || req.user.id;
+  if (!userId) throw unauthorized('User ID missing from token');
+  
+  const list = notificationService.getNotifications(userId);
+  sendSuccess(res, list);
 });
 
 /**
@@ -34,13 +32,9 @@ export const index = asyncHandler(async (req, res, next) => {
  * @returns {Promise<void>} Resolves when update is completed.
  */
 export const markRead = asyncHandler(async (req, res, next) => {
-  try {
-    const userId = req.user.userId || req.user.id;
-    const result = notificationService.markRead(userId, req.params.id);
-    res.json(result);
-  } catch (err) {
-    next(err);
-  }
+  const userId = req.user.userId || req.user.id;
+  const result = notificationService.markRead(userId, req.params.id);
+  sendSuccess(res, result);
 });
 
 /**
@@ -51,13 +45,9 @@ export const markRead = asyncHandler(async (req, res, next) => {
  * @returns {Promise<void>} Resolves when update is completed.
  */
 export const markAllRead = asyncHandler(async (req, res, next) => {
-  try {
-    const userId = req.user.userId || req.user.id;
-    const result = notificationService.markAllRead(userId);
-    res.json(result);
-  } catch (err) {
-    next(err);
-  }
+  const userId = req.user.userId || req.user.id;
+  const result = notificationService.markAllRead(userId);
+  sendSuccess(res, result);
 });
 
 /**
@@ -68,13 +58,9 @@ export const markAllRead = asyncHandler(async (req, res, next) => {
  * @returns {Promise<void>} Resolves when deletion is completed.
  */
 export const remove = asyncHandler(async (req, res, next) => {
-  try {
-    const userId = req.user.userId || req.user.id;
-    const result = notificationService.deleteNotification(userId, req.params.id);
-    res.json(result);
-  } catch (err) {
-    next(err);
-  }
+  const userId = req.user.userId || req.user.id;
+  const result = notificationService.deleteNotification(userId, req.params.id);
+  sendSuccess(res, result);
 });
 
 /**
@@ -85,11 +71,7 @@ export const remove = asyncHandler(async (req, res, next) => {
  * @returns {Promise<void>} Resolves when all notifications are deleted.
  */
 export const clear = asyncHandler(async (req, res, next) => {
-  try {
-    const userId = req.user.userId || req.user.id;
-    const result = notificationService.deleteAllNotifications(userId);
-    res.json(result);
-  } catch (err) {
-    next(err);
-  }
+  const userId = req.user.userId || req.user.id;
+  const result = notificationService.deleteAllNotifications(userId);
+  sendSuccess(res, result);
 });

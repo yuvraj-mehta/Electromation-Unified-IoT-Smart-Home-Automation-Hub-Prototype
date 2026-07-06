@@ -10,7 +10,9 @@ import {
   commissioningController, nodesMap,
 } from './loader.js';
 
-const COMMAND_TIMEOUT_MS = Number(process.env.MATTER_COMMAND_TIMEOUT_MS || 10_000);
+import { MATTER_COMMAND_TIMEOUT_MS } from '../../config/env.js';
+
+const COMMAND_TIMEOUT_MS = MATTER_COMMAND_TIMEOUT_MS;
 
 /**
  * Wraps an asynchronous command execution in a timeout block.

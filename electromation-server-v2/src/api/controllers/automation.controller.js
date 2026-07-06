@@ -5,6 +5,8 @@
  */
 
 import * as AutomationService from '../../services/automation.service.js';
+import { sendSuccess } from '../../utils/api-response.js';
+import { badRequest } from '../../utils/api-error.js';
 
 /**
  * Retrieves all automation schedules created by or assigned to the current user.
@@ -14,9 +16,7 @@ import * as AutomationService from '../../services/automation.service.js';
  * @returns {void}
  */
 export function getSchedules(req, res, next) {
-  try {
-    res.json(AutomationService.getSchedules(req.user.userId));
-  } catch (e) { next(e); }
+  sendSuccess(res, AutomationService.getSchedules(req.user.userId));
 }
 
 /**
@@ -27,9 +27,7 @@ export function getSchedules(req, res, next) {
  * @returns {void}
  */
 export function getSchedule(req, res, next) {
-  try {
-    res.json(AutomationService.getScheduleById(req.params.id));
-  } catch (e) { next(e); }
+  sendSuccess(res, AutomationService.getScheduleById(req.params.id));
 }
 
 /**
@@ -40,13 +38,11 @@ export function getSchedule(req, res, next) {
  * @returns {void}
  */
 export function createSchedule(req, res, next) {
-  try {
-    const schedule = AutomationService.createSchedule({
-      user_id: req.user.userId,
-      ...req.body,
-    });
-    res.status(201).json(schedule);
-  } catch (e) { next(e); }
+  const schedule = AutomationService.createSchedule({
+    user_id: req.user.userId,
+    ...req.body,
+  });
+  sendSuccess(res, schedule, 201, 'Created');
 }
 
 /**
@@ -57,9 +53,7 @@ export function createSchedule(req, res, next) {
  * @returns {void}
  */
 export function updateSchedule(req, res, next) {
-  try {
-    res.json(AutomationService.updateSchedule(req.params.id, req.body));
-  } catch (e) { next(e); }
+  sendSuccess(res, AutomationService.updateSchedule(req.params.id, req.body));
 }
 
 /**
@@ -71,13 +65,11 @@ export function updateSchedule(req, res, next) {
  * @returns {void}
  */
 export function toggleSchedule(req, res, next) {
-  try {
-    const { is_enabled } = req.body;
-    if (typeof is_enabled !== 'boolean' && is_enabled !== 0 && is_enabled !== 1) {
-      return res.status(400).json({ error: 'ValidationError', message: '"is_enabled" must be a boolean' });
-    }
-    res.json(AutomationService.toggleSchedule(req.params.id, Boolean(is_enabled)));
-  } catch (e) { next(e); }
+  const { is_enabled } = req.body;
+  if (typeof is_enabled !== 'boolean' && is_enabled !== 0 && is_enabled !== 1) {
+    throw badRequest('"is_enabled" must be a boolean');
+  }
+  sendSuccess(res, AutomationService.toggleSchedule(req.params.id, Boolean(is_enabled)));
 }
 
 /**
@@ -88,7 +80,5 @@ export function toggleSchedule(req, res, next) {
  * @returns {void}
  */
 export function deleteSchedule(req, res, next) {
-  try {
-    res.json(AutomationService.deleteSchedule(req.params.id));
-  } catch (e) { next(e); }
+  sendSuccess(res, AutomationService.deleteSchedule(req.params.id));
 }
