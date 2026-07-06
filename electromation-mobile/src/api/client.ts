@@ -11,11 +11,17 @@
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Constants from 'expo-constants';
 
-// TODO: Set your hub machine's LAN IP in .env (copy .env.example → .env)
-// 'localhost' does NOT work on a physical device — use the machine's local IP.
-export const API_BASE = process.env.EXPO_PUBLIC_API_URL ?? 'http://192.168.1.100:5002/api/v1';
-export const WS_URL   = process.env.EXPO_PUBLIC_WS_URL  ?? 'ws://192.168.1.100:5002/ws';
+// In development, automatically extract the machine's local IP from the Expo manifest.
+// This prevents having to manually update the IP every time you switch networks.
+let devIp = '10.141.101.127'; // Fallback
+if (__DEV__ && Constants.expoConfig?.hostUri) {
+  devIp = Constants.expoConfig.hostUri.split(':')[0];
+}
+
+export const API_BASE = process.env.EXPO_PUBLIC_API_URL ?? `http://${devIp}:5002/api/v1`;
+export const WS_URL   = process.env.EXPO_PUBLIC_WS_URL  ?? `ws://${devIp}:5002/ws`;
 
 // ─── Token storage ─────────────────────────────────────────────────────────
 const KEYS = {

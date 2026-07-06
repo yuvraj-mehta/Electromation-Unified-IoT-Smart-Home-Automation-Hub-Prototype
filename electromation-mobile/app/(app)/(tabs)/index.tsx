@@ -56,7 +56,7 @@ export default function HomeScreen() {
   const rooms = useAppSelector((s) => s.rooms.rooms);
   const apiLoading = useAppSelector((s) => s.deviceApi.loading);
 
-  const [activeTab, setActiveTab] = useState('');
+  const [activeTab, setActiveTab] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [profilePictureUrl, setProfilePictureUrl] = useState<string | null>(null);
 
@@ -73,7 +73,7 @@ export default function HomeScreen() {
     }
   }, [user?.profile_picture]);
 
-  const currentTab = activeTab || rooms[0]?.name || '';
+  const currentTab = activeTab || 'All';
   const runningCount = devices.filter((d) => isPowerOn(d)).length;
 
   const q = searchQuery.trim().toLowerCase();
@@ -84,10 +84,12 @@ export default function HomeScreen() {
           (d.brand ?? '').toLowerCase().includes(q) ||
           d.type.toLowerCase().includes(q)
       )
-    : devices.filter((d) => {
-        const room = rooms.find((r) => r.id === d.room_id);
-        return room?.name === currentTab;
-      });
+    : currentTab === 'All'
+      ? devices
+      : devices.filter((d) => {
+          const room = rooms.find((r) => r.id === d.room_id);
+          return room?.name === currentTab;
+        });
 
   const isSearching = q.length > 0;
 
@@ -171,14 +173,14 @@ export default function HomeScreen() {
         </View>
 
         {/* Room Switcher tabs */}
-        {!isSearching && rooms.length > 0 && (
+        {!isSearching && (
           <View className="mt-6">
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={{ paddingHorizontal: 24, gap: 16 }}
             >
-              {rooms.map((room) => {
+              {[{ id: 'all', name: 'All' }, ...rooms].map((room) => {
                 const isActive = room.name === currentTab;
                 return (
                   <Pressable

@@ -13,6 +13,8 @@ export interface MatterNode {
 }
 
 export interface CommissionedDevice {
+  id?: string;
+  matter_node_id?: string;
   nodeId: string;
   name: string;
   type: string;
@@ -30,9 +32,23 @@ export interface CommissionRequest {
   type?: string;
 }
 
+export interface AdoptNodeRequest {
+  nodeId: string;
+  name?: string;
+}
+
+export interface AdoptNodeResponse {
+  message: string;
+  nodeId: string;
+  device?: CommissionedDevice;
+}
+
 export const matterApi = {
   commission: (data: CommissionRequest) =>
     api.post<CommissionResponse>('/matter/commission', data),
+
+  adoptNode: (data: AdoptNodeRequest) =>
+    api.post<AdoptNodeResponse>('/matter/adopt-node', data),
 
   getNodes: () =>
     api.get<MatterNode[]>('/matter/devices'),

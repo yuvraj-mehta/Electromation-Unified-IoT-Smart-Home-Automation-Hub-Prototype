@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { View, Text, Pressable } from 'react-native';
+import { View, Text, Pressable, Platform } from 'react-native';
 import { Home, Plus, Clock, Bell, Settings } from 'lucide-react-native';
 import { useAppSelector } from '../../../src/store/hooks';
 
@@ -107,4 +107,3 @@ export default function TabsLayout() {
   );
 }
 
-import { Platform } from 'react-native';

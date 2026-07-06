@@ -1,0 +1,48 @@
+{
+  "id": "cd19e734-c62c-4561-90bc-5185170e59ac",
+  "status": "ERRORED",
+  "platform": "ANDROID",
+  "error": {
+    "errorCode": "EAS_BUILD_UNKNOWN_GRADLE_ERROR",
+    "message": "Gradle build failed with unknown error. See logs for the \"Run gradlew\" phase for more information."
+  },
+  "artifacts": {},
+  "fingerprint": {
+    "id": "019f3253-5461-7c8b-b89e-8443ddc4e682",
+    "hash": "5ffd9f980ed892d4b230a580a3f206e71560841c"
+  },
+  "initiatingActor": {
+    "id": "e39a4396-4b3d-4ce4-88e3-b798e2eec2fc",
+    "displayName": "testingguy"
+  },
+  "logFiles": [
+    "https://storage.googleapis.com/eas-workflows-production/logs/ec9103be-30f5-4530-a7a2-38275bba9a31/cd19e734-c62c-4561-90bc-5185170e59ac/2026-07-05T13%3A04%3A42Z-4a104240-f726-4726-aae4-03fc49f79563.txt?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=www-production%40exponentjs.iam.gserviceaccount.com%2F20260705%2Fauto%2Fstorage%2Fgoog4_request&X-Goog-Date=20260705T130833Z&X-Goog-Expires=900&X-Goog-SignedHeaders=host&X-Goog-Signature=3a2282b0753a1eedf781abb4ad26d0a29be97b45dc4b27b834bbafdb242cc8ede76061b43b87660ea6091a353924f46ab2f63a4fe6b9b37eb899f613cad976a37eb302a51f943bea0633dba616ef35f99ad103f74f867120dbdf61a8128fc1727ca8f10e767e48015d105eb420a707b86e14ee71ce871192b134e421828d21eb23e5297cd69ce3fc17d21623f2e1a74da314b2d7cf9192bb0b651a29e062268e9d9f13c0849b4f0c114e3e2a47f0b97379911f9999c815752c9e670c7ba69ce60a8b7793978ab12b1b04c171d265029052610d150933af2213aa80072fb5ce98fc61bc9017468ab87bf4cc7befe65128b4b4c8b646151022b5781179eb39c820"
+  ],
+  "project": {
+    "id": "ec9103be-30f5-4530-a7a2-38275bba9a31",
+    "name": "electromation-mobile",
+    "slug": "electromation-mobile",
+    "ownerAccount": {
+      "id": "0138a294-388b-4c16-9fda-2c75e51a0002",
+      "name": "testingguy"
+    }
+  },
+  "distribution": "INTERNAL",
+  "buildProfile": "development",
+  "sdkVersion": "54.0.0",
+  "appVersion": "1.0.0",
+  "appBuildVersion": "1",
+  "gitCommitHash": "a9981a5c5373ac7c81bcb900bd55750c3a931331",
+  "gitCommitMessage": "docs(gsd): create execution plans for Matter mobile commissioner migration",
+  "priority": "NORMAL",
+  "createdAt": "2026-07-05T13:04:36.428Z",
+  "updatedAt": "2026-07-05T13:10:02.035Z",
+  "completedAt": "2026-07-05T13:10:01.828Z",
+  "expirationDate": "2026-07-19T13:04:36.458Z",
+  "isForIosSimulator": false,
+  "metrics": {
+    "buildWaitTime": 5790,
+    "buildQueueTime": 4990,
+    "buildDuration": 314620
+  }
+}

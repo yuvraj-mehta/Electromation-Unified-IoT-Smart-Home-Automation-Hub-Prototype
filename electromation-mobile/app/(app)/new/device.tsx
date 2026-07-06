@@ -1,4 +1,5 @@
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
+// import { CameraView, useCameraPermissions } from 'expo-camera';
 import {
   View,
   Text,
@@ -22,11 +23,13 @@ import {
   Thermometer,
   Droplets,
   CheckCircle2,
+  Scan,
 } from 'lucide-react-native';
 import { useAppDispatch, useAppSelector } from '../../../src/store/hooks';
-import { createDevice } from '../../../src/store/deviceApiSlice';
+import { createDevice, updateDeviceRecord } from '../../../src/store/deviceApiSlice';
 import type { DeviceFeature } from '../../../src/api/types';
 import { matterApi } from '../../../src/api/matter.api';
+import { commissionDevice, requestBlePermissions } from '../../../modules/matter-commissioner';
 
 const FEATURE_META: Record<
   string,
@@ -95,12 +98,15 @@ export default function AddDeviceScreen() {
   // Step 1 - name
   const [deviceName, setDeviceName] = useState('');
   const [deviceNickname, setDeviceNickname] = useState('');
+  const [createdDeviceId, setCreatedDeviceId] = useState<string | null>(null);
 
   // Step 2 - commissioning
   const [pairingCode, setPairingCode] = useState('');
   const [commissionState, setCommissionState] = useState<CommissionState>('idle');
   const [commissionError, setCommissionError] = useState('');
   const [matterNodeId, setMatterNodeId] = useState<string | null>(null);
+  const [isScanning, setIsScanning] = useState(false);
+  // const [cameraPermission, requestCameraPermission] = useCameraPermissions();
 
   // Step 3 - room assignment & finalize
   const [selectedRoomId, setSelectedRoomId] = useState('');
@@ -128,8 +134,10 @@ export default function AddDeviceScreen() {
     }
   };
 
-  const handleCommission = async () => {
-    if (pairingCode.length < 8) {
+  const handleCommission = async (payloadOverride?: string) => {
+    const codeToUse = typeof payloadOverride === 'string' ? payloadOverride : pairingCode;
+    
+    if (!codeToUse.startsWith('MT:') && codeToUse.length < 8) {
       setCommissionError('Pairing code must be at least 8 digits.');
       setCommissionState('error');
       return;
@@ -139,51 +147,129 @@ export default function AddDeviceScreen() {
     setCommissionError('');
 
     try {
-      const result = await matterApi.commission({
-        pairingCode,
-        name: deviceName,
-      });
+      console.log("Sending payload for commissioning: ", codeToUse);
+      // Step 1: Request BLE permissions (Android only — iOS is automatic)
+      const permResult = await requestBlePermissions();
+      if (!permResult.granted && permResult.denied.length > 0) {
+        throw new Error(
+          `Bluetooth permissions required: ${permResult.denied.join(', ')}. ` +
+          `Please enable in device Settings > Apps > Electromation > Permissions.`
+        );
+      }
 
-      if (result.device?.nodeId) {
-        setMatterNodeId(result.device.nodeId);
+      // Step 2: Use Google Play Services to push the Wi-Fi credentials over BLE.
+      // (This is required because we don't have our own BLE provisioning code in the React Native app)
+      let googleNodeId: string | null = null;
+      try {
+        const result = await commissionDevice(codeToUse);
+        googleNodeId = result.nodeId;
+      } catch (nativeError: any) {
+        // Google Play Services doesn't know about our Node.js Hub, so it will naturally time out 
+        console.warn("Google commissioning timed out (expected due to missing Hub):", nativeError.message);
+      }
+
+      let finalNodeId = '';
+      if (googleNodeId) {
+        // Step 3a: Google successfully commissioned it (user has a Hub). We just adopt it.
+        const adoptResult = await matterApi.adoptNode({ nodeId: googleNodeId, name: deviceName || 'New Device' });
+        finalNodeId = googleNodeId;
+        
+        if (adoptResult?.device?.id) {
+          setCreatedDeviceId(adoptResult.device.id);
+        }
+        
+        setMatterNodeId(finalNodeId);
         setCommissionState('probing');
-        // Probing buffer
         setTimeout(() => {
           setCommissionState('success');
         }, 6000);
       } else {
-        throw new Error(result.message ?? 'Commissioning failed — device not found.');
+        // Step 3b: Google failed (no Hub), but Wi-Fi credentials were pushed. Commission it over IP!
+        const serverResult = await matterApi.commission({
+          pairingCode: codeToUse,
+          name: deviceName || 'New Device',
+        });
+        
+        if (serverResult?.device?.matter_node_id || serverResult?.device?.nodeId) {
+          finalNodeId = serverResult.device.matter_node_id || serverResult.device.nodeId;
+          if (serverResult?.device?.id) {
+            setCreatedDeviceId(serverResult.device.id);
+          }
+          setMatterNodeId(finalNodeId);
+          setCommissionState('probing');
+          // Give the server 6 s to probe clusters (10×500 ms + buffer)
+          setTimeout(() => {
+            setCommissionState('success');
+          }, 6000);
+        } else {
+           throw new Error(serverResult?.message ?? 'Commissioning failed — device not found.');
+        }
       }
+
     } catch (e: any) {
+      console.error('Commissioning error:', e);
       setCommissionState('error');
-      setCommissionError(
-        e.message?.includes('unreachable')
-          ? 'Matter server is offline. Ensure the hub is running.'
-          : (e.message ?? 'Commissioning failed. Check the pairing code and try again.')
-      );
+      
+      const msg = e?.message || '';
+      if (msg.includes('PAIRING_CODE_INVALID')) {
+        setCommissionError('Invalid pairing code. Please check and try again.');
+      } else if (msg.includes('NOT_IMPLEMENTED')) {
+        setCommissionError('Native Matter module not available. Ensure you are using a development build.');
+      } else {
+        setCommissionError(
+          msg.includes('unreachable')
+            ? 'Device unreachable. Please check if it is powered on.'
+            : msg || 'Commissioning failed.'
+        );
+      }
     }
   };
 
   const handleComplete = async () => {
     setSaving(true);
     try {
-      const result = await dispatch(
-        createDevice({
-          name: deviceName,
-          nickname: deviceNickname || undefined,
-          room_id: selectedRoomId || undefined,
-          matter_node_id: matterNodeId ?? undefined,
-        })
-      ).unwrap();
+      let result;
+      if (createdDeviceId) {
+        result = await dispatch(
+          updateDeviceRecord({
+            id: createdDeviceId,
+            data: {
+              nickname: deviceNickname || undefined,
+              room_id: selectedRoomId || undefined,
+            }
+          })
+        ).unwrap();
+      } else {
+        result = await dispatch(
+          createDevice({
+            name: deviceName,
+            nickname: deviceNickname || undefined,
+            room_id: selectedRoomId || undefined,
+            matter_node_id: matterNodeId ?? undefined,
+          })
+        ).unwrap();
+      }
 
       if (result.features) setDetectedFeatures(result.features);
-      router.replace(`/device/${result.id}`);
+
+      // Defer navigation by one tick to ensure the navigation context is
+      // fully mounted (especially important after returning from the
+      // Google Play Services commissioning Activity intent).
+      const targetId = result?.id;
+      setTimeout(() => {
+        if (targetId) {
+          router.replace(`/device/${targetId}` as any);
+        } else {
+          router.replace('/(app)/(tabs)/' as any);
+        }
+      }, 0);
     } catch (e: any) {
       Alert.alert('Error', e.message ?? 'Failed to add device.');
     } finally {
       setSaving(false);
     }
   };
+
 
   const getHeaderTitle = () => {
     if (step === 1) return 'Add New Device';
@@ -313,20 +399,22 @@ export default function AddDeviceScreen() {
                   
                   <Text className="text-gray-500 text-xs font-semibold mb-1.5">Pairing Code *</Text>
                   <TextInput
-                    value={pairingCode}
+                    value={pairingCode.startsWith('MT:') ? 'QR Code Scanned' : pairingCode}
                     onChangeText={handlePairingCodeChange}
                     placeholder="20202021070"
                     keyboardType="numeric"
-                    maxLength={11}
+                    maxLength={pairingCode.startsWith('MT:') ? 40 : 11}
                     className={`font-mono text-center text-lg tracking-[0.2em] border-2 rounded-xl px-4 py-4 outline-none ${
                       commissionState === 'error'
                         ? 'border-red-400 bg-red-50 text-red-600'
-                        : pairingCode.length === 11
+                        : (pairingCode.length === 11 || pairingCode.startsWith('MT:'))
                           ? 'border-emerald-400 bg-emerald-50 text-emerald-700'
                           : 'border-gray-200 bg-gray-50 text-gray-900 focus:border-[#2e5bf0] focus:bg-white'
                     }`}
                   />
-                  <Text className="text-gray-400 text-[10px] mt-1.5 pl-1">{pairingCode.length}/11 digits</Text>
+                  <Text className="text-gray-400 text-[10px] mt-1.5 pl-1">
+                    {pairingCode.startsWith('MT:') ? 'QR Payload Ready' : `${pairingCode.length}/11 digits`}
+                  </Text>
 
                   {commissionState === 'error' && commissionError && (
                     <View className="flex-row items-start gap-2 bg-red-50 border border-red-200 rounded-xl p-3 mt-3">
@@ -336,9 +424,25 @@ export default function AddDeviceScreen() {
                   )}
                 </View>
 
+                <View className="flex-row items-center my-4">
+                  <View className="flex-1 h-[1px] bg-gray-200" />
+                  <Text className="text-gray-400 font-semibold text-xs mx-4 uppercase">OR</Text>
+                  <View className="flex-1 h-[1px] bg-gray-200" />
+                </View>
+
+                <Pressable
+                  onPress={async () => {
+                    Alert.alert('Camera Disabled', 'Please enter the 11-digit manual pairing code instead.');
+                  }}
+                  className="bg-white border-2 border-[#2e5bf0] rounded-[16px] py-4 items-center justify-center flex-row gap-2 mb-4"
+                >
+                  <Scan size={18} color="#2e5bf0" />
+                  <Text className="text-[#2e5bf0] font-bold text-sm">Scan QR Code</Text>
+                </Pressable>
+
                 <Pressable
                   disabled={pairingCode.length < 8 || commissionState === 'commissioning'}
-                  onPress={handleCommission}
+                  onPress={() => handleCommission()}
                   className={`rounded-[16px] py-4 items-center justify-center flex-row gap-2 ${
                     pairingCode.length >= 8 && commissionState !== 'commissioning'
                       ? 'bg-[#2e5bf0] active:bg-[#1e4ad0]'
@@ -430,6 +534,8 @@ export default function AddDeviceScreen() {
           </View>
         )}
       </ScrollView>
+
+      {/* Camera Scanning UI Temporarily Disabled */}
     </View>
   );
 }

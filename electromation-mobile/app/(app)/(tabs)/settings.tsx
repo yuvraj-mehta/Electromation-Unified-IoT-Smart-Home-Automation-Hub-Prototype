@@ -6,7 +6,7 @@ import {
   Pressable,
   Image,
 } from 'react-native';
-import { User, Cloud, CreditCard, Activity, Bell, LogOut, ChevronRight } from 'lucide-react-native';
+import { User, Cloud, CreditCard, Activity, Bell, LogOut, ChevronRight, BarChart2 } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { useAppDispatch, useAppSelector } from '../../../src/store/hooks';
 import { logoutThunk } from '../../../src/store/authSlice';
@@ -18,6 +18,7 @@ const settingsOptions = [
   { id: 'cloud',         icon: Cloud,      title: 'Cloud Setting',        subtitle: 'Cloud credentials & security',  iconBg: 'bg-purple-100',  iconColor: '#a855f7' },
   { id: 'subscription',  icon: CreditCard, title: 'Subscription & Plan',  subtitle: 'Manage your subscription',      iconBg: 'bg-emerald-100', iconColor: '#10b981' },
   { id: 'device',        icon: Activity,   title: 'Device & System',      subtitle: 'Device management & access',    iconBg: 'bg-orange-100',  iconColor: '#f97316' },
+  { id: 'statistics',    icon: BarChart2,  title: 'Statistics',           subtitle: 'Electricity usage & analytics', iconBg: 'bg-indigo-100',  iconColor: '#6366f1' },
   { id: 'notifications', icon: Bell,       title: 'Notification & Health',subtitle: 'Alerts and device status',      iconBg: 'bg-yellow-100',  iconColor: '#eab308' },
 ];
 

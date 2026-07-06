@@ -76,6 +76,20 @@ export const setFeatureValue = createAsyncThunk(
   },
 );
 
+export const updateDeviceRecord = createAsyncThunk(
+  'deviceApi/update',
+  async (
+    { id, data }: { id: string; data: Partial<Device> },
+    { rejectWithValue },
+  ) => {
+    try {
+      return await deviceApi.update(id, data);
+    } catch (e: any) {
+      return rejectWithValue(e.message ?? 'Failed to update device');
+    }
+  },
+);
+
 export const deleteDeviceRecord = createAsyncThunk(
   'deviceApi/delete',
   async (id: string, { rejectWithValue }) => {
@@ -148,6 +162,9 @@ const deviceApiSlice = createSlice({
     });
 
     // setFeatureValue
+    b.addCase(updateDeviceRecord.fulfilled, (state, a) => {
+      state.devices[a.payload.id] = a.payload;
+    });
     b.addCase(setFeatureValue.fulfilled, (state, a) => {
       state.devices[a.payload.id] = a.payload;
     });

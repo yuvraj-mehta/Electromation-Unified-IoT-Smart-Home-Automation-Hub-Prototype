@@ -58,24 +58,22 @@ export default function AddScreen() {
         <View className="gap-4">
           {/* Add Room */}
           <Pressable
-            onPress={() => router.push('/add/room' as any)}
-            className="bg-white rounded-[24px] p-5 shadow-sm border border-gray-100 flex-row items-center justify-between active:bg-gray-50"
+            onPress={() => router.push('/new/room' as any)}
+            className="flex-row items-center bg-white rounded-3xl p-5 shadow-sm border border-gray-100/50"
           >
-            <View className="flex-row items-center gap-4 flex-1">
-              <View className="w-12 h-12 bg-blue-50 rounded-full items-center justify-center">
-                <DoorOpen size={24} color="#2e5bf0" strokeWidth={2.5} />
-              </View>
-              <View className="flex-1 pr-2">
-                <Text className="text-gray-900 font-bold text-base mb-0.5">Add New Room</Text>
-                <Text className="text-gray-400 text-xs">Create a new room to organize your devices</Text>
-              </View>
+            <View className="w-12 h-12 rounded-2xl bg-blue-50 items-center justify-center mr-4">
+              <DoorOpen size={24} color="#2e5bf0" />
             </View>
-            <ChevronRight size={20} color="#d1d5db" strokeWidth={2.5} />
+            <View className="flex-1">
+              <Text className="text-gray-900 font-bold text-lg mb-0.5">Add New Room</Text>
+              <Text className="text-gray-500 text-sm font-medium">Create a new room to organize your devices</Text>
+            </View>
+            <ChevronRight size={24} color="#CBD5E1" />
           </Pressable>
 
           {/* Add Device */}
           <Pressable
-            onPress={() => router.push('/add/device' as any)}
+            onPress={() => router.push('/new/device' as any)}
             className="bg-white rounded-[24px] p-5 shadow-sm border border-gray-100 flex-row items-center justify-between active:bg-gray-50"
           >
             <View className="flex-row items-center gap-4 flex-1">

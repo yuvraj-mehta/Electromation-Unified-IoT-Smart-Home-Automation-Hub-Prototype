@@ -52,7 +52,7 @@ export default function Home() {
 
   // ── Tab state ──────────────────────────────────────────────────────
   const [activeTab, setActiveTab] = useState(
-    targetRoom || rooms[0]?.name || "",
+    targetRoom || "All",
   );
   const [searchQuery, setSearchQuery] = useState("");
   const profilePictureKey = user?.profile_picture ?? null;
@@ -84,7 +84,7 @@ export default function Home() {
   }, [profilePictureKey]);
 
   // Update active tab when rooms load
-  const currentTab = activeTab || rooms[0]?.name || "";
+  const currentTab = activeTab || "All";
 
   const runningCount = devices.filter((d) => isPowerOn(d)).length;
 
@@ -96,10 +96,12 @@ export default function Home() {
           (d.brand ?? "").toLowerCase().includes(q) ||
           d.type.toLowerCase().includes(q),
       )
-    : devices.filter((d) => {
-        const room = rooms.find((r) => r.id === d.room_id);
-        return room?.name === currentTab;
-      });
+    : currentTab === "All"
+      ? devices
+      : devices.filter((d) => {
+          const room = rooms.find((r) => r.id === d.room_id);
+          return room?.name === currentTab;
+        });
 
   const isSearching = q.length > 0;
 
@@ -200,7 +202,7 @@ export default function Home() {
 
       {/* ── Room Tabs — hidden while searching ──────────────────────────── */}
       <AnimatePresence>
-        {!isSearching && rooms.length > 0 && (
+        {!isSearching && (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
@@ -208,7 +210,7 @@ export default function Home() {
             className="overflow-hidden"
           >
             <div className="flex overflow-x-auto hide-scrollbar px-6 md:px-10 pt-6 pb-2 gap-6 items-center border-b border-gray-200 max-w-4xl md:mx-auto md:w-full">
-              {rooms.map((room) => (
+              {[{ id: "all", name: "All" }, ...rooms].map((room) => (
                 <button
                   key={room.id}
                   onClick={() => setActiveTab(room.name)}

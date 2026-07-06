@@ -33,7 +33,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { motion, AnimatePresence } from "framer-motion";
-import { createDevice } from "../../store/deviceApiSlice";
+import { createDevice, updateDeviceRecord } from "../../store/deviceApiSlice";
 import type { AppDispatch, RootState } from "../../store/store";
 import type { DeviceFeature } from "../../api/types";
 import { matterApi } from "../../api/matter.api";
@@ -111,6 +111,7 @@ export default function AddDevice() {
   // Step 1 — name
   const [deviceName,     setDeviceName]     = useState("");
   const [deviceNickname, setDeviceNickname] = useState("");
+  const [createdDeviceId, setCreatedDeviceId] = useState<string | null>(null);
 
   // Step 2 — commissioning
   const [pairingCode,       setPairingCode]       = useState("");
@@ -164,8 +165,12 @@ export default function AddDevice() {
         name: deviceName,
       });
 
-      if (result.device?.nodeId) {
-        setMatterNodeId(result.device.nodeId);
+      if (result.device?.id) {
+        setCreatedDeviceId(result.device.id);
+      }
+
+      if (result.device?.matter_node_id || result.device?.nodeId) {
+        setMatterNodeId(result.device.matter_node_id || result.device.nodeId);
         setCommissionState("probing");
         // Give the server 6 s to probe clusters (10×500 ms + buffer)
         setTimeout(() => {
@@ -192,15 +197,27 @@ export default function AddDevice() {
     setSaving(true);
     setSaveError("");
     try {
-      const result = await dispatch(
-        createDevice({
-          name:           deviceName,
-          nickname:       deviceNickname || undefined,
-          room_id:        selectedRoomId || undefined,
-          matter_node_id: matterNodeId  ?? undefined,
-          // No 'type' or 'icon' — server infers both from clusters
-        }),
-      ).unwrap();
+      let result;
+      if (createdDeviceId) {
+        result = await dispatch(
+          updateDeviceRecord({
+            id: createdDeviceId,
+            data: {
+              nickname: deviceNickname || undefined,
+              room_id: selectedRoomId || undefined,
+            }
+          })
+        ).unwrap();
+      } else {
+        result = await dispatch(
+          createDevice({
+            name:           deviceName,
+            nickname:       deviceNickname || undefined,
+            room_id:        selectedRoomId || undefined,
+            matter_node_id: matterNodeId  ?? undefined,
+          }),
+        ).unwrap();
+      }
 
       // Cache the features for the panel (result comes from server after probe)
       if (result.features) setDetectedFeatures(result.features);
