@@ -435,16 +435,6 @@ export async function createDevice({ name, type, brand, room_id, matter_node_id,
     }
   }
 
-  if (!validatedRoomId) {
-    let defaultRoom = DeviceRepository.findRoomByName('Default Room');
-    if (!defaultRoom) {
-      const newRoomId = uuidv4();
-      DeviceRepository.insertRoom(newRoomId, 'Default Room', now, now);
-      defaultRoom = { id: newRoomId };
-    }
-    validatedRoomId = defaultRoom.id;
-  }
-
   // DESIGN-1: both inserts in one atomic transaction
   DeviceRepository.createDeviceTx(
     [id, matter_node_id ? String(matter_node_id) : null, name, nickname ?? null, resolvedType, brand ?? null, validatedRoomId, resolvedIcon ?? 'Plug', now],

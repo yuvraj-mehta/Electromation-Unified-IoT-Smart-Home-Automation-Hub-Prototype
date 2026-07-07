@@ -85,6 +85,7 @@ export default function Home() {
 
   // Update active tab when rooms load
   const currentTab = activeTab || "All";
+  const hasUnassignedDevices = devices.some((d) => !d.room_id);
 
   const runningCount = devices.filter((d) => isPowerOn(d)).length;
 
@@ -98,10 +99,12 @@ export default function Home() {
       )
     : currentTab === "All"
       ? devices
-      : devices.filter((d) => {
-          const room = rooms.find((r) => r.id === d.room_id);
-          return room?.name === currentTab;
-        });
+      : currentTab === "Unassigned"
+        ? devices.filter((d) => !d.room_id)
+        : devices.filter((d) => {
+            const room = rooms.find((r) => r.id === d.room_id);
+            return room?.name === currentTab;
+          });
 
   const isSearching = q.length > 0;
 
@@ -210,7 +213,11 @@ export default function Home() {
             className="overflow-hidden"
           >
             <div className="flex overflow-x-auto hide-scrollbar px-6 md:px-10 pt-6 pb-2 gap-6 items-center border-b border-gray-200 max-w-4xl md:mx-auto md:w-full">
-              {[{ id: "all", name: "All" }, ...rooms].map((room) => (
+              {[
+                { id: "all", name: "All" },
+                ...rooms,
+                ...(hasUnassignedDevices ? [{ id: "unassigned", name: "Unassigned" }] : []),
+              ].map((room) => (
                 <button
                   key={room.id}
                   onClick={() => setActiveTab(room.name)}
@@ -376,9 +383,9 @@ export default function Home() {
                               {dev.brand}
                             </p>
                             {/* Room badge when searching */}
-                            {isSearching && room && (
-                              <span className="inline-block mt-2 text-[0.625rem] font-semibold px-2 py-0.5 rounded-full bg-white/20 text-white/80">
-                                {room.name}
+                            {isSearching && (
+                              <span className={`inline-block mt-2 text-[0.625rem] font-semibold px-2 py-0.5 rounded-full ${isOn ? "bg-white/20 text-white/85" : "bg-gray-100 text-gray-500 border border-gray-200"}`}>
+                                {room ? room.name : "Unassigned"}
                               </span>
                             )}
                           </div>

@@ -30,6 +30,7 @@ import SpeedDial from '../../components/SpeedDial';
 import PowerSwitchCard from '../../components/PowerSwitchCard';
 import ColorPickerCard from '../../components/ColorPickerCard';
 import DeviceAutomationsCard from '../../components/automations/DeviceAutomationsCard';
+import DeviceSettingsCard from '../../components/DeviceSettingsCard';
 import { PRESETS as speedPresets } from '../../components/SpeedDial';
 import { Thermometer, Droplets, Activity, Wifi, ShieldAlert } from 'lucide-react';
 
@@ -317,6 +318,11 @@ export default function GenericDevice({ deviceId }: GenericDeviceProps) {
             {motionFeature   && <MotionCard      feature={motionFeature} />}
           </div>
         )}
+
+        {/* ── Device Settings ──────────────────────────────────────────────── */}
+        <div className="px-6 md:px-10 mt-6">
+          <DeviceSettingsCard deviceId={deviceId} />
+        </div>
 
         {/* ── Automations ─────────────────────────────────────────────────── */}
         <div className="px-6 md:px-10 mt-6">

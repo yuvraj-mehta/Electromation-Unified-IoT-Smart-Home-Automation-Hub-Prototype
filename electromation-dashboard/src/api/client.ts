@@ -5,8 +5,8 @@
  * Handles: base URL, Bearer token injection, token refresh, typed errors.
 */
 
-export const API_BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:5002/api/v1';
-export const WS_URL   = import.meta.env.VITE_WS_URL  ?? 'ws://localhost:5002/ws';
+export const API_BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:5003/api/v1';
+export const WS_URL   = import.meta.env.VITE_WS_URL  ?? 'ws://localhost:5003/ws';
 
 // ─── Token storage ─────────────────────────────────────────────────────────
 const KEYS = {
@@ -87,7 +87,8 @@ async function request<T>(
 
       if (!refreshRes.ok) throw new Error('Refresh failed');
 
-      const { access_token, refresh_token } = await refreshRes.json();
+      const body = await refreshRes.json();
+      const { access_token, refresh_token } = body.data ?? body;
       tokenStore.setTokens(access_token, refresh_token);
     })();
 
@@ -113,7 +114,8 @@ async function request<T>(
 
   // 204 No Content
   if (res.status === 204) return undefined as T;
-  return res.json() as Promise<T>;
+  const body = await res.json();
+  return (body?.data !== undefined ? body.data : body) as T;
 }
 
 // ─── Public helpers ────────────────────────────────────────────────────────

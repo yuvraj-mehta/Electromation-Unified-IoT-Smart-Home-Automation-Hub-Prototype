@@ -87,6 +87,10 @@ export async function changePassword(userId, { current_password, new_password })
   const valid = await bcrypt.compare(current_password, user.password_hash);
   if (!valid) throw new AuthError('Current password is incorrect');
 
+  if (await bcrypt.compare(new_password, user.password_hash)) {
+    throw new AppError('New password must differ from current password', 400);
+  }
+
   const hash = await bcrypt.hash(new_password, SALT_ROUNDS);
   UserRepository.updatePassword(hash, new Date().toISOString(), userId);
 

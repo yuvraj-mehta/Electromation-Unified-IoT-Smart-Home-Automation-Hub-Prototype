@@ -7,6 +7,7 @@ import PowerSwitchCard from '../../components/PowerSwitchCard';
 import Header from '../../components/Header';
 import SpeedDial from '../../components/SpeedDial';
 import DeviceAutomationsCard from '../../components/automations/DeviceAutomationsCard';
+import DeviceSettingsCard from '../../components/DeviceSettingsCard';
 
 interface FanProps { deviceId: string }
 
@@ -89,6 +90,9 @@ export default function Fan({ deviceId }: FanProps) {
               </div>
             </div>
           )}
+
+          {/* Device Settings */}
+          <DeviceSettingsCard deviceId={deviceId} />
 
           {/* Automations Card */}
           <DeviceAutomationsCard deviceId={deviceId} />

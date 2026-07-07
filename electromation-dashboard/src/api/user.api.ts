@@ -46,7 +46,8 @@ export const userApi = {
       const body = await res.json().catch(() => ({}));
       throw new Error(body.message ?? 'Upload failed');
     }
-    return res.json();
+    const body = await res.json();
+    return body?.data ?? body;
   },
 
   /** List secondary emails */

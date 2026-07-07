@@ -5,6 +5,7 @@ import type { AppDispatch, RootState } from '../../store/store';
 import { setFeatureValue } from '../../store/deviceApiSlice';
 import Header from '../../components/Header';
 import DeviceAutomationsCard from '../../components/automations/DeviceAutomationsCard';
+import DeviceSettingsCard from '../../components/DeviceSettingsCard';
 
 interface SwitchesProps { deviceId: string }
 
@@ -73,6 +74,11 @@ export default function Switches({ deviceId }: SwitchesProps) {
             </div>
           </motion.div>
         ))}
+      </div>
+      
+      {/* Device Settings */}
+      <div className="mx-6 mt-6">
+        <DeviceSettingsCard deviceId={deviceId} />
       </div>
       
       {/* Automations Card */}
