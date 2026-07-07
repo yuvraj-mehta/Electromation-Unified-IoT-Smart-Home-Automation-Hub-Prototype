@@ -6,7 +6,7 @@
  * "dead" or "frozen" controls during hub boot.
  */
 
-import { getIsMatterReady } from '../../matter/index.js';
+import { getIsMatterReady } from '../matter/index.js';
 
 export default function readinessMiddleware(req, res, next) {
   if (!getIsMatterReady()) {

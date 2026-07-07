@@ -1,33 +1,29 @@
-/**
- * api/controllers/device.controller.js
- */
-
-import * as DeviceService from '../../services/device.service.js';
+import * as DeviceService from '../services/device.service.js';
 import { asyncHandler } from '../middlewares/asyncHandler.js';
-import { sendSuccess } from '../../utils/api-response.js';
+import { sendSuccess } from '../utils/api-response.js';
 
 /**
  * Retrieves all registered devices, optionally filtered by room.
  * @param {import('express').Request} req - Express request object containing optional `room_id` in `req.query`.
  * @param {import('express').Response} res - Express response object.
  * @param {import('express').NextFunction} next - Express next middleware function.
- * @returns {void}
+ * @returns {Promise<void>} Resolves when response is sent.
  */
-export function getDevices(req, res, next) {
+export const getDevices = asyncHandler(async (req, res, next) => {
   const { room_id } = req.query;
-  sendSuccess(res, DeviceService.getAllDevices({ room_id }));
-}
+  sendSuccess(res, await DeviceService.getAllDevices({ room_id }));
+});
 
 /**
  * Retrieves details of a specific device by its unique ID.
  * @param {import('express').Request} req - Express request object containing device ID in `req.params.id`.
  * @param {import('express').Response} res - Express response object.
  * @param {import('express').NextFunction} next - Express next middleware function.
- * @returns {void}
+ * @returns {Promise<void>} Resolves when response is sent.
  */
-export function getDevice(req, res, next) {
-  sendSuccess(res, DeviceService.getDeviceById(req.params.id));
-}
+export const getDevice = asyncHandler(async (req, res, next) => {
+  sendSuccess(res, await DeviceService.getDeviceById(req.params.id));
+});
 
 /**
  * Creates a new device (e.g. a Matter device placeholder or virtual device).
@@ -46,12 +42,12 @@ export const createDevice = asyncHandler(async (req, res, next) => {
  * @param {import('express').Request} req - Express request containing device ID in `req.params.id` and updated fields in `req.body`.
  * @param {import('express').Response} res - Express response object.
  * @param {import('express').NextFunction} next - Express next middleware function.
- * @returns {void}
+ * @returns {Promise<void>} Resolves when response is sent.
  */
-export function updateDevice(req, res, next) {
-  const device = DeviceService.updateDevice(req.params.id, req.body);
+export const updateDevice = asyncHandler(async (req, res, next) => {
+  const device = await DeviceService.updateDevice(req.params.id, req.body);
   sendSuccess(res, device);
-}
+});
 
 /**
  * Deletes a device from the database and terminates active integrations if necessary.

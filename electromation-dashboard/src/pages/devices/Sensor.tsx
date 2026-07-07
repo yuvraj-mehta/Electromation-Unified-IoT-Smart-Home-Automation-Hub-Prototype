@@ -3,7 +3,6 @@ import type { RootState } from "../../store/store";
 import { getFeature } from "../../api/types";
 import Header from "../../components/Header";
 import DeviceAutomationsCard from "../../components/automations/DeviceAutomationsCard";
-import DeviceSettingsCard from "../../components/DeviceSettingsCard";
 import { Activity, ShieldAlert, Wifi } from "lucide-react";
 
 interface SensorProps {
@@ -94,8 +93,6 @@ export default function Sensor({ deviceId }: SensorProps) {
             </div>
           </div>
         )}
-
-        <DeviceSettingsCard deviceId={deviceId} />
 
         <DeviceAutomationsCard deviceId={deviceId} />
       </div>

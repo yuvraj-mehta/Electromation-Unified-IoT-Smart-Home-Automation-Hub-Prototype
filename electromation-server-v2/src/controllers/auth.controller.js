@@ -5,10 +5,10 @@
  * so the session record captures which browser/client created it.
  */
 
-import * as AuthService from '../../services/auth.service.js';
+import * as AuthService from '../services/auth.service.js';
 import { asyncHandler } from '../middlewares/asyncHandler.js';
-import { sendSuccess } from '../../utils/api-response.js';
-import { notFound } from '../../utils/api-error.js';
+import { sendSuccess } from '../utils/api-response.js';
+import { notFound } from '../utils/api-error.js';
 
 /**
  * Checks whether initial hub registration setup is required.
@@ -18,7 +18,7 @@ import { notFound } from '../../utils/api-error.js';
  * @returns {Promise<void>} Resolves when the response is sent.
  */
 export const setupCheck = asyncHandler(async (req, res, next) => {
-  sendSuccess(res, { setup_required: AuthService.isSetupRequired() });
+  sendSuccess(res, { setup_required: await AuthService.isSetupRequired() });
 });
 
 /**
@@ -68,7 +68,7 @@ export const refreshToken = asyncHandler(async (req, res, next) => {
  * @returns {Promise<void>} Resolves when user session is logged out.
  */
 export const logout = asyncHandler(async (req, res, next) => {
-  AuthService.revokeSession(req.user.sessionId, req.user.userId);
+  await AuthService.revokeSession(req.user.sessionId, req.user.userId);
   sendSuccess(res, { success: true });
 });
 
@@ -80,7 +80,7 @@ export const logout = asyncHandler(async (req, res, next) => {
  * @returns {Promise<void>} Resolves when the list of sessions is returned.
  */
 export const getSessions = asyncHandler(async (req, res, next) => {
-  const sessions = AuthService.listSessions(req.user.userId);
+  const sessions = await AuthService.listSessions(req.user.userId);
   sendSuccess(res, sessions);
 });
 
@@ -93,7 +93,7 @@ export const getSessions = asyncHandler(async (req, res, next) => {
  * @returns {Promise<void>} Resolves when session is revoked.
  */
 export const revokeSession = asyncHandler(async (req, res, next) => {
-  const ok = AuthService.revokeSession(req.params.id, req.user.userId);
+  const ok = await AuthService.revokeSession(req.params.id, req.user.userId);
   if (!ok) throw notFound('Session not found');
   sendSuccess(res, { success: true });
 });

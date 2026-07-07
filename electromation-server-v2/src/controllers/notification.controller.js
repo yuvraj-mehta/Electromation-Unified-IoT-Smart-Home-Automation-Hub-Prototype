@@ -4,10 +4,10 @@
  * Handlers for notification-related REST endpoints.
  */
 
-import * as notificationService from '../../services/notification.service.js';
+import * as notificationService from '../services/notification.service.js';
 import { asyncHandler } from '../middlewares/asyncHandler.js';
-import { sendSuccess } from '../../utils/api-response.js';
-import { unauthorized } from '../../utils/api-error.js';
+import { sendSuccess } from '../utils/api-response.js';
+import { unauthorized } from '../utils/api-error.js';
 
 /**
  * Retrieves the list of notifications for the authenticated user.
@@ -20,7 +20,7 @@ export const index = asyncHandler(async (req, res, next) => {
   const userId = req.user.userId || req.user.id;
   if (!userId) throw unauthorized('User ID missing from token');
   
-  const list = notificationService.getNotifications(userId);
+  const list = await notificationService.getNotifications(userId);
   sendSuccess(res, list);
 });
 
@@ -33,7 +33,7 @@ export const index = asyncHandler(async (req, res, next) => {
  */
 export const markRead = asyncHandler(async (req, res, next) => {
   const userId = req.user.userId || req.user.id;
-  const result = notificationService.markRead(userId, req.params.id);
+  const result = await notificationService.markRead(userId, req.params.id);
   sendSuccess(res, result);
 });
 
@@ -46,7 +46,7 @@ export const markRead = asyncHandler(async (req, res, next) => {
  */
 export const markAllRead = asyncHandler(async (req, res, next) => {
   const userId = req.user.userId || req.user.id;
-  const result = notificationService.markAllRead(userId);
+  const result = await notificationService.markAllRead(userId);
   sendSuccess(res, result);
 });
 
@@ -59,7 +59,7 @@ export const markAllRead = asyncHandler(async (req, res, next) => {
  */
 export const remove = asyncHandler(async (req, res, next) => {
   const userId = req.user.userId || req.user.id;
-  const result = notificationService.deleteNotification(userId, req.params.id);
+  const result = await notificationService.deleteNotification(userId, req.params.id);
   sendSuccess(res, result);
 });
 
@@ -72,6 +72,6 @@ export const remove = asyncHandler(async (req, res, next) => {
  */
 export const clear = asyncHandler(async (req, res, next) => {
   const userId = req.user.userId || req.user.id;
-  const result = notificationService.deleteAllNotifications(userId);
+  const result = await notificationService.deleteAllNotifications(userId);
   sendSuccess(res, result);
 });

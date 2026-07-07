@@ -51,10 +51,10 @@ function safeSend(ws, payload) {
  * @param {WebSocket} ws - The client socket to validate.
  * @returns {boolean} True if the backing session is active and token has not expired, false otherwise.
  */
-function isSocketSessionValid(ws) {
+async function isSocketSessionValid(ws) {
   if (!ws.userId || !ws.sessionId) return false;
   if (ws.accessTokenExpiresAt && Date.now() >= ws.accessTokenExpiresAt) return false;
-  return isAccessSessionActive({ userId: ws.userId, sessionId: ws.sessionId });
+  return await isAccessSessionActive({ userId: ws.userId, sessionId: ws.sessionId });
 }
 
 /**
@@ -72,14 +72,14 @@ export function setupWebSocket(httpServer) {
   });
 
   // 💓 PROACTIVE-HEARTBEAT: Probe all clients every 30s to detect ghost peers
-  heartbeatInterval = setInterval(() => {
+  heartbeatInterval = setInterval(async () => {
     for (const ws of clients) {
       if (ws.isAlive === false) {
         console.warn(`[WS] Terminating zombie connection (userId=${ws.userId})`);
         clients.delete(ws);
         return ws.terminate();
       }
-      if (!isSocketSessionValid(ws)) {
+      if (!(await isSocketSessionValid(ws))) {
         console.warn(`[WS] Closing expired or revoked session (userId=${ws.userId})`);
         clients.delete(ws);
         safeSend(ws, JSON.stringify({ type: 'ERROR', message: 'Session expired or revoked' }));
@@ -90,14 +90,14 @@ export function setupWebSocket(httpServer) {
     }
   }, 30000);
 
-  wss.on('connection', (ws, req) => {
+  wss.on('connection', async (ws, req) => {
     // ── Auth ──────────────────────────────────────────────────────────
     try {
       const { searchParams } = new URL(req.url, 'http://localhost');
       const token = searchParams.get('token');
       if (!token) throw new Error('No token provided');
       const payload = verifyToken(token);
-      if (!isAccessSessionActive(payload)) throw new Error('Session expired or revoked');
+      if (!(await isAccessSessionActive(payload))) throw new Error('Session expired or revoked');
       ws.userId = payload.userId;
       ws.sessionId = payload.sessionId;
       ws.accessTokenExpiresAt = payload.exp ? payload.exp * 1000 : null;

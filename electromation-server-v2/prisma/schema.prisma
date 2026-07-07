@@ -1,0 +1,153 @@
+generator client {
+  provider        = "prisma-client-js"
+  output          = "../src/generated/prisma"
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id               String         @id
+  firstname        String
+  lastname         String?
+  email            String         @unique
+  password_hash    String
+  role             String         @default("admin")
+  language         String         @default("en")
+  birthdate        String?
+  profile_picture  String?
+  secondary_emails String         @default("[]")
+  created_at       String
+  updated_at       String
+  sessions         Session[]
+  rooms            Room[]
+  notifications    Notification[]
+  schedules        Schedule[]
+
+  @@map("users")
+}
+
+model Session {
+  id                 String  @id
+  user_id            String
+  refresh_token_hash String
+  scope              String  @default("[\"dashboard:read\",\"dashboard:write\"]")
+  user_agent         String?
+  expires_at         String
+  created_at         String
+  revoked            Int     @default(0)
+  user               User    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model Room {
+  id         String   @id
+  name       String
+  icon       String?  @default("Home")
+  created_by String?
+  created_at String
+  updated_at String
+  creator    User?    @relation(fields: [created_by], references: [id], onDelete: SetNull)
+  devices    Device[]
+
+  @@map("rooms")
+}
+
+model Device {
+  id             String          @id
+  matter_node_id String?         @unique
+  name           String
+  nickname       String?
+  type           String
+  brand          String?
+  room_id        String?
+  vendor_name    String?
+  product_id     String?
+  is_online      Int             @default(0)
+  icon           String?         @default("Plug")
+  created_at     String
+  updated_at     String
+  room           Room?           @relation(fields: [room_id], references: [id], onDelete: SetNull)
+  features       DeviceFeature[]
+  notifications  Notification[]
+  schedules      Schedule[]
+
+  @@map("devices")
+}
+
+model DeviceFeature {
+  id             String  @id
+  device_id      String
+  name           String
+  category       String
+  type           String
+  min_value      Float?  @default(0)
+  max_value      Float?  @default(1)
+  step           Float?  @default(1)
+  unit           String?
+  read_only      Int?    @default(0)
+  current_value  String?
+  matter_cluster String?
+  endpoint_id    Int     @default(1)
+  last_updated   String?
+  device         Device  @relation(fields: [device_id], references: [id], onDelete: Cascade)
+
+  @@unique([device_id, matter_cluster, endpoint_id])
+  @@map("device_features")
+}
+
+model Notification {
+  id          String  @id
+  user_id     String
+  title       String
+  message     String
+  category    String  @default("system")
+  icon        String  @default("bell")
+  is_read     Int     @default(0)
+  device_id   String?
+  endpoint_id Int?
+  created_at  String
+  user        User    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  device      Device? @relation(fields: [device_id], references: [id], onDelete: SetNull)
+
+  @@map("notifications")
+}
+
+model Schedule {
+  id              String     @id
+  user_id         String
+  name            String
+  type            String     @default("time")
+  device_id       String?
+  actions         String     @default("[]")
+  cron_expression String?
+  days_of_week    String     @default("[]")
+  time_of_day     String?
+  is_enabled      Int        @default(1)
+  is_one_off      Int        @default(0)
+  last_fired_at   String?
+  created_at      String
+  updated_at      String
+  user            User       @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  device          Device?    @relation(fields: [device_id], references: [id], onDelete: Cascade)
+  jobs            JobQueue[]
+
+  @@map("schedules")
+}
+
+model JobQueue {
+  id            String   @id
+  schedule_id   String
+  execute_after String
+  status        String   @default("pending")
+  error_log     String?
+  locked_at     String?
+  created_at    String
+  updated_at    String
+  schedule      Schedule @relation(fields: [schedule_id], references: [id], onDelete: Cascade)
+
+  @@map("job_queue")
+}

@@ -1,26 +1,56 @@
-import db from '../config/db.js';
+import { prisma } from '../config/prisma.js';
 
-const stmtAllRooms        = db.prepare('SELECT * FROM rooms ORDER BY name ASC');
-const stmtRoomById        = db.prepare('SELECT * FROM rooms WHERE id = ?');
-const stmtInsertRoom      = db.prepare(`
-  INSERT INTO rooms (id, name, icon, created_by, created_at, updated_at)
-  VALUES (?, ?, ?, ?, ?, ?)
-`);
-const stmtUpdateRoom      = db.prepare(`
-  UPDATE rooms SET name = ?, icon = ?, updated_at = ? WHERE id = ?
-`);
-const stmtDeleteRoom      = db.prepare('DELETE FROM rooms WHERE id = ?');
-const stmtDevicesByRoom   = db.prepare('SELECT * FROM devices WHERE room_id = ?');
-const stmtFeaturesByDevice = db.prepare(
-  'SELECT * FROM device_features WHERE device_id = ? ORDER BY type'
-);
+export const findAll = async () => {
+  return await prisma.room.findMany({
+    orderBy: { name: 'asc' }
+  });
+};
 
-export const findAll = () => stmtAllRooms.all();
-export const findById = (id) => stmtRoomById.get(id);
-export const insert = (id, name, icon, userId, createdAt, updatedAt) =>
-  stmtInsertRoom.run(id, name, icon, userId, createdAt, updatedAt);
-export const update = (name, icon, updatedAt, id) =>
-  stmtUpdateRoom.run(name, icon, updatedAt, id);
-export const remove = (id) => stmtDeleteRoom.run(id);
-export const findDevicesByRoomId = (roomId) => stmtDevicesByRoom.all(roomId);
-export const findFeaturesByDeviceId = (deviceId) => stmtFeaturesByDevice.all(deviceId);
+export const findById = async (id) => {
+  return await prisma.room.findUnique({
+    where: { id }
+  });
+};
+
+export const insert = async (id, name, icon, userId, createdAt, updatedAt) => {
+  return await prisma.room.create({
+    data: {
+      id,
+      name,
+      icon,
+      created_by: userId,
+      created_at: createdAt,
+      updated_at: updatedAt
+    }
+  });
+};
+
+export const update = async (name, icon, updatedAt, id) => {
+  return await prisma.room.update({
+    where: { id },
+    data: {
+      name,
+      icon,
+      updated_at: updatedAt
+    }
+  });
+};
+
+export const remove = async (id) => {
+  return await prisma.room.delete({
+    where: { id }
+  });
+};
+
+export const findDevicesByRoomId = async (roomId) => {
+  return await prisma.device.findMany({
+    where: { room_id: roomId }
+  });
+};
+
+export const findFeaturesByDeviceId = async (deviceId) => {
+  return await prisma.deviceFeature.findMany({
+    where: { device_id: deviceId },
+    orderBy: { type: 'asc' }
+  });
+};

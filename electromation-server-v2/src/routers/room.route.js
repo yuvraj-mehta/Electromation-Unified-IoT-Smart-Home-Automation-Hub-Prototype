@@ -5,8 +5,8 @@
 import { Router } from 'express';
 import * as RoomController from '../controllers/room.controller.js';
 import authMiddleware from '../middlewares/auth.middleware.js';
-import { validate } from '../../middlewares/validate.js';
-import { createRoomSchema } from '../../schemas/room.schema.js';
+import { validate } from '../middlewares/validate.js';
+import { createRoomSchema } from '../schemas/room.schema.js';
 
 const router = Router();
 

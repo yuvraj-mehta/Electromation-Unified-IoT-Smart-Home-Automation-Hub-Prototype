@@ -5,8 +5,8 @@
 import { Router } from 'express';
 import * as AuthController from '../controllers/auth.controller.js';
 import authMiddleware from '../middlewares/auth.middleware.js';
-import { validate } from '../../middlewares/validate.js';
-import { signupSchema, loginSchema, refreshSchema } from '../../schemas/auth.schema.js';
+import { validate } from '../middlewares/validate.js';
+import { signupSchema, loginSchema, refreshSchema } from '../schemas/auth.schema.js';
 
 const router = Router();
 

@@ -9,6 +9,7 @@ const tempDir = mkdtempSync(path.join(os.tmpdir(), 'electromation-api-auth-'));
 process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = 'api-auth-routes-test-secret';
 process.env.SQLITE_PATH = path.join(tempDir, 'electromation-test.db');
+process.env.DATABASE_URL = 'file:' + process.env.SQLITE_PATH;
 
 let app;
 let db;
@@ -16,6 +17,12 @@ let accessToken;
 let userId;
 
 beforeAll(async () => {
+  const Database = (await import('better-sqlite3')).default;
+  const { initSchema } = await import('../setup/db.setup.js');
+  const setupDb = new Database(process.env.SQLITE_PATH);
+  initSchema(setupDb);
+  setupDb.close();
+
   ({ app } = await import('../../src/server.js'));
   ({ default: db } = await import('../../src/config/db.js'));
 
@@ -34,8 +41,12 @@ beforeAll(async () => {
   userId = signupRes.body.data.id;
 });
 
-afterAll(() => {
+afterAll(async () => {
   db?.close();
+  try {
+    const { prisma } = await import('../../src/config/prisma.js');
+    await prisma.$disconnect();
+  } catch (_) {}
   rmSync(tempDir, { recursive: true, force: true });
 });
 
@@ -182,6 +193,84 @@ describe('auth middleware and user route boundaries', () => {
     expect(res.body).toMatchObject({
       error: 'AppError',
       message: 'New password must differ from current password',
+    });
+  });
+
+  it('allows logging in using a secondary email', async () => {
+    // 1. Add secondary email
+    await request(app)
+      .post('/api/v1/me/emails')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send({ email: 'secondary.tester@example.com' })
+      .expect(201);
+
+    // 2. Login using secondary email
+    const res = await request(app)
+      .post('/api/v1/auth/login')
+      .send({
+        email: 'secondary.tester@example.com',
+        password: 'correct-horse-battery-staple',
+      })
+      .expect(200);
+
+    expect(res.body.data).toMatchObject({
+      id: userId,
+      email: 'route.tester@example.com',
+      firstname: 'Route',
+    });
+    expect(res.body.data).toHaveProperty('access_token');
+    expect(res.body.data).toHaveProperty('refresh_token');
+  });
+
+  it('prevents substring account hijacking on secondary emails', async () => {
+    await request(app)
+      .post('/api/v1/me/emails')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send({ email: 'admin@company.com' })
+      .expect(201);
+
+    const res = await request(app)
+      .post('/api/v1/auth/login')
+      .send({
+        email: 'min@company.com',
+        password: 'correct-horse-battery-staple',
+      })
+      .expect(401);
+
+    expect(res.body).toMatchObject({
+      error: 'AuthError',
+      message: 'Invalid email or password'
+    });
+  });
+
+  it('refreshes token successfully and updates session', async () => {
+    const loginRes = await request(app)
+      .post('/api/v1/auth/login')
+      .send({
+        email: 'route.tester@example.com',
+        password: 'correct-horse-battery-staple',
+      })
+      .expect(200);
+
+    const refreshToken = loginRes.body.data.refresh_token;
+
+    const refreshRes = await request(app)
+      .post('/api/v1/auth/token')
+      .send({ refresh_token: refreshToken })
+      .expect(200);
+
+    expect(refreshRes.body.data).toHaveProperty('access_token');
+    expect(refreshRes.body.data).toHaveProperty('refresh_token');
+    expect(refreshRes.body.data.refresh_token).not.toBe(refreshToken);
+
+    const revokedRes = await request(app)
+      .post('/api/v1/auth/token')
+      .send({ refresh_token: refreshToken })
+      .expect(401);
+
+    expect(revokedRes.body).toMatchObject({
+      error: 'AuthError',
+      message: 'Refresh token not recognised or already revoked',
     });
   });
 });

@@ -1,9 +1,3 @@
-/**
- * services/notification.service.js
- *
- * CRUD for user notifications and real-time broadcasting.
- */
-
 import { v4 as uuidv4 } from 'uuid';
 import { sendToUser } from '../websocket/gateway.js';
 import { NotFoundError } from '../utils/errors.js';
@@ -29,12 +23,12 @@ export async function createNotification({ user_id, title, message, category = '
   const id = uuidv4();
   const created_at = new Date().toISOString();
 
-  NotificationRepository.insert(id, user_id, title, message, category, icon, device_id, endpoint_id, created_at);
-  const notification = NotificationRepository.findById(id, user_id);
+  await NotificationRepository.insert(id, user_id, title, message, category, icon, device_id, endpoint_id, created_at);
+  const notification = await NotificationRepository.findById(id, user_id);
 
   // 🛡️ RETENTION-FIX: Keep only the latest 200 notifications per user
   try {
-    NotificationRepository.purgeStale(user_id);
+    await NotificationRepository.purgeStale(user_id);
   } catch (err) {
     console.warn('[Notification] Cleanup failed:', err.message);
   }
@@ -51,32 +45,32 @@ export async function createNotification({ user_id, title, message, category = '
 /**
  * Fetch latest visible notifications (up to 100) for a user, sorted newest first.
  * @param {string} user_id - Owner user ID.
- * @returns {Array<object>} List of notifications.
+ * @returns {Promise<Array<object>>} List of notifications.
  */
-export function getNotifications(user_id) {
-  return NotificationRepository.findVisible(user_id);
+export async function getNotifications(user_id) {
+  return await NotificationRepository.findVisible(user_id);
 }
 
 /**
  * Mark a single notification as read.
  * @param {string} user_id - The user ID.
  * @param {string} id - The notification ID.
- * @returns {object} An object indicating success (`{ success: true }`).
+ * @returns {Promise<object>} An object indicating success (`{ success: true }`).
  * @throws {NotFoundError} If the notification is not found.
  */
-export function markRead(user_id, id) {
-  const result = NotificationRepository.markRead(id, user_id);
-  if (result.changes === 0) throw new NotFoundError('Notification not found');
+export async function markRead(user_id, id) {
+  const result = await NotificationRepository.markRead(id, user_id);
+  if (result.count === 0) throw new NotFoundError('Notification not found');
   return { success: true };
 }
 
 /**
  * Mark all notifications as read for a user.
  * @param {string} user_id - The user ID.
- * @returns {object} An object indicating success (`{ success: true }`).
+ * @returns {Promise<object>} An object indicating success (`{ success: true }`).
  */
-export function markAllRead(user_id) {
-  NotificationRepository.markAllRead(user_id);
+export async function markAllRead(user_id) {
+  await NotificationRepository.markAllRead(user_id);
   return { success: true };
 }
 
@@ -84,22 +78,22 @@ export function markAllRead(user_id) {
  * Delete a specific notification.
  * @param {string} user_id - The user ID.
  * @param {string} id - The notification ID.
- * @returns {object} An object indicating success (`{ success: true }`).
+ * @returns {Promise<object>} An object indicating success (`{ success: true }`).
  * @throws {NotFoundError} If the notification is not found.
  */
-export function deleteNotification(user_id, id) {
-  const result = NotificationRepository.remove(id, user_id);
-  if (result.changes === 0) throw new NotFoundError('Notification not found');
+export async function deleteNotification(user_id, id) {
+  const result = await NotificationRepository.remove(id, user_id);
+  if (result.count === 0) throw new NotFoundError('Notification not found');
   return { success: true };
 }
 
 /**
  * Clear all notifications for a user.
  * @param {string} user_id - The user ID.
- * @returns {object} An object indicating success (`{ success: true }`).
+ * @returns {Promise<object>} An object indicating success (`{ success: true }`).
  */
-export function deleteAllNotifications(user_id) {
-  NotificationRepository.removeAll(user_id);
+export async function deleteAllNotifications(user_id) {
+  await NotificationRepository.removeAll(user_id);
   return { success: true };
 }
 

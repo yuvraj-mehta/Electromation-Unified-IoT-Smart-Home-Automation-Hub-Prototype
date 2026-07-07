@@ -15,4 +15,5 @@ export const HUB_LONGITUDE          = parseFloat(process.env.HUB_LONGITUDE) || 7
 export const UPLOADS_DIR_ENV        = process.env.UPLOADS_DIR            || './uploads';
 export const MATTER_STORAGE_PATH    = process.env.MATTER_STORAGE_PATH    || './data/matter';
 export const MATTER_COMMAND_TIMEOUT_MS = Number(process.env.MATTER_COMMAND_TIMEOUT_MS || 10_000);
+export const DATABASE_URL           = process.env.DATABASE_URL           || 'file:./data/electromation.db';
 

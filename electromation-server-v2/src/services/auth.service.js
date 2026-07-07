@@ -1,34 +1,22 @@
-/**
- * services/auth.service.js
- *
- * Handles: signup, login, token refresh, logout, list/revoke sessions.
- * Phase 1 — single-user model: signup blocked if any user already exists.
- *
- * Fixes applied:
- *   BUG-4  — prepared statements cached at module level
- *   DESIGN-3 — user_agent captured and stored in sessions
- *   QUALITY-4 — uses shared safeUser() from utils/safeUser.js
- */
-
-import { v4 as uuidv4 } from 'uuid';
 import bcrypt from 'bcryptjs';
-import { signAccessToken, signRefreshToken, verifyToken } from '../utils/jwt.js';
+import { v4 as uuidv4 } from 'uuid';
 import { safeUser } from '../utils/safeUser.js';
+import { signAccessToken, signRefreshToken, verifyToken } from '../utils/jwt.js';
 import {
-  AuthError, ConflictError, ValidationError, NotFoundError,
+  AuthError, ConflictError, NotFoundError, ValidationError,
 } from '../utils/errors.js';
 import * as AuthRepository from '../repositories/auth.repository.js';
 
 const SALT_ROUNDS = 10;
 
-// ─── Setup check (onboarding gate) ────────────────────────────────────────
+// ─── Setup check ────────────────────────────────────────────────────────────
 
 /**
  * Checks whether setup/onboarding is required by checking if there are no registered users.
- * @returns {boolean} True if setup is required (no users exist), false otherwise.
+ * @returns {Promise<boolean>} True if setup is required (no users exist), false otherwise.
  */
-export function isSetupRequired() {
-  return AuthRepository.countUsers() === 0;
+export async function isSetupRequired() {
+  return (await AuthRepository.countUsers()) === 0;
 }
 
 // ─── Signup ────────────────────────────────────────────────────────────────
@@ -52,12 +40,12 @@ export async function signup({ firstname, lastname, email, password, language = 
     throw new ValidationError('firstname, email, and password are required');
   }
 
-  if (!isSetupRequired()) {
+  if (!(await isSetupRequired())) {
     throw new ConflictError('Signup is closed after the first admin account is created');
   }
 
   const normalizedEmail = email.toLowerCase().trim();
-  if (AuthRepository.findUserByEmail(normalizedEmail)) {
+  if (await AuthRepository.findUserByEmail(normalizedEmail)) {
     throw new ConflictError('Email is already registered');
   }
 
@@ -65,9 +53,9 @@ export async function signup({ firstname, lastname, email, password, language = 
   const id           = uuidv4();
   const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
 
-  AuthRepository.insertUser(id, firstname, lastname ?? null, normalizedEmail, passwordHash, language, now, now);
+  await AuthRepository.insertUser(id, firstname, lastname ?? null, normalizedEmail, passwordHash, language, now, now);
 
-  const user   = AuthRepository.findUserById(id);
+  const user   = await AuthRepository.findUserById(id);
   const tokens = await _createSession(user.id, user.role, userAgent);
 
   return { ...safeUser(user), ...tokens };
@@ -88,7 +76,7 @@ export async function signup({ firstname, lastname, email, password, language = 
 export async function login({ email, password }, userAgent) {
   if (!email || !password) throw new ValidationError('email and password are required');
 
-  const user = AuthRepository.findUserByEmail(email.toLowerCase().trim());
+  const user = await AuthRepository.findUserByEmail(email.toLowerCase().trim());
   if (!user) throw new AuthError('Invalid email or password');
 
   const valid = await bcrypt.compare(password, user.password_hash);
@@ -119,27 +107,29 @@ export async function refreshToken(rawRefreshToken) {
     throw new AuthError('Invalid or expired refresh token');
   }
 
-  const sessions = AuthRepository.findSessionsByUser(payload.userId);
-
-  let matchedSession = null;
-  for (const s of sessions) {
-    if (await bcrypt.compare(rawRefreshToken, s.refresh_token_hash)) {
-      matchedSession = s;
-      break;
-    }
+  if (!payload.sessionId) {
+    throw new AuthError('Invalid or expired refresh token');
   }
 
-  if (!matchedSession) throw new AuthError('Refresh token not recognised or already revoked');
+  const matchedSession = await AuthRepository.findSessionById(payload.sessionId);
+
+  if (!matchedSession || matchedSession.revoked === 1) {
+    throw new AuthError('Refresh token not recognised or already revoked');
+  }
+
+  const isValid = await bcrypt.compare(rawRefreshToken, matchedSession.refresh_token_hash);
+  if (!isValid) throw new AuthError('Refresh token not recognised or already revoked');
+
   if (new Date(matchedSession.expires_at) < new Date()) {
     throw new AuthError('Refresh token expired. Please log in again.');
   }
 
-  const user = AuthRepository.findUserById(payload.userId);
+  const user = await AuthRepository.findUserById(payload.userId);
   if (!user) throw new NotFoundError('User not found');
 
   // Rotate: revoke old session, mint new pair
-  AuthRepository.revokeSession(matchedSession.id);
-  return _createSession(user.id, user.role, matchedSession.user_agent);
+  await AuthRepository.revokeSession(matchedSession.id);
+  return await _createSession(user.id, user.role, matchedSession.user_agent);
 }
 
 // ─── Logout (revoke current session) ──────────────────────────────────────
@@ -148,22 +138,22 @@ export async function refreshToken(rawRefreshToken) {
  * Revokes a specific session by ID for a user.
  * @param {string} sessionId - The session ID.
  * @param {string} userId - The owner of the session.
- * @returns {boolean} True if the session was successfully revoked, false otherwise.
+ * @returns {Promise<boolean>} True if the session was successfully revoked, false otherwise.
  */
-export function revokeSession(sessionId, userId) {
-  const result = AuthRepository.revokeSessionByIdAndUser(sessionId, userId);
-  return result.changes > 0;
+export async function revokeSession(sessionId, userId) {
+  const result = await AuthRepository.revokeSessionByIdAndUser(sessionId, userId);
+  return result.count > 0;
 }
 
 /**
  * Revokes all other sessions of a user except the current one.
  * @param {string} userId - The user ID.
  * @param {string} currentSessionId - The ID of the session to preserve.
- * @returns {number} The count of revoked sessions.
+ * @returns {Promise<number>} The count of revoked sessions.
  */
-export function revokeOtherSessions(userId, currentSessionId) {
-  const result = AuthRepository.revokeOtherSessions(userId, currentSessionId);
-  return result.changes;
+export async function revokeOtherSessions(userId, currentSessionId) {
+  const result = await AuthRepository.revokeOtherSessions(userId, currentSessionId);
+  return result.count;
 }
 
 /**
@@ -171,11 +161,12 @@ export function revokeOtherSessions(userId, currentSessionId) {
  * @param {object} params - Session validation parameters.
  * @param {string} params.userId - The user ID.
  * @param {string} params.sessionId - The session ID.
- * @returns {boolean} True if the session exists, is active, and is valid, false otherwise.
+ * @returns {Promise<boolean>} True if the session exists, is active, and is valid, false otherwise.
  */
-export function isAccessSessionActive({ userId, sessionId }) {
+export async function isAccessSessionActive({ userId, sessionId }) {
   if (!userId || !sessionId) return false;
-  return Boolean(AuthRepository.findActiveSession(sessionId, userId, new Date().toISOString()));
+  const active = await AuthRepository.isActiveSession(sessionId, userId, new Date().toISOString());
+  return Boolean(active);
 }
 
 // ─── List active sessions ──────────────────────────────────────────────────
@@ -183,10 +174,10 @@ export function isAccessSessionActive({ userId, sessionId }) {
 /**
  * Lists all active and inactive sessions stored for a user.
  * @param {string} userId - The user ID.
- * @returns {Array<object>} List of session objects.
+ * @returns {Promise<Array<object>>} List of session objects.
  */
-export function listSessions(userId) {
-  return AuthRepository.listSessions(userId);
+export async function listSessions(userId) {
+  return await AuthRepository.listSessions(userId);
 }
 
 // ─── Private: create session + return token pair ───────────────────────────
@@ -203,7 +194,7 @@ export function listSessions(userId) {
 async function _createSession(userId, role, userAgent = null) {
   const sessionId   = uuidv4();
   const accessToken = signAccessToken({ userId, role, sessionId });
-  const refreshTkn  = signRefreshToken({ userId });
+  const refreshTkn  = signRefreshToken({ userId, sessionId });
   const now         = new Date().toISOString();
 
   // Store bcrypt hash of refresh token — raw value never persisted
@@ -214,9 +205,9 @@ async function _createSession(userId, role, userAgent = null) {
 
   // NEW-1/NEW-2: purge revoked/expired sessions before creating a new one
   // Keeps the sessions table lean and prevents O(n) bcrypt scan during refresh
-  AuthRepository.purgeStaleSessions(userId, now);
+  await AuthRepository.purgeStaleSessions(userId, now);
 
-  AuthRepository.insertSession(sessionId, userId, tokenHash, userAgent, expiresAt.toISOString(), now);
+  await AuthRepository.insertSession(sessionId, userId, tokenHash, userAgent, expiresAt.toISOString(), now);
 
   return { access_token: accessToken, refresh_token: refreshTkn };
 }

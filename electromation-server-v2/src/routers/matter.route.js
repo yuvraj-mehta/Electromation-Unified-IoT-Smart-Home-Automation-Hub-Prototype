@@ -7,9 +7,9 @@
 
 import { Router } from 'express';
 import authMiddleware from '../middlewares/auth.middleware.js';
-import { AppError } from '../../utils/errors.js';
-import { commissionDevice, decommissionDevice, adoptNode } from '../../matter/index.js';
-import * as DeviceService from '../../services/device.service.js';
+import { AppError } from '../utils/errors.js';
+import { commissionDevice, decommissionDevice, adoptNode } from '../matter/index.js';
+import * as DeviceService from '../services/device.service.js';
 
 const router = Router();
 router.use(authMiddleware);

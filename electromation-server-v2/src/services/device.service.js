@@ -265,11 +265,11 @@ const lastCommandTime = new Map();
 
 /**
  * Resets all paired devices to offline status on system startup.
- * @returns {void}
+ * @returns {Promise<void>}
  */
-export function resetAllDevicesOffline() {
-  const result = DeviceRepository.markAllOffline();
-  console.log(`[Device] Reset ${result.changes} device(s) to offline on startup`);
+export async function resetAllDevicesOffline() {
+  await DeviceRepository.markAllOffline();
+  console.log(`[Device] Reset all devices to offline on startup`);
 }
 
 // ─── Internal helpers ──────────────────────────────────────────────────────
@@ -278,11 +278,11 @@ export function resetAllDevicesOffline() {
  * Internal helper to retrieve a device record or throw if not found.
  * @private
  * @param {string} id - The device ID.
- * @returns {object} The device database record.
+ * @returns {Promise<object>} The device database record.
  * @throws {NotFoundError} If the device does not exist.
  */
-function getDeviceOrThrow(id) {
-  const device = DeviceRepository.findById(id);
+async function getDeviceOrThrow(id) {
+  const device = await DeviceRepository.findById(id);
   if (!device) throw new NotFoundError('Device not found');
   return device;
 }
@@ -292,11 +292,11 @@ function getDeviceOrThrow(id) {
  * @private
  * @param {string} featureId - The feature ID.
  * @param {string} deviceId - The device ID.
- * @returns {object} The feature database record.
+ * @returns {Promise<object>} The feature database record.
  * @throws {NotFoundError} If the feature does not exist on this device.
  */
-function getFeatureOrThrow(featureId, deviceId) {
-  const feature = DeviceRepository.findFeatureById(featureId, deviceId);
+async function getFeatureOrThrow(featureId, deviceId) {
+  const feature = await DeviceRepository.findFeatureById(featureId, deviceId);
   if (!feature) throw new NotFoundError('Feature not found on this device');
   return feature;
 }
@@ -305,10 +305,11 @@ function getFeatureOrThrow(featureId, deviceId) {
  * Enriches a device record with its collection of features.
  * @private
  * @param {object} device - The device object.
- * @returns {object} The enriched device object.
+ * @returns {Promise<object>} The enriched device object.
  */
-function attachFeatures(device) {
-  return { ...device, features: DeviceRepository.findFeatures(device.id) };
+async function attachFeatures(device) {
+  if (!device) return null;
+  return { ...device, features: await DeviceRepository.findFeatures(device.id) };
 }
 
 /**
@@ -335,23 +336,23 @@ function validateStep(value, minValue, step) {
  * Retrieves all registered devices (optionally filtered by room).
  * @param {object} [params] - Filtering options.
  * @param {string} [params.room_id] - Room ID to filter by.
- * @returns {Array<object>} List of devices enriched with features.
+ * @returns {Promise<Array<object>>} List of devices enriched with features.
  */
-export function getAllDevices({ room_id } = {}) {
+export async function getAllDevices({ room_id } = {}) {
   const rows = room_id
-    ? DeviceRepository.findByRoomId(room_id)
-    : DeviceRepository.findAll();
-  return rows.map(attachFeatures);
+    ? await DeviceRepository.findByRoomId(room_id)
+    : await DeviceRepository.findAll();
+  return await Promise.all(rows.map(attachFeatures));
 }
 
 /**
  * Retrieves a single device record by ID.
  * @param {string} id - The device ID.
- * @returns {object} The device object enriched with features.
+ * @returns {Promise<object>} The device object enriched with features.
  * @throws {NotFoundError} If the device does not exist.
  */
-export function getDeviceById(id) {
-  return attachFeatures(getDeviceOrThrow(id));
+export async function getDeviceById(id) {
+  return await attachFeatures(await getDeviceOrThrow(id));
 }
 
 /**
@@ -383,7 +384,7 @@ export async function createDevice({ name, type, brand, room_id, matter_node_id,
 
   if (matter_node_id) {
     const normalizedNodeId = String(matter_node_id);
-    if (DeviceRepository.findByNodeId(normalizedNodeId)) {
+    if (await DeviceRepository.findByNodeId(normalizedNodeId)) {
       throw new ConflictError(`Matter node ${normalizedNodeId} is already registered`);
     }
 
@@ -428,7 +429,7 @@ export async function createDevice({ name, type, brand, room_id, matter_node_id,
   // 🛡️ RELIABILITY FIX: Verify room_id existence to prevent SQLite FK crashes
   let validatedRoomId = room_id || null;
   if (validatedRoomId) {
-    const roomExists = DeviceRepository.findRoomExists(validatedRoomId);
+    const roomExists = await DeviceRepository.findRoomExists(validatedRoomId);
     if (!roomExists) {
       console.warn(`[Device] Room ID ${validatedRoomId} does not exist. Defaulting device to Unassigned.`);
       validatedRoomId = null;
@@ -436,13 +437,13 @@ export async function createDevice({ name, type, brand, room_id, matter_node_id,
   }
 
   // DESIGN-1: both inserts in one atomic transaction
-  DeviceRepository.createDeviceTx(
+  await DeviceRepository.createDeviceTx(
     [id, matter_node_id ? String(matter_node_id) : null, name, nickname ?? null, resolvedType, brand ?? null, validatedRoomId, resolvedIcon ?? 'Plug', now],
     templates,
     id,
   );
 
-  return attachFeatures(DeviceRepository.findById(id));
+  return await attachFeatures(await DeviceRepository.findById(id));
 }
 
 /**
@@ -454,14 +455,14 @@ export async function createDevice({ name, type, brand, room_id, matter_node_id,
  * @param {string} [params.brand] - New brand.
  * @param {string} [params.room_id] - New room ID (can be null).
  * @param {string} [params.icon] - New icon name.
- * @returns {object} The updated device enriched with features.
+ * @returns {Promise<object>} The updated device enriched with features.
  * @throws {NotFoundError} If the device is not found.
  */
-export function updateDevice(id, { name, nickname, brand, room_id, icon }) {
-  const device = getDeviceOrThrow(id);
+export async function updateDevice(id, { name, nickname, brand, room_id, icon }) {
+  const device = await getDeviceOrThrow(id);
   const now = new Date().toISOString();
 
-  DeviceRepository.updateDevice(
+  await DeviceRepository.updateDevice(
     name ?? device.name,
     nickname ?? device.nickname,
     brand ?? device.brand,
@@ -470,7 +471,7 @@ export function updateDevice(id, { name, nickname, brand, room_id, icon }) {
     now, id,
   );
 
-  return attachFeatures(DeviceRepository.findById(id));
+  return await attachFeatures(await DeviceRepository.findById(id));
 }
 
 /**
@@ -481,7 +482,7 @@ export function updateDevice(id, { name, nickname, brand, room_id, icon }) {
  * @throws {ValidationError} If decommissioning the Matter node fails.
  */
 export async function deleteDevice(id) {
-  const device = getDeviceOrThrow(id);
+  const device = await getDeviceOrThrow(id);
 
   if (device.matter_node_id) {
     try {
@@ -492,7 +493,7 @@ export async function deleteDevice(id) {
     }
   }
 
-  DeviceRepository.deleteDevice(id);
+  await DeviceRepository.deleteDevice(id);
 
   // 📡 WS-SYNC: Inform all clients that this device is gone
   broadcast({ type: 'DEVICE_DELETED', deviceId: id });
@@ -522,8 +523,8 @@ export async function setFeatureValue(deviceId, featureId, rawValue, userId = nu
   }
   lastCommandTime.set(deviceId, nowTime);
 
-  const device = getDeviceOrThrow(deviceId);
-  const feature = getFeatureOrThrow(featureId, deviceId);
+  const device = await getDeviceOrThrow(deviceId);
+  const feature = await getFeatureOrThrow(featureId, deviceId);
 
   if (feature.read_only) throw new ValidationError('This feature is read-only (sensor data)');
 
@@ -556,7 +557,7 @@ export async function setFeatureValue(deviceId, featureId, rawValue, userId = nu
 
   // LOGIC-5 FIX: skip universal commands if already in desired state — avoids unintended hardware flickering
   if (!device.matter_node_id && String(value) === String(feature.current_value)) {
-    return attachFeatures(DeviceRepository.findById(deviceId)); // no-op, return current state
+    return await attachFeatures(await DeviceRepository.findById(deviceId)); // no-op, return current state
   }
 
 
@@ -571,10 +572,10 @@ export async function setFeatureValue(deviceId, featureId, rawValue, userId = nu
       if (feature.type === 'power') {
         await setMatterPower(device.matter_node_id, value, feature.endpoint_id);
         if (value === 'OFF') {
-          const speedFeature = DeviceRepository.findFeatureByClusterAndEndpoint(device.id, 'FanControl', feature.endpoint_id)
-            || DeviceRepository.findFeatureByCluster(device.id, 'FanControl');
+          const speedFeature = await DeviceRepository.findFeatureByClusterAndEndpoint(device.id, 'FanControl', feature.endpoint_id)
+            || await DeviceRepository.findFeatureByCluster(device.id, 'FanControl');
           if (speedFeature) {
-            DeviceRepository.updateFeature('0', new Date().toISOString(), speedFeature.id);
+            await DeviceRepository.updateFeature('0', new Date().toISOString(), speedFeature.id);
           }
         }
       } else if (feature.type === 'brightness') {
@@ -610,10 +611,10 @@ export async function setFeatureValue(deviceId, featureId, rawValue, userId = nu
 
   // ── Persist new state ──────────────────────────────────────────────────
   const now = new Date().toISOString();
-  DeviceRepository.updateFeature(String(value), now, featureId);
-  DeviceRepository.markOnline(now, deviceId);
+  await DeviceRepository.updateFeature(String(value), now, featureId);
+  await DeviceRepository.markOnline(now, deviceId);
 
-  const updated = attachFeatures(DeviceRepository.findById(deviceId));
+  const updated = await attachFeatures(await DeviceRepository.findById(deviceId));
 
   // ── WebSocket broadcast ────────────────────────────────────────────────
   broadcast({ type: 'DEVICE_STATE_CHANGED', deviceId, features: updated.features });

@@ -8,14 +8,6 @@ import cron from 'node-cron';
 import { HUB_LATITUDE, HUB_LONGITUDE, HUB_TIME_ZONE } from '../config/env.js';
 import * as AutomationRepository from '../repositories/automation.repository.js';
 
-/**
- * Advanced Automation Engine — ZERO DEPENDENCY ARCHITECTURE
- * Features:
- * 1. Native SQLite Job Queue (Persistent, crash-resilient)
- * 2. Node EventEmitter PubSub (Decoupled side-effects)
- * 3. Promise DAG Execution (Concurrent Matter requests)
- */
-
 const DEFAULT_LAT = HUB_LATITUDE;
 const DEFAULT_LON = HUB_LONGITUDE;
 const WEEKDAY_INDEX = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
@@ -102,17 +94,17 @@ function parseRow(row) {
 /**
  * Validates a list of automation actions and checks feature access permissions.
  * @param {Array<object>} actions - List of actions to validate.
- * @returns {Array<object>} Validated, cleaned, and deduped actions list.
+ * @returns {Promise<Array<object>>} Validated, cleaned, and deduped actions list.
  * @throws {ValidationError} If action parameters are invalid or missing.
  */
-function validateActions(actions) {
+async function validateActions(actions) {
   if (!Array.isArray(actions) || actions.length === 0) {
     throw new ValidationError('actions must be a non-empty array of {device_id, feature_id, value} objects');
   }
 
-  const validated = actions.map(a => {
+  const validated = await Promise.all(actions.map(async (a) => {
     if (!a.device_id || !a.feature_id || a.value === undefined) throw new ValidationError('Actions require device_id, feature_id, value');
-    const feat = AutomationRepository.checkFeatureExists(a.feature_id, a.device_id);
+    const feat = await AutomationRepository.checkFeatureExists(a.feature_id, a.device_id);
     if (!feat) throw new ValidationError(`feature_id "${a.feature_id}" missing or read-only on device "${a.device_id}"`);
     return {
       device_id: a.device_id,
@@ -120,7 +112,7 @@ function validateActions(actions) {
       feature_type: feat.type,
       value: String(a.value),
     };
-  });
+  }));
 
   const seen = new Map();
   for (const action of validated) seen.set(`${action.device_id}::${action.feature_id}`, action);
@@ -131,12 +123,15 @@ function validateActions(actions) {
  * Auto-injects prerequisite power commands (e.g. injects 'power: ON' before brightness/color adjustments)
  * and orders actions logically (Power On first, configuration changes in the middle, Power Off last).
  * @param {Array<object>} rawActions - List of target actions.
- * @returns {Array<object>} The sorted and enriched actions list.
+ * @returns {Promise<Array<object>>} The sorted and enriched actions list.
  */
-function injectAndOrderActions(rawActions) {
-  const withTypes = rawActions.map(a => ({
-    ...a,
-    feature_type: AutomationRepository.findFeatureTypeById(a.feature_id)?.type ?? 'unknown',
+async function injectAndOrderActions(rawActions) {
+  const withTypes = await Promise.all(rawActions.map(async (a) => {
+    const featType = await AutomationRepository.findFeatureTypeById(a.feature_id);
+    return {
+      ...a,
+      feature_type: featType?.type ?? 'unknown',
+    };
   }));
 
   const deviceIds = [...new Set(withTypes.map(a => a.device_id))];
@@ -146,7 +141,7 @@ function injectAndOrderActions(rawActions) {
     const hasPower = withTypes.some(a => a.device_id === device_id && a.feature_type === 'power');
     const needsPower = withTypes.some(a => a.device_id === device_id && ['brightness', 'color', 'speed'].includes(a.feature_type));
     if (needsPower && !hasPower) {
-      const powerFeat = AutomationRepository.findPowerFeatureByDeviceId(device_id);
+      const powerFeat = await AutomationRepository.findPowerFeatureByDeviceId(device_id);
       if (powerFeat) {
         injected.unshift({ device_id, feature_id: powerFeat.id, value: 'ON', feature_type: 'power' });
       }
@@ -171,13 +166,13 @@ function injectAndOrderActions(rawActions) {
 /**
  * Sweeps all enabled schedules natively.
  * Dispatches active candidates directly into the job_queue SQL persistence layer.
- * @returns {void}
+ * @returns {Promise<void>}
  */
-function sweepSchedules() {
+async function sweepSchedules() {
   const now = new Date();
   const { dayOfWeek, hhmm: currentHHMM } = getHubClock(now);
 
-  const schedules = AutomationRepository.findAllEnabledSchedules();
+  const schedules = await AutomationRepository.findAllEnabledSchedules();
   const currentIso = now.toISOString();
 
   for (const schedule of schedules) {
@@ -216,10 +211,10 @@ function sweepSchedules() {
 
       console.log(`[JobQueue] Injecting Schedule [${schedule.name}]`);
       // Update last fired to debounce gracefully
-      AutomationRepository.setScheduleLastFired(currentIso, schedule.id);
+      await AutomationRepository.setScheduleLastFired(currentIso, schedule.id);
 
       // Persist the transient payload directly to WAL memory
-      AutomationRepository.insertJob(
+      await AutomationRepository.insertJob(
         uuidv4(),
         schedule.id,
         currentIso,
@@ -243,22 +238,22 @@ async function processPendingJobs() {
   const now = new Date().toISOString();
   
   // 1. Fetch pending
-  const pendingJobs = AutomationRepository.findPendingJobs(now);
+  const pendingJobs = await AutomationRepository.findPendingJobs(now);
 
   for (const job of pendingJobs) {
     // 2. Lock Job Atomically (Handles multithreading safety theoretically)
-    const lockRes = AutomationRepository.lockJob(now, now, job.id);
-    if (lockRes.changes === 0) continue; // Someone else grabbed it
+    const lockRes = await AutomationRepository.lockJob(now, now, job.id);
+    if (lockRes.count === 0) continue; // Someone else grabbed it
     
     console.log(`[JobQueue] Processing Job [${job.id}]`);
     let errors = [];
 
     try {
-      const scheduleRaw = AutomationRepository.findScheduleById(job.schedule_id);
+      const scheduleRaw = await AutomationRepository.findScheduleById(job.schedule_id);
       if (!scheduleRaw) throw new Error('Parent schedule missing or deleted.');
 
       const schedule = parseRow(scheduleRaw);
-      const actions = injectAndOrderActions(schedule.actions);
+      const actions = await injectAndOrderActions(schedule.actions);
       
       // 3. Construct DAG grouping (Concurrent by Device)
       const graph = new Map();
@@ -283,10 +278,10 @@ async function processPendingJobs() {
       await Promise.allSettled(groupPromises);
 
       // Clean up One-Off schedules — DELETE instead of disable (Google Calendar behavior)
-      if (schedule.is_one_off || schedule.type === 'timer') deleteSchedule(schedule.id);
+      if (schedule.is_one_off || schedule.type === 'timer') await deleteSchedule(schedule.id);
 
       const hadFailures = errors.length > 0;
-      AutomationRepository.completeJob(hadFailures ? 'failed' : 'completed', JSON.stringify(errors), now, job.id);
+      await AutomationRepository.completeJob(hadFailures ? 'failed' : 'completed', JSON.stringify(errors), now, job.id);
 
       // 5. Fire Event Bus Push
       eventBus.emit(hadFailures ? eventBus.events.AUTOMATION_FAILED : eventBus.events.AUTOMATION_FIRED, {
@@ -302,7 +297,7 @@ async function processPendingJobs() {
 
     } catch (criticalErr) {
       console.error(`[JobQueue] Critical failure on job ${job.id}:`, criticalErr.message);
-      AutomationRepository.completeJob('failed', JSON.stringify([criticalErr.message]), now, job.id);
+      await AutomationRepository.completeJob('failed', JSON.stringify([criticalErr.message]), now, job.id);
     }
   }
 }
@@ -317,10 +312,14 @@ export function initScheduler() {
   console.log(`[Scheduler] Booting Native SQLite Engine with node-cron precision...`);
   
   // Publisher (Sweeps DB exactly at the 00th second of every minute)
-  schedulerInterval = cron.schedule('* * * * *', sweepSchedules);
+  schedulerInterval = cron.schedule('* * * * *', () => {
+    sweepSchedules().catch((err) => console.error('[Scheduler] Sweep error:', err));
+  });
   
   // Worker (Processes Queue every 1s independently)
-  executorInterval = setInterval(processPendingJobs, 1000);
+  executorInterval = setInterval(() => {
+    processPendingJobs().catch((err) => console.error('[Scheduler] Queue processing error:', err));
+  }, 1000);
   
   console.log(`✅ [Scheduler] EventBus Engine + Queue Poller Live`);
 }
@@ -338,20 +337,23 @@ export function stopScheduler() {
 /**
  * Retrieves all automation schedules created by a user.
  * @param {string} user_id - The user ID.
- * @returns {Array<object>} List of parsed schedules.
+ * @returns {Promise<Array<object>>} List of parsed schedules.
  */
-export function getSchedules(user_id) {
-  return AutomationRepository.findAllSchedulesByUserId(user_id).map(parseRow);
+export async function getSchedules(user_id) {
+  const rows = await AutomationRepository.findAllSchedulesByUserId(user_id);
+  return rows.map(parseRow);
 }
 
 /**
  * Retrieves a single parsed schedule by its ID.
  * @param {string} id - The schedule ID.
- * @returns {object} The parsed schedule record.
+ * @returns {Promise<object>} The parsed schedule record.
  * @throws {NotFoundError} If the schedule is not found.
  */
-export function getScheduleById(id) {
-  return parseRow(AutomationRepository.findScheduleById(id));
+export async function getScheduleById(id) {
+  const row = await AutomationRepository.findScheduleById(id);
+  if (!row) throw new NotFoundError('Schedule not found');
+  return parseRow(row);
 }
 
 /**
@@ -364,23 +366,23 @@ export function getScheduleById(id) {
  * @param {Array<number>} [params.days_of_week=[]] - Weekdays filter (0-6).
  * @param {string} [params.time_of_day] - Time trigger string (HH:MM or ISO timestamp).
  * @param {number} [params.is_one_off=0] - Whether to delete the schedule after execution.
- * @returns {object} The created schedule record.
+ * @returns {Promise<object>} The created schedule record.
  * @throws {ValidationError} If inputs validation fails.
  */
-export function createSchedule(params) {
+export async function createSchedule(params) {
   const { user_id, name, type = 'time', actions, days_of_week = [], is_one_off = 0 } = params;
   let { time_of_day, device_id } = params;
 
   if (!name) throw new ValidationError('name is required');
   validateScheduleTrigger(type, time_of_day);
 
-  const validatedActions = validateActions(actions);
+  const validatedActions = await validateActions(actions);
   if (!device_id && validatedActions.length > 0) device_id = validatedActions[0].device_id;
 
   const id = uuidv4();
   const now = new Date().toISOString();
 
-  AutomationRepository.insertSchedule(
+  await AutomationRepository.insertSchedule(
     id, user_id, name, type, device_id,
     JSON.stringify(validatedActions),
     null, JSON.stringify(days_of_week), time_of_day,
@@ -388,18 +390,18 @@ export function createSchedule(params) {
     now, now
   );
 
-  return parseRow(AutomationRepository.findScheduleById(id));
+  return parseRow(await AutomationRepository.findScheduleById(id));
 }
 
 /**
  * Updates properties of an existing automation schedule.
  * @param {string} id - The schedule ID to update.
  * @param {object} params - Update parameters.
- * @returns {object} The updated schedule record.
+ * @returns {Promise<object>} The updated schedule record.
  * @throws {NotFoundError} If the schedule is not found.
  */
-export function updateSchedule(id, params) {
-  const existing = AutomationRepository.findScheduleById(id); // use findScheduleById which fetches raw without parseRow
+export async function updateSchedule(id, params) {
+  const existing = await AutomationRepository.findScheduleById(id); // use findScheduleById which fetches raw without parseRow
   if (!existing) throw new NotFoundError('Schedule not found');
 
   const name = params.name ?? existing.name;
@@ -412,40 +414,39 @@ export function updateSchedule(id, params) {
   validateScheduleTrigger(type, time);
 
   let validatedActions;
-  if (params.actions) validatedActions = validateActions(params.actions);
+  if (params.actions) validatedActions = await validateActions(params.actions);
   else validatedActions = JSON.parse(existing.actions || '[]');
 
   const now = new Date().toISOString();
 
-  AutomationRepository.updateSchedule(
+  await AutomationRepository.updateSchedule(
     name, type, device_id, JSON.stringify(validatedActions),
     JSON.stringify(days), time, 
     is_one_off ? 1 : 0, now, id
   );
 
-  return getScheduleById(id);
+  return await getScheduleById(id);
 }
 
 /**
  * Toggles a schedule's active state.
  * @param {string} id - The schedule ID.
  * @param {boolean} is_enabled - Whether the schedule should be active.
- * @returns {object} The updated schedule record.
+ * @returns {Promise<object>} The updated schedule record.
  * @throws {NotFoundError} If the schedule is not found.
  */
-export function toggleSchedule(id, is_enabled) {
+export async function toggleSchedule(id, is_enabled) {
   const now = new Date().toISOString();
-  const res = AutomationRepository.setScheduleEnabled(is_enabled ? 1 : 0, now, id);
-  if (res.changes === 0) throw new NotFoundError('Schedule not found');
-  return getScheduleById(id);
+  await AutomationRepository.setScheduleEnabled(is_enabled ? 1 : 0, now, id);
+  return await getScheduleById(id);
 }
 
 /**
  * Deletes an automation schedule by its ID.
  * @param {string} id - The schedule ID to delete.
- * @returns {object} An object indicating success (`{ success: true }`).
+ * @returns {Promise<object>} An object indicating success (`{ success: true }`).
  */
-export function deleteSchedule(id) {
-  AutomationRepository.deleteSchedule(id);
+export async function deleteSchedule(id) {
+  await AutomationRepository.deleteSchedule(id);
   return { success: true };
 }

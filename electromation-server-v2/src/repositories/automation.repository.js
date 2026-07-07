@@ -1,93 +1,198 @@
-import db from '../config/db.js';
+import { prisma } from '../config/prisma.js';
 
-const stmtInsert = db.prepare(`
-  INSERT INTO schedules
-    (id, user_id, name, type, device_id, actions, cron_expression,
-     days_of_week, time_of_day, is_enabled, is_one_off, created_at, updated_at)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-`);
+export const insertSchedule = async (
+  id, userId, name, type, deviceId, actions, cronExpression, daysOfWeek, timeOfDay, isEnabled, isOneOff, createdAt, updatedAt
+) => {
+  return await prisma.schedule.create({
+    data: {
+      id,
+      user_id: userId,
+      name,
+      type,
+      device_id: deviceId,
+      actions,
+      cron_expression: cronExpression,
+      days_of_week: daysOfWeek,
+      time_of_day: timeOfDay,
+      is_enabled: isEnabled,
+      is_one_off: isOneOff,
+      created_at: createdAt,
+      updated_at: updatedAt
+    }
+  });
+};
 
-const stmtGetAll = db.prepare(`
-  SELECT s.*, d.name AS device_name, d.type AS device_type, d.icon AS device_icon
-  FROM schedules s
-  LEFT JOIN devices d ON s.device_id = d.id
-  WHERE s.user_id = ?
-  ORDER BY s.updated_at DESC
-`);
+export const findAllSchedulesByUserId = async (userId) => {
+  const rows = await prisma.schedule.findMany({
+    where: { user_id: userId },
+    include: {
+      device: {
+        select: {
+          name: true,
+          type: true,
+          icon: true
+        }
+      }
+    },
+    orderBy: {
+      updated_at: 'desc'
+    }
+  });
+  return rows.map((r) => ({
+    ...r,
+    device_name: r.device?.name ?? null,
+    device_type: r.device?.type ?? null,
+    device_icon: r.device?.icon ?? null,
+    device: undefined
+  }));
+};
 
-const stmtGetAllEnabled = db.prepare(`
-  SELECT * FROM schedules WHERE is_enabled = 1
-`);
+export const findAllEnabledSchedules = async () => {
+  return await prisma.schedule.findMany({
+    where: { is_enabled: 1 }
+  });
+};
 
-const stmtGetById = db.prepare(`
-  SELECT s.*, d.name AS device_name, d.type AS device_type, d.icon AS device_icon
-  FROM schedules s
-  LEFT JOIN devices d ON s.device_id = d.id
-  WHERE s.id = ?
-`);
+export const findScheduleById = async (id) => {
+  const row = await prisma.schedule.findFirst({
+    where: { id },
+    include: {
+      device: {
+        select: {
+          name: true,
+          type: true,
+          icon: true
+        }
+      }
+    }
+  });
+  if (!row) return null;
+  return {
+    ...row,
+    device_name: row.device?.name ?? null,
+    device_type: row.device?.type ?? null,
+    device_icon: row.device?.icon ?? null,
+    device: undefined
+  };
+};
 
-const stmtUpdate = db.prepare(`
-  UPDATE schedules
-  SET name = ?, type = ?, device_id = ?, actions = ?,
-      days_of_week = ?, time_of_day = ?, 
-      is_one_off = ?, updated_at = ?
-  WHERE id = ?
-`);
+export const updateSchedule = async (
+  name, type, deviceId, actions, daysOfWeek, timeOfDay, isOneOff, updatedAt, id
+) => {
+  return await prisma.schedule.update({
+    where: { id },
+    data: {
+      name,
+      type,
+      device_id: deviceId,
+      actions,
+      days_of_week: daysOfWeek,
+      time_of_day: timeOfDay,
+      is_one_off: isOneOff,
+      updated_at: updatedAt
+    }
+  });
+};
 
-const stmtSetEnabled = db.prepare(`
-  UPDATE schedules SET is_enabled = ?, updated_at = ? WHERE id = ?
-`);
+export const setScheduleEnabled = async (isEnabled, now, id) => {
+  return await prisma.schedule.update({
+    where: { id },
+    data: {
+      is_enabled: isEnabled,
+      updated_at: now
+    }
+  });
+};
 
-const stmtSetLastFired = db.prepare(`
-  UPDATE schedules SET last_fired_at = ? WHERE id = ?
-`);
+export const setScheduleLastFired = async (lastFiredAt, id) => {
+  return await prisma.schedule.update({
+    where: { id },
+    data: {
+      last_fired_at: lastFiredAt
+    }
+  });
+};
 
-const stmtDelete = db.prepare('DELETE FROM schedules WHERE id = ?');
+export const deleteSchedule = async (id) => {
+  return await prisma.schedule.delete({
+    where: { id }
+  });
+};
 
-const stmtFeatureExists = db.prepare(
-  'SELECT id, name, type FROM device_features WHERE id = ? AND device_id = ? AND read_only = 0'
-);
+export const checkFeatureExists = async (featureId, deviceId) => {
+  return await prisma.deviceFeature.findFirst({
+    where: {
+      id: featureId,
+      device_id: deviceId,
+      read_only: 0
+    }
+  });
+};
 
-const stmtInsertJob = db.prepare(`
-  INSERT INTO job_queue (id, schedule_id, execute_after, status, created_at, updated_at)
-  VALUES (?, ?, ?, 'pending', ?, ?)
-`);
+export const insertJob = async (id, scheduleId, executeAfter, createdAt, updatedAt) => {
+  return await prisma.jobQueue.create({
+    data: {
+      id,
+      schedule_id: scheduleId,
+      execute_after: executeAfter,
+      status: 'pending',
+      created_at: createdAt,
+      updated_at: updatedAt
+    }
+  });
+};
 
-const stmtGetPendingJobs = db.prepare(`
-  SELECT * FROM job_queue WHERE status = 'pending' AND execute_after <= ?
-`);
+export const findPendingJobs = async (now) => {
+  return await prisma.jobQueue.findMany({
+    where: {
+      status: 'pending',
+      execute_after: {
+        lte: now
+      }
+    }
+  });
+};
 
-const stmtLockJob = db.prepare(`
-  UPDATE job_queue SET status = 'processing', locked_at = ?, updated_at = ? 
-  WHERE id = ? AND status = 'pending'
-`);
+export const lockJob = async (now1, now2, id) => {
+  const result = await prisma.jobQueue.updateMany({
+    where: {
+      id,
+      status: 'pending'
+    },
+    data: {
+      status: 'processing',
+      locked_at: now1,
+      updated_at: now2
+    }
+  });
+  return result;
+};
 
-const stmtCompleteJob = db.prepare(`
-  UPDATE job_queue SET status = ?, error_log = ?, updated_at = ?
-  WHERE id = ?
-`);
+export const completeJob = async (status, errorLog, updatedAt, id) => {
+  return await prisma.jobQueue.update({
+    where: { id },
+    data: {
+      status,
+      error_log: errorLog,
+      updated_at: updatedAt
+    }
+  });
+};
 
-const stmtPowerFeatureByDevice = db.prepare(`
-  SELECT id, type FROM device_features
-  WHERE device_id = ? AND type = 'power' AND read_only = 0
-  LIMIT 1
-`);
+export const findPowerFeatureByDeviceId = async (deviceId) => {
+  return await prisma.deviceFeature.findFirst({
+    where: {
+      device_id: deviceId,
+      type: 'power',
+      read_only: 0
+    }
+  });
+};
 
-const stmtFeatureTypeById = db.prepare('SELECT type FROM device_features WHERE id = ?');
-
-export const insertSchedule = (...params) => stmtInsert.run(...params);
-export const findAllSchedulesByUserId = (userId) => stmtGetAll.all(userId);
-export const findAllEnabledSchedules = () => stmtGetAllEnabled.all();
-export const findScheduleById = (id) => stmtGetById.get(id);
-export const updateSchedule = (...params) => stmtUpdate.run(...params);
-export const setScheduleEnabled = (isEnabled, now, id) => stmtSetEnabled.run(isEnabled, now, id);
-export const setScheduleLastFired = (lastFiredAt, id) => stmtSetLastFired.run(lastFiredAt, id);
-export const deleteSchedule = (id) => stmtDelete.run(id);
-export const checkFeatureExists = (featureId, deviceId) => stmtFeatureExists.get(featureId, deviceId);
-export const insertJob = (id, scheduleId, executeAfter, createdAt, updatedAt) =>
-  stmtInsertJob.run(id, scheduleId, executeAfter, createdAt, updatedAt);
-export const findPendingJobs = (now) => stmtGetPendingJobs.all(now);
-export const lockJob = (now1, now2, id) => stmtLockJob.run(now1, now2, id);
-export const completeJob = (status, errorLog, updatedAt, id) => stmtCompleteJob.run(status, errorLog, updatedAt, id);
-export const findPowerFeatureByDeviceId = (deviceId) => stmtPowerFeatureByDevice.get(deviceId);
-export const findFeatureTypeById = (featureId) => stmtFeatureTypeById.get(featureId);
+export const findFeatureTypeById = async (featureId) => {
+  const feature = await prisma.deviceFeature.findUnique({
+    where: { id: featureId },
+    select: { type: true }
+  });
+  return feature;
+};

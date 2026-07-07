@@ -1,69 +1,217 @@
-import db from '../config/db.js';
+import { prisma } from '../config/prisma.js';
 import { v4 as uuidv4 } from 'uuid';
 
-const stmtDeviceById = db.prepare('SELECT * FROM devices WHERE id = ?');
-const stmtDeviceByNodeId = db.prepare('SELECT * FROM devices WHERE matter_node_id = ?');
-const stmtAllDevices = db.prepare('SELECT * FROM devices ORDER BY name');
-const stmtDevicesByRoom = db.prepare('SELECT * FROM devices WHERE room_id = ? ORDER BY name');
-const stmtFeaturesByDevice = db.prepare('SELECT * FROM device_features WHERE device_id = ? ORDER BY type');
-const stmtFeatureById = db.prepare('SELECT * FROM device_features WHERE id = ? AND device_id = ?');
-const stmtFeatureByCluster = db.prepare(
-  'SELECT * FROM device_features WHERE device_id = ? AND matter_cluster = ?'
-);
-const stmtFeatureByClusterAndEndpoint = db.prepare(
-  'SELECT * FROM device_features WHERE device_id = ? AND matter_cluster = ? AND endpoint_id = ?'
-);
-const stmtInsertDevice = db.prepare(`
-  INSERT INTO devices (id, matter_node_id, name, nickname, type, brand, room_id, icon, is_online, created_at, updated_at)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)
-`);
-const stmtInsertFeature = db.prepare(`
-  INSERT INTO device_features
-    (id, device_id, name, category, type, min_value, max_value, step, unit, read_only, current_value, matter_cluster, endpoint_id, last_updated)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-`);
-const stmtUpdateDevice = db.prepare(`
-  UPDATE devices SET name = ?, nickname = ?, brand = ?, room_id = ?, icon = ?, updated_at = ? WHERE id = ?
-`);
-const stmtDeleteDevice = db.prepare('DELETE FROM devices WHERE id = ?');
-const stmtUpdateFeature = db.prepare(
-  'UPDATE device_features SET current_value = ?, last_updated = ? WHERE id = ?'
-);
-const stmtMarkOnline = db.prepare('UPDATE devices SET is_online = 1, updated_at = ? WHERE id = ?');
-const stmtMarkAllOffline = db.prepare('UPDATE devices SET is_online = 0');
-const stmtRoomExists = db.prepare('SELECT id FROM rooms WHERE id = ?');
-const stmtRoomByName = db.prepare('SELECT id FROM rooms WHERE name = ?');
-const stmtInsertRoom = db.prepare('INSERT INTO rooms (id, name, created_at, updated_at) VALUES (?, ?, ?, ?)');
+export const findById = async (id) => {
+  return await prisma.device.findUnique({
+    where: { id }
+  });
+};
 
-export const findById = (id) => stmtDeviceById.get(id);
-export const findByNodeId = (nodeId) => stmtDeviceByNodeId.get(nodeId);
-export const findAll = () => stmtAllDevices.all();
-export const findByRoomId = (roomId) => stmtDevicesByRoom.all(roomId);
-export const findFeatures = (deviceId) => stmtFeaturesByDevice.all(deviceId);
-export const findFeatureById = (featureId, deviceId) => stmtFeatureById.get(featureId, deviceId);
-export const findFeatureByCluster = (deviceId, cluster) => stmtFeatureByCluster.get(deviceId, cluster);
-export const findFeatureByClusterAndEndpoint = (deviceId, cluster, endpointId) =>
-  stmtFeatureByClusterAndEndpoint.get(deviceId, cluster, endpointId);
-export const insertDevice = (...params) => stmtInsertDevice.run(...params);
-export const insertFeature = (...params) => stmtInsertFeature.run(...params);
-export const updateDevice = (...params) => stmtUpdateDevice.run(...params);
-export const deleteDevice = (id) => stmtDeleteDevice.run(id);
-export const updateFeature = (value, lastUpdated, id) => stmtUpdateFeature.run(value, lastUpdated, id);
-export const markOnline = (updatedAt, id) => stmtMarkOnline.run(updatedAt, id);
-export const markAllOffline = () => stmtMarkAllOffline.run();
-export const findRoomExists = (roomId) => stmtRoomExists.get(roomId);
-export const findRoomByName = (name) => stmtRoomByName.get(name);
-export const insertRoom = (id, name, createdAt, updatedAt) => stmtInsertRoom.run(id, name, createdAt, updatedAt);
+export const findByNodeId = async (nodeId) => {
+  return await prisma.device.findUnique({
+    where: { matter_node_id: nodeId }
+  });
+};
 
-export const createDeviceTx = db.transaction((deviceParams, featureTemplates, deviceId) => {
+export const findAll = async () => {
+  return await prisma.device.findMany({
+    orderBy: { name: 'asc' }
+  });
+};
+
+export const findByRoomId = async (roomId) => {
+  return await prisma.device.findMany({
+    where: { room_id: roomId },
+    orderBy: { name: 'asc' }
+  });
+};
+
+export const findFeatures = async (deviceId) => {
+  return await prisma.deviceFeature.findMany({
+    where: { device_id: deviceId },
+    orderBy: { type: 'asc' }
+  });
+};
+
+export const findFeatureById = async (featureId, deviceId) => {
+  return await prisma.deviceFeature.findFirst({
+    where: {
+      id: featureId,
+      device_id: deviceId
+    }
+  });
+};
+
+export const findFeatureByCluster = async (deviceId, cluster) => {
+  return await prisma.deviceFeature.findFirst({
+    where: {
+      device_id: deviceId,
+      matter_cluster: cluster
+    }
+  });
+};
+
+export const findFeatureByClusterAndEndpoint = async (deviceId, cluster, endpointId) => {
+  return await prisma.deviceFeature.findFirst({
+    where: {
+      device_id: deviceId,
+      matter_cluster: cluster,
+      endpoint_id: endpointId
+    }
+  });
+};
+
+export const insertDevice = async (id, matter_node_id, name, nickname, type, brand, room_id, icon, created_at, updated_at) => {
+  return await prisma.device.create({
+    data: {
+      id,
+      matter_node_id,
+      name,
+      nickname,
+      type,
+      brand,
+      room_id,
+      icon,
+      is_online: 0,
+      created_at,
+      updated_at
+    }
+  });
+};
+
+export const insertFeature = async (
+  id, device_id, name, category, type, min_value, max_value, step, unit, read_only, current_value, matter_cluster, endpoint_id, last_updated
+) => {
+  return await prisma.deviceFeature.create({
+    data: {
+      id,
+      device_id,
+      name,
+      category,
+      type,
+      min_value: min_value !== null ? parseFloat(min_value) : null,
+      max_value: max_value !== null ? parseFloat(max_value) : null,
+      step: step !== null ? parseFloat(step) : null,
+      unit,
+      read_only: read_only !== null ? parseInt(read_only) : 0,
+      current_value: current_value !== null ? String(current_value) : null,
+      matter_cluster,
+      endpoint_id: endpoint_id !== null ? parseInt(endpoint_id) : 1,
+      last_updated
+    }
+  });
+};
+
+export const updateDevice = async (name, nickname, brand, room_id, icon, updated_at, id) => {
+  return await prisma.device.update({
+    where: { id },
+    data: {
+      name,
+      nickname,
+      brand,
+      room_id,
+      icon,
+      updated_at
+    }
+  });
+};
+
+export const deleteDevice = async (id) => {
+  return await prisma.device.delete({
+    where: { id }
+  });
+};
+
+export const updateFeature = async (value, lastUpdated, id) => {
+  return await prisma.deviceFeature.update({
+    where: { id },
+    data: {
+      current_value: value !== null ? String(value) : null,
+      last_updated: lastUpdated
+    }
+  });
+};
+
+export const markOnline = async (updatedAt, id) => {
+  return await prisma.device.update({
+    where: { id },
+    data: {
+      is_online: 1,
+      updated_at: updatedAt
+    }
+  });
+};
+
+export const markAllOffline = async () => {
+  return await prisma.device.updateMany({
+    data: {
+      is_online: 0
+    }
+  });
+};
+
+export const findRoomExists = async (roomId) => {
+  return await prisma.room.findUnique({
+    where: { id: roomId },
+    select: { id: true }
+  });
+};
+
+export const findRoomByName = async (name) => {
+  return await prisma.room.findFirst({
+    where: { name },
+    select: { id: true }
+  });
+};
+
+export const insertRoom = async (id, name, createdAt, updatedAt) => {
+  return await prisma.room.create({
+    data: {
+      id,
+      name,
+      created_at: createdAt,
+      updated_at: updatedAt
+    }
+  });
+};
+
+export const createDeviceTx = async (deviceParams, featureTemplates, deviceId) => {
   const [id, matter_node_id, name, nickname, type, brand, room_id, icon, now] = deviceParams;
-  stmtInsertDevice.run(id, matter_node_id, name, nickname, type, brand, room_id, icon, now, now);
-
-  for (const tpl of featureTemplates) {
-    stmtInsertFeature.run(
-      uuidv4(), deviceId, tpl.name, tpl.category, tpl.type,
-      tpl.min_value, tpl.max_value, tpl.step, tpl.unit ?? null,
-      tpl.read_only, tpl.current_value, tpl.matter_cluster ?? null, tpl.endpoint_id ?? 1, now
-    );
-  }
-});
+  return await prisma.$transaction([
+    prisma.device.create({
+      data: {
+        id,
+        matter_node_id,
+        name,
+        nickname,
+        type,
+        brand,
+        room_id,
+        icon,
+        is_online: 0,
+        created_at: now,
+        updated_at: now
+      }
+    }),
+    ...featureTemplates.map((tpl) =>
+      prisma.deviceFeature.create({
+        data: {
+          id: uuidv4(),
+          device_id: deviceId,
+          name: tpl.name,
+          category: tpl.category,
+          type: tpl.type,
+          min_value: tpl.min_value !== null ? parseFloat(tpl.min_value) : null,
+          max_value: tpl.max_value !== null ? parseFloat(tpl.max_value) : null,
+          step: tpl.step !== null ? parseFloat(tpl.step) : null,
+          unit: tpl.unit ?? null,
+          read_only: tpl.read_only !== null ? parseInt(tpl.read_only) : 0,
+          current_value: tpl.current_value !== null ? String(tpl.current_value) : null,
+          matter_cluster: tpl.matter_cluster ?? null,
+          endpoint_id: tpl.endpoint_id !== null ? parseInt(tpl.endpoint_id) : 1,
+          last_updated: now
+        }
+      })
+    )
+  ]);
+};

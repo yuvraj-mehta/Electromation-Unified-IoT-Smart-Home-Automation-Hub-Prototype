@@ -7,17 +7,17 @@ import { createServer } from 'http';
 import { UPLOADS_DIR } from './config/paths.js';
 
 // ── Routes ─────────────────────────────────────────────────────────────────
-import authRoutes from './api/routes/auth.routes.js';
-import userRoutes from './api/routes/user.routes.js';
-import roomRoutes from './api/routes/room.routes.js';
-import deviceRoutes from './api/routes/device.routes.js';
-import matterRoutes from './api/routes/matter.routes.js';
-import notificationRoutes from './api/routes/notification.routes.js';
-import automationRoutes from './api/routes/automation.routes.js';
+import authRoutes from './routers/auth.route.js';
+import userRoutes from './routers/user.route.js';
+import roomRoutes from './routers/room.route.js';
+import deviceRoutes from './routers/device.route.js';
+import matterRoutes from './routers/matter.route.js';
+import notificationRoutes from './routers/notification.route.js';
+import automationRoutes from './routers/automation.route.js';
 
 // ── Error middleware ───────────────────────────────────────────────────────
-import errorMiddleware from './api/middlewares/error.middleware.js';
-import readinessMiddleware from './api/middlewares/readiness.middleware.js';
+import errorMiddleware from './middlewares/error.middleware.js';
+import readinessMiddleware from './middlewares/readiness.middleware.js';
 import { ForbiddenError } from './utils/errors.js';
 
 export const app = express();

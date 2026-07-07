@@ -5,9 +5,9 @@
  * Maps our custom AppError subclasses to their HTTP status codes.
  */
 
-import { AppError } from '../../utils/errors.js';
-import { ApiError } from '../../utils/api-error.js';
-import { NODE_ENV } from '../../config/env.js';
+import { AppError } from '../utils/errors.js';
+import { ApiError } from '../utils/api-error.js';
+import { NODE_ENV } from '../config/env.js';
 
 // eslint-disable-next-line no-unused-vars
 export default function errorMiddleware(err, req, res, next) {

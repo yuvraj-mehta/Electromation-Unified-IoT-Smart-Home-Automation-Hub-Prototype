@@ -13,8 +13,8 @@
 import { Router } from 'express';
 import * as DeviceController from '../controllers/device.controller.js';
 import authMiddleware from '../middlewares/auth.middleware.js';
-import { validate } from '../../middlewares/validate.js';
-import { createDeviceSchema, setFeatureValueSchema } from '../../schemas/device.schema.js';
+import { validate } from '../middlewares/validate.js';
+import { createDeviceSchema, setFeatureValueSchema } from '../schemas/device.schema.js';
 
 const router = Router();
 

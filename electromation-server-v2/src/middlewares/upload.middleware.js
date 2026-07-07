@@ -7,8 +7,8 @@
 
 import multer from 'multer';
 import path from 'path';
-import { UPLOADS_DIR } from '../../config/paths.js';
-import { ValidationError } from '../../utils/errors.js';
+import { UPLOADS_DIR } from '../config/paths.js';
+import { ValidationError } from '../utils/errors.js';
 
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => cb(null, UPLOADS_DIR),

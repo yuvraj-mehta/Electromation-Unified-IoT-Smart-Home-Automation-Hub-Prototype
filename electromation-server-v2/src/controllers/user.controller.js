@@ -6,12 +6,12 @@
  */
 
 import fs from 'fs';
-import * as UserService from '../../services/user.service.js';
-import * as AuthService from '../../services/auth.service.js';
+import * as UserService from '../services/user.service.js';
+import * as AuthService from '../services/auth.service.js';
 import { asyncHandler } from '../middlewares/asyncHandler.js';
-import { resolveUploadFile } from '../../utils/uploadPaths.js';
-import { sendSuccess } from '../../utils/api-response.js';
-import { notFound, badRequest } from '../../utils/api-error.js';
+import { resolveUploadFile } from '../utils/uploadPaths.js';
+import { sendSuccess } from '../utils/api-response.js';
+import { notFound, badRequest } from '../utils/api-error.js';
 
 /**
  * Retrieves the profile details of the current authenticated user.
@@ -21,7 +21,7 @@ import { notFound, badRequest } from '../../utils/api-error.js';
  * @returns {Promise<void>} Resolves when the user profile is returned.
  */
 export const getMe = asyncHandler(async (req, res, next) => {
-  sendSuccess(res, UserService.getMe(req.user.userId));
+  sendSuccess(res, await UserService.getMe(req.user.userId));
 });
 
 /**
@@ -40,7 +40,7 @@ export const updateMe = asyncHandler(async (req, res, next) => {
     throw badRequest('lastname cannot be empty');
   }
 
-  const updated = UserService.updateMe(req.user.userId, req.body);
+  const updated = await UserService.updateMe(req.user.userId, req.body);
   sendSuccess(res, updated);
 });
 
@@ -53,7 +53,7 @@ export const updateMe = asyncHandler(async (req, res, next) => {
  */
 export const changePassword = asyncHandler(async (req, res, next) => {
   const result = await UserService.changePassword(req.user.userId, req.body);
-  AuthService.revokeOtherSessions(req.user.userId, req.user.sessionId);
+  await AuthService.revokeOtherSessions(req.user.userId, req.user.sessionId);
   sendSuccess(res, result);
 });
 
@@ -69,7 +69,7 @@ export const uploadPicture = asyncHandler(async (req, res, next) => {
   if (!req.file) {
     throw badRequest('No file uploaded');
   }
-  const result = UserService.validateAndSetPicture(req.user.userId, req.file);
+  const result = await UserService.validateAndSetPicture(req.user.userId, req.file);
   sendSuccess(res, result);
 });
 
@@ -82,7 +82,7 @@ export const uploadPicture = asyncHandler(async (req, res, next) => {
  * @returns {Promise<void>} Resolves when the file is sent.
  */
 export const getPicture = asyncHandler(async (req, res, next) => {
-  const filename = UserService.getProfilePicture(req.user.userId);
+  const filename = await UserService.getProfilePicture(req.user.userId);
   if (!filename) {
     throw notFound('No profile picture set');
   }
@@ -101,7 +101,7 @@ export const getPicture = asyncHandler(async (req, res, next) => {
  * @returns {Promise<void>} Resolves when the list is returned.
  */
 export const getSecondaryEmails = asyncHandler(async (req, res, next) => {
-  sendSuccess(res, UserService.getSecondaryEmails(req.user.userId));
+  sendSuccess(res, await UserService.getSecondaryEmails(req.user.userId));
 });
 
 /**
@@ -118,7 +118,7 @@ export const addSecondaryEmail = asyncHandler(async (req, res, next) => {
     throw badRequest('Invalid email format');
   }
 
-  const emails = UserService.addSecondaryEmail(req.user.userId, req.body.email);
+  const emails = await UserService.addSecondaryEmail(req.user.userId, req.body.email);
   sendSuccess(res, emails, 201, 'Created');
 });
 
@@ -130,7 +130,7 @@ export const addSecondaryEmail = asyncHandler(async (req, res, next) => {
  * @returns {Promise<void>} Resolves when the email is removed.
  */
 export const removeSecondaryEmail = asyncHandler(async (req, res, next) => {
-  const emails = UserService.removeSecondaryEmail(
+  const emails = await UserService.removeSecondaryEmail(
     req.user.userId,
     decodeURIComponent(req.params.email),
   );

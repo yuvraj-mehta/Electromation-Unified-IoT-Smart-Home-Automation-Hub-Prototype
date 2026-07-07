@@ -9,8 +9,6 @@ import Database from 'better-sqlite3';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
-import { initSchema } from '../db/schema.js';
-
 import { SQLITE_PATH } from './env.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -30,7 +28,6 @@ if (!fs.existsSync(DB_DIR)) {
 
 const db = new Database(DB_PATH);
 db.pragma('busy_timeout = 5000');
-initSchema(db);
 
 console.log(`✅ [DB] Connected → ${DB_PATH}`);
 
