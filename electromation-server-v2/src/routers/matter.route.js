@@ -8,24 +8,28 @@
 import { Router } from 'express';
 import authMiddleware from '../middlewares/auth.middleware.js';
 import { AppError } from '../utils/errors.js';
-import { commissionDevice, decommissionDevice, adoptNode } from '../matter/index.js';
+import { commissionDevice, decommissionDevice, adoptNode, getIsMatterReady } from '../matter/index.js';
 import * as DeviceService from '../services/device.service.js';
 
 const router = Router();
 router.use(authMiddleware);
 
-// Commission a new Matter device
+// Commission a new Matter device (server-side BLE + IP fallback)
 // Body: { pairingCode, name } — 'type' no longer needed; server infers it from the cluster manifest
 router.post('/commission', async (req, res, next) => {
   try {
+    if (!getIsMatterReady()) {
+      return res.status(503).json({ message: 'Matter stack is still initialising. Please retry in a moment.' });
+    }
+
     const { pairingCode, name } = req.body;
     if (!pairingCode) {
       throw new AppError('Pairing code is required', 400);
     }
 
-    const nodeId = await commissionDevice(pairingCode);
-    const matter_node_id = nodeId.toString(); // Fix: Convert BigInt to string for JSON serialization
-    
+    const nodeId = await commissionDevice(pairingCode, { enableBle: true });
+    const matter_node_id = nodeId.toString();
+
     // Automatically create the device in the DB to prevent orphaned nodes if client drops out
     const device = await DeviceService.createDevice({
       name: name || 'New Device',
@@ -39,6 +43,38 @@ router.post('/commission', async (req, res, next) => {
     });
   } catch (error) {
     next(new AppError(`Commissioning failed: ${error.message}`, 500));
+  }
+});
+
+// Commission a Matter device over IP only (On-Network Commissioning)
+// Body: { pairingCode, name }
+// Used when the mobile app has already provisioned Wi-Fi via BLE — no BLE attempted server-side.
+router.post('/commission-on-network', async (req, res, next) => {
+  try {
+    if (!getIsMatterReady()) {
+      return res.status(503).json({ message: 'Matter stack is still initialising. Please retry in a moment.' });
+    }
+
+    const { pairingCode, name } = req.body;
+    if (!pairingCode) {
+      throw new AppError('Pairing code is required', 400);
+    }
+
+    // Explicitly IP-only: BLE provisioning was already handled by the mobile app.
+    const nodeId = await commissionDevice(pairingCode, { enableBle: false });
+    const matter_node_id = nodeId.toString();
+
+    const device = await DeviceService.createDevice({
+      name: name || 'New Device',
+      matter_node_id,
+    });
+
+    res.status(201).json({
+      message: 'Device IP-commissioned successfully',
+      device
+    });
+  } catch (error) {
+    next(new AppError(`IP Commissioning failed: ${error.message}`, 500));
   }
 });
 

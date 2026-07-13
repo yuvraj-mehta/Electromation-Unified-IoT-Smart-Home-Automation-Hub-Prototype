@@ -19,6 +19,7 @@
 
 #include <app_priv.h>
 #include <app_reset.h>
+#include "wifi_prov.h"
 #if CHIP_DEVICE_CONFIG_ENABLE_THREAD
 #include <platform/ESP32/OpenthreadLauncher.h>
 #endif
@@ -26,6 +27,8 @@
 #include <app/server/CommissioningWindowManager.h>
 #include <app/server/Server.h>
 #include <setup_payload/OnboardingCodesUtil.h>
+#include <platform/PlatformManager.h>
+#include <platform/CHIPDeviceEvent.h>
 
 #ifdef CONFIG_ENABLE_SET_CERT_DECLARATION_API
 #include <esp_matter_providers.h>
@@ -244,9 +247,22 @@ extern "C" void app_main()
 #endif
 #endif // CONFIG_ENABLE_SET_CERT_DECLARATION_API
 
+    /* Wi-Fi Provisioning (ESP-BLE-Prov) before Matter starts */
+    ESP_LOGI(TAG, "Starting Wi-Fi Provisioning sequence...");
+    ESP_LOGI(TAG, "Wait for Wi-Fi provisioning to complete. Default Matter Pairing Code: 34970112332");
+    err = app_wifi_prov_start();
+    ABORT_APP_ON_FAILURE(err == ESP_OK, ESP_LOGE(TAG, "Failed to provision and connect to Wi-Fi"));
+
     /* Matter start */
     err = esp_matter::start(app_event_cb);
     ABORT_APP_ON_FAILURE(err == ESP_OK, ESP_LOGE(TAG, "Failed to start Matter, err:%d", err));
+
+    /* Inject manual IP_EVENT_STA_GOT_IP equivalent into Matter queue */
+    ESP_LOGI(TAG, "Injecting kInterfaceIpAddressChanged event to trigger mDNS...");
+    chip::DeviceLayer::ChipDeviceEvent ip_event;
+    ip_event.Type                           = chip::DeviceLayer::DeviceEventType::kInterfaceIpAddressChanged;
+    ip_event.InterfaceIpAddressChanged.Type = chip::DeviceLayer::InterfaceIpChangeType::kIpV4_Assigned;
+    chip::DeviceLayer::PlatformMgr().PostEventOrDie(&ip_event);
 
     MEMORY_PROFILER_DUMP_HEAP_STAT("matter started");
     log_manual_pairing_code();

@@ -34,6 +34,7 @@ import {
   toggleScheduleThunk,
   deleteScheduleThunk,
 } from '../../../src/store/automationSlice';
+import { selectDevicesArray } from '../../../src/store/deviceApiSlice';
 import type { Schedule, Device, DeviceFeature } from '../../../src/api/types';
 
 const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -75,7 +76,7 @@ export default function AutomationsScreen() {
   const schedules = useAppSelector((s) => s.automation.schedules);
   const loading = useAppSelector((s) => s.automation.loading);
   const devicesMap = useAppSelector((s) => s.deviceApi.devices);
-  const devices = Object.values(devicesMap);
+  const devices = useAppSelector(selectDevicesArray);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);

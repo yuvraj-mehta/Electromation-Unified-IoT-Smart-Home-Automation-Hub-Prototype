@@ -12,6 +12,7 @@ import db from '../../config/db.js';
 // ── Shared DB statements (used by listeners and commissioning) ─────────────
 export const stmtDeviceByNodeId            = db.prepare('SELECT * FROM devices WHERE matter_node_id = ?');
 export const stmtUpdateDeviceSeen          = db.prepare('UPDATE devices SET is_online = 1, updated_at = ? WHERE id = ?');
+export const stmtUpdateDeviceOfflineByNodeId = db.prepare('UPDATE devices SET is_online = 0, updated_at = ? WHERE matter_node_id = ?');
 export const stmtFeatureByClusterAndEndpoint = db.prepare('SELECT * FROM device_features WHERE device_id = ? AND matter_cluster = ? AND endpoint_id = ?');
 export const stmtUpdateFeature             = db.prepare('UPDATE device_features SET current_value = ?, last_updated = ? WHERE id = ?');
 export const stmtFeaturesByDevice          = db.prepare('SELECT * FROM device_features WHERE device_id = ? ORDER BY type');

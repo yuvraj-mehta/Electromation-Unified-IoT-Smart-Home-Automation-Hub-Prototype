@@ -27,7 +27,7 @@ import {
 } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { useAppSelector, useAppDispatch } from '../../../src/store/hooks';
-import { setFeatureValue } from '../../../src/store/deviceApiSlice';
+import { setFeatureValue, selectDevicesArray } from '../../../src/store/deviceApiSlice';
 import type { Device } from '../../../src/api/types';
 import { getFeature, isPowerOn } from '../../../src/api/types';
 import { userApi } from '../../../src/api/user.api';
@@ -51,8 +51,7 @@ export default function HomeScreen() {
 
   // Server-wired data
   const user = useAppSelector((s) => s.auth.user);
-  const devicesMap = useAppSelector((s) => s.deviceApi.devices);
-  const devices = useMemo(() => Object.values(devicesMap), [devicesMap]);
+  const devices = useAppSelector(selectDevicesArray);
   const rooms = useAppSelector((s) => s.rooms.rooms);
   const apiLoading = useAppSelector((s) => s.deviceApi.loading);
 
@@ -107,9 +106,9 @@ export default function HomeScreen() {
   };
 
   const initials = user
-    ? (user.firstname[0] + (user.lastname?.[0] ?? '')).toUpperCase()
+    ? ((user.firstname?.[0] || '') + (user.lastname?.[0] || '')).toUpperCase() || '?'
     : '?';
-  const displayName = user ? user.firstname : 'there';
+  const displayName = user?.firstname || 'there';
 
   return (
     <View className="flex-1 bg-[#EEF0F8]">

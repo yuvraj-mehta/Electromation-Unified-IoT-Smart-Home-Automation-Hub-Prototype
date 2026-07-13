@@ -12,6 +12,7 @@ import { useAppDispatch, useAppSelector } from '../../../src/store/hooks';
 import { logoutThunk } from '../../../src/store/authSlice';
 import { isPowerOn } from '../../../src/api/types';
 import { userApi } from '../../../src/api/user.api';
+import { selectDevicesArray } from '../../../src/store/deviceApiSlice';
 
 const settingsOptions = [
   { id: 'profile',       icon: User,       title: 'Account & Profile',    subtitle: 'Manage your profile settings',  iconBg: 'bg-blue-100',    iconColor: '#2e5bf0' },
@@ -26,8 +27,7 @@ export default function SettingsScreen() {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const user = useAppSelector((s) => s.auth.user);
-  const devicesMap = useAppSelector((s) => s.deviceApi.devices);
-  const devices = useMemo(() => Object.values(devicesMap), [devicesMap]);
+  const devices = useAppSelector(selectDevicesArray);
   const runningCount = devices.filter((d) => isPowerOn(d)).length;
 
   const [profilePictureUrl, setProfilePictureUrl] = useState<string | null>(null);
@@ -45,7 +45,7 @@ export default function SettingsScreen() {
   }, [user?.profile_picture]);
 
   const initials = user
-    ? (user.firstname[0] + (user.lastname?.[0] ?? '')).toUpperCase()
+    ? ((user.firstname?.[0] || '') + (user.lastname?.[0] || '')).toUpperCase() || '?'
     : '?';
 
   const handleLogout = () => {

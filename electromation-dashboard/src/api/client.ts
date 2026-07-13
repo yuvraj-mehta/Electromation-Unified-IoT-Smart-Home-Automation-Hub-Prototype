@@ -5,8 +5,8 @@
  * Handles: base URL, Bearer token injection, token refresh, typed errors.
 */
 
-export const API_BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:5003/api/v1';
-export const WS_URL   = import.meta.env.VITE_WS_URL  ?? 'ws://localhost:5003/ws';
+export const API_BASE = import.meta.env.VITE_API_URL ?? `http://${window.location.hostname}:5003/api/v1`;
+export const WS_URL   = import.meta.env.VITE_WS_URL  ?? `ws://${window.location.hostname}:5003/ws`;
 
 // ─── Token storage ─────────────────────────────────────────────────────────
 const KEYS = {

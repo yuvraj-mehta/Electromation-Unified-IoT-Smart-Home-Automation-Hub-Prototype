@@ -22,7 +22,7 @@ import { setFeatureValue } from "../store/deviceApiSlice";
 import type { Device } from "../api/types";
 import { getFeature, isPowerOn } from "../api/types";
 import { userApi } from "../api/user.api";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 
 const typeIconMap: Record<string, React.ElementType> = {
   light: Lightbulb,
@@ -44,9 +44,8 @@ export default function Home() {
 
   // ── Server-wired data ──────────────────────────────────────────────
   const user = useSelector((s: RootState) => s.auth.user);
-  const devices = useSelector((s: RootState) =>
-    Object.values(s.deviceApi.devices),
-  );
+  const devicesMap = useSelector((s: RootState) => s.deviceApi.devices);
+  const devices = useMemo(() => Object.values(devicesMap), [devicesMap]);
   const rooms = useSelector((s: RootState) => s.rooms.rooms);
   const apiLoading = useSelector((s: RootState) => s.deviceApi.loading);
 
@@ -57,6 +56,7 @@ export default function Home() {
   const [searchQuery, setSearchQuery] = useState("");
   const profilePictureKey = user?.profile_picture ?? null;
   const [profilePicture, setProfilePicture] = useState<{ key: string; url: string | null } | null>(null);
+  const [pendingToggles, setPendingToggles] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     let active = true;
@@ -112,23 +112,36 @@ export default function Home() {
   const handlePowerToggle = async (e: React.MouseEvent, dev: Device) => {
     e.preventDefault();
     e.stopPropagation();
+
+    if (pendingToggles[dev.id]) return;
+
     const powerFeature = getFeature(dev, "power");
     if (!powerFeature) return;
+
     const newValue = powerFeature.current_value === "ON" ? "OFF" : "ON";
-    dispatch(
-      setFeatureValue({
-        deviceId: dev.id,
-        featureId: powerFeature.id,
-        value: newValue,
-      }),
-    );
+    
+    setPendingToggles((prev) => ({ ...prev, [dev.id]: true }));
+    try {
+      await dispatch(
+        setFeatureValue({
+          deviceId: dev.id,
+          featureId: powerFeature.id,
+          value: newValue,
+        }),
+      ).unwrap();
+    } catch (err: any) {
+      console.error("Failed to toggle device:", err);
+      // Optional: add a toast notification here if desired
+    } finally {
+      setPendingToggles((prev) => ({ ...prev, [dev.id]: false }));
+    }
   };
 
   // ── Avatar initials ────────────────────────────────────────────────
   const initials = user
-    ? (user.firstname[0] + (user.lastname?.[0] ?? "")).toUpperCase()
+    ? ((user.firstname?.[0] || "") + (user.lastname?.[0] || "")).toUpperCase() || "?"
     : "?";
-  const displayName = user ? user.firstname : "there";
+  const displayName = user?.firstname || "there";
   const profilePictureUrl = profilePicture?.key === profilePictureKey ? profilePicture.url : null;
 
   return (
@@ -291,7 +304,7 @@ export default function Home() {
               <AnimatePresence mode="popLayout">
                 {displayedDevices.map((dev, i) => {
                   const Icon = typeIconMap[dev.type] ?? Lightbulb;
-                  const isOn = isPowerOn(dev);
+                  const isOn = dev.is_online ? isPowerOn(dev) : false;
                   const room = rooms.find((r) => r.id === dev.room_id);
 
                   return (
@@ -326,12 +339,7 @@ export default function Home() {
                               strokeWidth={2}
                               className={isOn ? "text-white" : "text-gray-600"}
                             />
-                            {dev.is_online === 0 ? (
-                              <span className="flex items-center gap-1.5 text-[0.625rem] font-bold text-red-500 uppercase tracking-widest bg-red-50 px-2.5 py-1 rounded-full border border-red-100 shadow-sm">
-                                <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
-                                Offline
-                              </span>
-                            ) : (getFeature(dev, "temperature") || getFeature(dev, "motion") || getFeature(dev, "humidity")) ? (
+                            {dev.is_online === 0 ? null : (getFeature(dev, "temperature") || getFeature(dev, "motion") || getFeature(dev, "humidity")) ? (
                               <div className="flex flex-col items-end gap-0.5">
                                 {getFeature(dev, "temperature") && (
                                   <span className="text-sm font-bold block leading-tight">
@@ -354,20 +362,25 @@ export default function Home() {
                             ) : getFeature(dev, "power") ? (
                               <motion.button
                                 onClick={(e) => handlePowerToggle(e, dev)}
-                                whileTap={{ scale: 0.9 }}
-                                className={`w-11 h-6 rounded-full p-1 flex items-center transition-colors ${isOn ? "bg-blue-400/50" : "bg-gray-200 shadow-inner"}`}
+                                whileTap={pendingToggles[dev.id] ? undefined : { scale: 0.9 }}
+                                className={`w-11 h-6 rounded-full p-1 flex items-center transition-colors ${pendingToggles[dev.id] ? "bg-gray-300 cursor-wait opacity-70" : isOn ? "bg-blue-400/50" : "bg-gray-200 shadow-inner"}`}
+                                disabled={pendingToggles[dev.id]}
                               >
                                 <motion.div
                                   layout
                                   initial={false}
-                                  animate={{ x: isOn ? 20 : 0 }}
+                                  animate={{ x: isOn && !pendingToggles[dev.id] ? 20 : 0 }}
                                   transition={{
                                     type: "spring",
                                     stiffness: 500,
                                     damping: 30,
                                   }}
-                                  className="w-4 h-4 rounded-full bg-white shadow-sm"
-                                />
+                                  className="w-4 h-4 rounded-full bg-white shadow-sm flex items-center justify-center"
+                                >
+                                  {pendingToggles[dev.id] && (
+                                    <Loader2 className="w-3 h-3 text-gray-500 animate-spin" />
+                                  )}
+                                </motion.div>
                               </motion.button>
                             ) : null}
                           </div>
@@ -382,6 +395,12 @@ export default function Home() {
                             >
                               {dev.brand}
                             </p>
+                            <div className="flex items-center gap-1.5 mt-2">
+                              <span className={`w-1.5 h-1.5 rounded-full ${dev.is_online ? (isOn ? 'bg-blue-200' : 'bg-green-400') : 'bg-red-500'}`} />
+                              <span className={`text-[0.625rem] font-bold uppercase tracking-wider ${isOn ? "text-blue-100" : (dev.is_online ? "text-green-500" : "text-red-500")}`}>
+                                {dev.is_online ? "Online" : "Offline"}
+                              </span>
+                            </div>
                             {/* Room badge when searching */}
                             {isSearching && (
                               <span className={`inline-block mt-2 text-[0.625rem] font-semibold px-2 py-0.5 rounded-full ${isOn ? "bg-white/20 text-white/85" : "bg-gray-100 text-gray-500 border border-gray-200"}`}>

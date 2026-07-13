@@ -1,4 +1,5 @@
 import { NativeModules, Platform } from 'react-native';
+import { ESPProvisionManager, ESPTransport, ESPSecurity } from '@orbital-systems/react-native-esp-idf-provisioning';
 import type { CommissionResult, BlePermissionResult } from './MatterCommissioner.types';
 
 const LINKING_ERROR =
@@ -30,10 +31,32 @@ export function requestBlePermissions(): Promise<BlePermissionResult> {
 }
 
 /**
- * Commission a Matter device using BLE.
- * @param pairingCode - 11-digit manual pairing code from the device label / QR code
- * @returns CommissionResult on success, throws on failure
+ * Provision a Matter device (ESP32) by sending Wi-Fi credentials over BLE.
+ * @param wifiSsid - Network SSID
+ * @param wifiPassword - Network password
+ * @param devicePrefix - Optional prefix of the BLE device name, default is "PROV_"
+ * @param pop - Optional proof of possession string
+ * @returns Promise that resolves when Wi-Fi is successfully provisioned
  */
-export function commissionDevice(pairingCode: string): Promise<CommissionResult> {
-  return MatterCommissionerNative.commissionDevice(pairingCode);
+export async function provisionDevice(
+  wifiSsid: string, 
+  wifiPassword: string, 
+  devicePrefix = 'PROV_',
+  pop = ''
+): Promise<void> {
+  const devices = await ESPProvisionManager.searchESPDevices(
+    devicePrefix,
+    ESPTransport.ble,
+    ESPSecurity.secure
+  );
+  
+  if (!devices || devices.length === 0) {
+    throw new Error("No ESP-BLE-Prov devices found");
+  }
+
+  const device = devices[0];
+  await device.connect(pop);
+  await device.provision(wifiSsid, wifiPassword);
+  // Wait a moment for the device to connect to Wi-Fi and disconnect from BLE
+  await new Promise(resolve => setTimeout(resolve, 3000));
 }

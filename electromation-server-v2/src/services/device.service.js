@@ -605,6 +605,11 @@ export async function setFeatureValue(deviceId, featureId, rawValue, userId = nu
         });
       }
 
+      // Mark device offline
+      await DeviceRepository.markOffline(deviceId);
+      const updated = await attachFeatures(await DeviceRepository.findById(deviceId));
+      broadcast({ type: 'DEVICE_STATE_CHANGED', deviceId, features: updated.features, is_online: 0 });
+
       throw err; // Re-throw to inform the controller/user
     }
   }

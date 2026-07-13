@@ -33,13 +33,6 @@ export const getMe = asyncHandler(async (req, res, next) => {
  * @returns {Promise<void>} Resolves when the updated profile is returned.
  */
 export const updateMe = asyncHandler(async (req, res, next) => {
-  if (req.body.firstname !== undefined && req.body.firstname.trim() === '') {
-    throw badRequest('firstname cannot be empty');
-  }
-  if (req.body.lastname !== undefined && req.body.lastname.trim() === '') {
-    throw badRequest('lastname cannot be empty');
-  }
-
   const updated = await UserService.updateMe(req.user.userId, req.body);
   sendSuccess(res, updated);
 });
@@ -113,11 +106,6 @@ export const getSecondaryEmails = asyncHandler(async (req, res, next) => {
  * @returns {Promise<void>} Resolves when the email is added.
  */
 export const addSecondaryEmail = asyncHandler(async (req, res, next) => {
-  const { email } = req.body;
-  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-    throw badRequest('Invalid email format');
-  }
-
   const emails = await UserService.addSecondaryEmail(req.user.userId, req.body.email);
   sendSuccess(res, emails, 201, 'Created');
 });

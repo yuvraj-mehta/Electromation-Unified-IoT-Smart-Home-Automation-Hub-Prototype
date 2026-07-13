@@ -3,7 +3,7 @@
  * Verbatim from web dashboard — no changes needed (pure Redux, no web APIs).
  */
 
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
+import { createSlice, createAsyncThunk, createSelector } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
 import { deviceApi } from '../api/device.api';
 import type { Device, DeviceFeature } from '../api/types';
@@ -155,4 +155,11 @@ const deviceApiSlice = createSlice({
 });
 
 export const { wsUpdateDevice, wsUpdateFeature, setWsConnected, upsertDevice, removeDevice } = deviceApiSlice.actions;
+
+export const selectDevicesMap = (state: { deviceApi: DeviceApiState }) => state.deviceApi.devices;
+export const selectDevicesArray = createSelector(
+  [selectDevicesMap],
+  (devicesMap) => Object.values(devicesMap)
+);
+
 export default deviceApiSlice.reducer;

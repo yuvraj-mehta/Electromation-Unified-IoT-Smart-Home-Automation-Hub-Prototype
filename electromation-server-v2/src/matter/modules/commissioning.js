@@ -5,6 +5,7 @@
  */
 import { v4 as uuidv4 } from 'uuid';
 import db from '../../config/db.js';
+import { broadcast } from '../../websocket/gateway.js';
 import { ValidationError } from '../../utils/errors.js';
 import { WIFI_SSID, WIFI_PASSWORD } from '../../config/env.js';
 import {
@@ -14,13 +15,13 @@ import {
   OnOff, LevelControl, ColorControl, FanControl,
   TemperatureMeasurement, RelativeHumidityMeasurement,
   OccupancySensing, DoorLock, WindowCovering, BooleanState,
+  stmtDeviceByNodeId, stmtUpdateDeviceOfflineByNodeId,
 } from './loader.js';
 import { listenToStateChange, syncInitialState, removeAllListeners } from './listeners.js';
 import { toNodeIdSafe } from './commands.js';
 import { deleteMatterStorageForNode } from './SqliteStorage.js';
 
 const NODE_SETUP_TIMEOUT_MS = 30_000;
-const stmtMarkDeviceOfflineByNodeId = db.prepare('UPDATE devices SET is_online = 0, updated_at = ? WHERE matter_node_id = ?');
 
 /**
  * Wraps an asynchronous operation in a timeout block.
@@ -58,6 +59,20 @@ export async function handleNode(nodeDetail, { rethrow = false } = {}) {
     );
     nodesMap.set(nodeId, node);
 
+    // Track node lifecycle state to instantly detect disconnects
+    if (node.events && node.events.stateChanged) {
+      node.events.stateChanged.on((state) => {
+        console.log(`[Matter] Node ${nodeId.toString()} state changed to: ${state}`);
+        if (state === 'Disconnected') {
+          stmtUpdateDeviceOfflineByNodeId.run(new Date().toISOString(), nodeId.toString());
+          const device = stmtDeviceByNodeId.get(nodeId.toString());
+          if (device) {
+            broadcast({ type: 'DEVICE_STATE_CHANGED', deviceId: device.id, features: [], is_online: 0 });
+          }
+        }
+      });
+    }
+
     const devices = node.getDevices();
     for (const device of devices) {
       // Re-assign basic listeners for our supported clusters
@@ -68,7 +83,11 @@ export async function handleNode(nodeDetail, { rethrow = false } = {}) {
     return true;
   } catch (err) {
     console.error(`[Matter] ❌ handleNode failed for ${nodeId}:`, err);
-    stmtMarkDeviceOfflineByNodeId.run(new Date().toISOString(), nodeId.toString());
+    stmtUpdateDeviceOfflineByNodeId.run(new Date().toISOString(), nodeId.toString());
+    const device = stmtDeviceByNodeId.get(nodeId.toString());
+    if (device) {
+      broadcast({ type: 'DEVICE_STATE_CHANGED', deviceId: device.id, features: [], is_online: 0 });
+    }
     if (rethrow) throw err;
     return false;
   }
@@ -77,23 +96,30 @@ export async function handleNode(nodeDetail, { rethrow = false } = {}) {
 /**
  * Commissions a new Matter device into the Electromation Hub fabric using its manual pairing code.
  * @param {string} pairingCode - The manual pairing code from the device.
+ * @param {object} [options={}] - Options for commissioning.
+ * @param {boolean} [options.enableBle=false] - Whether to use BLE for discovery and setup.
  * @returns {Promise<string>} The stringified nodeId of the commissioned device.
  */
-export async function commissionDevice(pairingCode) {
+export async function commissionDevice(pairingCode, { enableBle = false } = {}) {
   await loadMatterModules();
-  
+
   const pairingCodeCodec = ManualPairingCodeCodec.decode(pairingCode);
-  
-  const buildCommissionOptions = (enableBle) => {
-    const options = {
+
+  // QR codes (MT: prefix) carry longDiscriminator; manual codes carry shortDiscriminator
+  const isQrCode = pairingCode.trim().startsWith('MT:');
+
+  const buildCommissionOptions = (useBle) => {
+    const opts = {
       commissioning: {
         regulatoryLocation: 0,
         regulatoryCountryCode: 'XX',
         regulatoryLocationType: 0,
       },
       discovery: {
-        identifierData: { shortDiscriminator: pairingCodeCodec.shortDiscriminator },
-        discoveryCapabilities: { ble: enableBle },
+        identifierData: isQrCode
+          ? { longDiscriminator: pairingCodeCodec.longDiscriminator }
+          : { shortDiscriminator: pairingCodeCodec.shortDiscriminator },
+        discoveryCapabilities: { ble: useBle },
       },
       passcode: pairingCodeCodec.passcode,
       commissioningTimeoutSeconds: 90,
@@ -101,21 +127,21 @@ export async function commissionDevice(pairingCode) {
       commissioningRetryDelayMs: 1000,
     };
 
-    if (enableBle) {
-      options.commissioning.wifiSsid = WIFI_SSID;
-      options.commissioning.wifiPassword = WIFI_PASSWORD;
+    if (useBle) {
+      opts.commissioning.wifiSsid = WIFI_SSID;
+      opts.commissioning.wifiPassword = WIFI_PASSWORD;
     }
 
-    return options;
+    return opts;
   };
 
   let nodeId;
 
-  console.log(`[Matter] Commissioning attempt over IP for ${pairingCode}`);
+  console.log(`[Matter] Commissioning attempt (enableBle: ${enableBle}) for ${pairingCode}`);
   try {
-    nodeId = await commissioningController.commissionNode(buildCommissionOptions(false));
+    nodeId = await commissioningController.commissionNode(buildCommissionOptions(enableBle));
   } catch (error) {
-    console.error(`[Matter] IP commissioning failed: ${error?.message || JSON.stringify(error)}`);
+    console.error(`[Matter] Commissioning failed: ${error?.message || JSON.stringify(error)}`);
     throw error;
   }
 
@@ -138,7 +164,7 @@ export async function commissionDevice(pairingCode) {
       await Promise.race([handleNode(nodeDetail, { rethrow: true }), timeoutPromise]);
     } catch (err) {
       console.error(`[Matter] ❌ Node ${nodeId.toString()} setup failed after commissioning:`, err.message);
-      stmtMarkDeviceOfflineByNodeId.run(new Date().toISOString(), nodeId.toString());
+      stmtUpdateDeviceOfflineByNodeId.run(new Date().toISOString(), nodeId.toString());
       throw err;
     } finally {
       clearTimeout(timeoutId);

@@ -12,6 +12,7 @@ process.env.SQLITE_PATH = path.join(tempDir, 'electromation-test.db');
 process.env.DATABASE_URL = 'file:' + process.env.SQLITE_PATH;
 
 let app;
+let signToken;
 let db;
 let accessToken;
 let userId;
@@ -23,7 +24,10 @@ beforeAll(async () => {
   initSchema(setupDb);
   setupDb.close();
 
-  ({ app } = await import('../../src/server.js'));
+  const appModule = await import('../../src/app.js');
+  app = appModule.app;
+  const jwtModule = await import('../../src/utils/jwt.js');
+  signToken = jwtModule.signToken;
   ({ default: db } = await import('../../src/config/db.js'));
 
   const signupRes = await request(app)
@@ -164,7 +168,7 @@ describe('auth middleware and user route boundaries', () => {
       .expect(400);
 
     expect(res.body).toMatchObject({
-      message: 'firstname cannot be empty',
+      message: 'firstname: firstname cannot be empty',
     });
   });
 
@@ -176,7 +180,7 @@ describe('auth middleware and user route boundaries', () => {
       .expect(400);
 
     expect(res.body).toMatchObject({
-      message: 'Invalid email format',
+      message: 'email: Invalid email address',
     });
   });
 
@@ -204,6 +208,13 @@ describe('auth middleware and user route boundaries', () => {
       .send({ email: 'secondary.tester@example.com' })
       .expect(201);
 
+    // [Manually approve the email in the database since there's no admin UI yet]
+    db.prepare('UPDATE users SET secondary_emails = ?, pending_secondary_emails = ? WHERE id = ?').run(
+      JSON.stringify(['secondary.tester@example.com']),
+      '[]',
+      userId
+    );
+
     // 2. Login using secondary email
     const res = await request(app)
       .post('/api/v1/auth/login')
@@ -228,6 +239,13 @@ describe('auth middleware and user route boundaries', () => {
       .set('Authorization', `Bearer ${accessToken}`)
       .send({ email: 'admin@company.com' })
       .expect(201);
+
+    // [Manually approve the email in the database]
+    db.prepare('UPDATE users SET secondary_emails = ?, pending_secondary_emails = ? WHERE id = ?').run(
+      JSON.stringify(['admin@company.com']),
+      '[]',
+      userId
+    );
 
     const res = await request(app)
       .post('/api/v1/auth/login')

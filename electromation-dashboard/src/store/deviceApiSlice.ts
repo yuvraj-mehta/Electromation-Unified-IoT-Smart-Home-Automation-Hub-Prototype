@@ -10,7 +10,7 @@
  *      DevicePlaceholder with a Phase 3/5 Backlog status)
  */
 
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
+import { createSlice, createAsyncThunk, createSelector } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
 import { deviceApi } from '../api/device.api';
 import type { Device, DeviceFeature } from '../api/types';
@@ -111,12 +111,12 @@ const deviceApiSlice = createSlice({
     /** Called by the WebSocket middleware when DEVICE_STATE_CHANGED arrives */
     wsUpdateDevice: (
       state,
-      action: PayloadAction<{ deviceId: string; features: DeviceFeature[] }>,
+      action: PayloadAction<{ deviceId: string; features: DeviceFeature[]; is_online?: number }>,
     ) => {
       const dev = state.devices[action.payload.deviceId];
       if (dev) {
         dev.features = action.payload.features;
-        dev.is_online = 1;
+        dev.is_online = action.payload.is_online ?? 1;
       }
     },
     setWsConnected: (state, a: PayloadAction<boolean>) => {
@@ -140,7 +140,9 @@ const deviceApiSlice = createSlice({
           feature.current_value = action.payload.value;
           feature.last_updated = action.payload.last_updated;
         }
-        dev.is_online = 1; // Any update implies online
+        // Implicitly mark online: if a device is sending feature telemetry,
+        // it must by definition be online and reachable.
+        dev.is_online = 1;
       }
     },
   },
@@ -177,4 +179,11 @@ const deviceApiSlice = createSlice({
 });
 
 export const { wsUpdateDevice, wsUpdateFeature, setWsConnected, upsertDevice, removeDevice } = deviceApiSlice.actions;
+
+export const selectDevicesMap = (state: { deviceApi: DeviceApiState }) => state.deviceApi.devices;
+export const selectDevicesArray = createSelector(
+  [selectDevicesMap],
+  (devicesMap) => Object.values(devicesMap)
+);
+
 export default deviceApiSlice.reducer;

@@ -8,6 +8,8 @@ import {
   ScrollView,
   ActivityIndicator,
   Alert,
+  Platform,
+  PermissionsAndroid,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
@@ -29,7 +31,7 @@ import { useAppDispatch, useAppSelector } from '../../../src/store/hooks';
 import { createDevice, updateDeviceRecord } from '../../../src/store/deviceApiSlice';
 import type { DeviceFeature } from '../../../src/api/types';
 import { matterApi } from '../../../src/api/matter.api';
-import { commissionDevice, requestBlePermissions } from '../../../modules/matter-commissioner';
+import { provisionDevice, requestBlePermissions } from '../../../modules/matter-commissioner';
 
 const FEATURE_META: Record<
   string,
@@ -102,6 +104,8 @@ export default function AddDeviceScreen() {
 
   // Step 2 - commissioning
   const [pairingCode, setPairingCode] = useState('');
+  const [wifiSsid, setWifiSsid] = useState('');
+  const [wifiPassword, setWifiPassword] = useState('');
   const [commissionState, setCommissionState] = useState<CommissionState>('idle');
   const [commissionError, setCommissionError] = useState('');
   const [matterNodeId, setMatterNodeId] = useState<string | null>(null);
@@ -149,7 +153,20 @@ export default function AddDeviceScreen() {
     try {
       console.log("Sending payload for commissioning: ", codeToUse);
       // Step 1: Request BLE permissions (Android only — iOS is automatic)
-      const permResult = await requestBlePermissions();
+      let permResult = { granted: true, denied: [] as string[] };
+      if (Platform.OS === 'android') {
+        const permissions = [];
+        if (Platform.Version >= 31) {
+          permissions.push(PermissionsAndroid.PERMISSIONS.BLUETOOTH_SCAN);
+          permissions.push(PermissionsAndroid.PERMISSIONS.BLUETOOTH_CONNECT);
+          permissions.push(PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION);
+        } else {
+          permissions.push(PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION);
+        }
+        const granted = await PermissionsAndroid.requestMultiple(permissions);
+        const denied = Object.keys(granted).filter(k => granted[k] !== 'granted');
+        permResult = { granted: denied.length === 0, denied };
+      }
       if (!permResult.granted && permResult.denied.length > 0) {
         throw new Error(
           `Bluetooth permissions required: ${permResult.denied.join(', ')}. ` +
@@ -157,53 +174,34 @@ export default function AddDeviceScreen() {
         );
       }
 
-      // Step 2: Use Google Play Services to push the Wi-Fi credentials over BLE.
-      // (This is required because we don't have our own BLE provisioning code in the React Native app)
-      let googleNodeId: string | null = null;
+      // Step 2: Push Wi-Fi credentials over BLE using ESP-BLE-Prov
       try {
-        const result = await commissionDevice(codeToUse);
-        googleNodeId = result.nodeId;
+        await provisionDevice(wifiSsid, wifiPassword, 'PROV_', 'electromation');
       } catch (nativeError: any) {
-        // Google Play Services doesn't know about our Node.js Hub, so it will naturally time out 
-        console.warn("Google commissioning timed out (expected due to missing Hub):", nativeError.message);
+        console.warn("BLE Provisioning failed:", nativeError.message);
+        throw new Error(`BLE Error: ${nativeError.message}`);
       }
 
+      // Step 3: Commission it over IP via the Server API
       let finalNodeId = '';
-      if (googleNodeId) {
-        // Step 3a: Google successfully commissioned it (user has a Hub). We just adopt it.
-        const adoptResult = await matterApi.adoptNode({ nodeId: googleNodeId, name: deviceName || 'New Device' });
-        finalNodeId = googleNodeId;
-        
-        if (adoptResult?.device?.id) {
-          setCreatedDeviceId(adoptResult.device.id);
+      const serverResult = await matterApi.commission({
+        pairingCode: codeToUse,
+        name: deviceName || 'New Device',
+      }); // Note: The API SDK needs to point to /commission-on-network ideally, or server handles it
+      
+      if (serverResult?.device?.matter_node_id || serverResult?.device?.nodeId) {
+        finalNodeId = serverResult.device.matter_node_id || serverResult.device.nodeId;
+        if (serverResult?.device?.id) {
+          setCreatedDeviceId(serverResult.device.id);
         }
-        
         setMatterNodeId(finalNodeId);
         setCommissionState('probing');
+        // Give the server 6 s to probe clusters (10×500 ms + buffer)
         setTimeout(() => {
           setCommissionState('success');
         }, 6000);
       } else {
-        // Step 3b: Google failed (no Hub), but Wi-Fi credentials were pushed. Commission it over IP!
-        const serverResult = await matterApi.commission({
-          pairingCode: codeToUse,
-          name: deviceName || 'New Device',
-        });
-        
-        if (serverResult?.device?.matter_node_id || serverResult?.device?.nodeId) {
-          finalNodeId = serverResult.device.matter_node_id || serverResult.device.nodeId;
-          if (serverResult?.device?.id) {
-            setCreatedDeviceId(serverResult.device.id);
-          }
-          setMatterNodeId(finalNodeId);
-          setCommissionState('probing');
-          // Give the server 6 s to probe clusters (10×500 ms + buffer)
-          setTimeout(() => {
-            setCommissionState('success');
-          }, 6000);
-        } else {
-           throw new Error(serverResult?.message ?? 'Commissioning failed — device not found.');
-        }
+         throw new Error(serverResult?.message ?? 'Commissioning failed — device not found.');
       }
 
     } catch (e: any) {
@@ -424,6 +422,30 @@ export default function AddDeviceScreen() {
                   )}
                 </View>
 
+                <View className="bg-white rounded-[24px] p-6 shadow-sm border border-gray-100 mb-4">
+                  <Text className="text-gray-900 font-bold text-base mb-4">Wi-Fi Credentials</Text>
+                  
+                  <Text className="text-gray-500 text-xs font-semibold mb-1.5">Network Name (SSID) *</Text>
+                  <TextInput
+                    value={wifiSsid}
+                    onChangeText={setWifiSsid}
+                    placeholder="My Home Wi-Fi"
+                    className="bg-gray-50 border border-gray-200 rounded-[14px] px-4 py-3 text-gray-900 text-sm font-medium focus:border-[#2e5bf0] focus:bg-white mb-4"
+                  />
+
+                  <Text className="text-gray-500 text-xs font-semibold mb-1.5">Password *</Text>
+                  <TextInput
+                    value={wifiPassword}
+                    onChangeText={setWifiPassword}
+                    placeholder="Password"
+                    secureTextEntry
+                    className="bg-gray-50 border border-gray-200 rounded-[14px] px-4 py-3 text-gray-900 text-sm font-medium focus:border-[#2e5bf0] focus:bg-white"
+                  />
+                  <Text className="text-gray-400 text-[10px] mt-2 leading-relaxed">
+                    Make sure your phone is currently connected to a 2.4GHz Wi-Fi network. The ESP32 device will connect to this network.
+                  </Text>
+                </View>
+
                 <View className="flex-row items-center my-4">
                   <View className="flex-1 h-[1px] bg-gray-200" />
                   <Text className="text-gray-400 font-semibold text-xs mx-4 uppercase">OR</Text>
@@ -441,10 +463,10 @@ export default function AddDeviceScreen() {
                 </Pressable>
 
                 <Pressable
-                  disabled={pairingCode.length < 8 || commissionState === 'commissioning'}
+                  disabled={pairingCode.length < 8 || !wifiSsid || !wifiPassword || commissionState === 'commissioning'}
                   onPress={() => handleCommission()}
                   className={`rounded-[16px] py-4 items-center justify-center flex-row gap-2 ${
-                    pairingCode.length >= 8 && commissionState !== 'commissioning'
+                    pairingCode.length >= 8 && wifiSsid && wifiPassword && commissionState !== 'commissioning'
                       ? 'bg-[#2e5bf0] active:bg-[#1e4ad0]'
                       : 'bg-gray-200'
                   }`}

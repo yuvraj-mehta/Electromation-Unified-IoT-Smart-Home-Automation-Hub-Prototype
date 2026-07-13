@@ -1,7 +1,9 @@
 import { Outlet } from 'react-router-dom';
-import { useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
-import type { RootState } from '../../store/store';
+import { useEffect, useState, useRef } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import type { AppDispatch, RootState } from '../../store/store';
+import { setUser } from '../../store/authSlice';
+import { Loader2 } from 'lucide-react';
 import PageHeader from '../../components/PageHeader';
 import { isPowerOn } from '../../api/types';
 import { userApi } from '../../api/user.api';
@@ -44,7 +46,9 @@ export default function ProfileLayout() {
   const pictureUrl = picture?.key === pictureKey ? picture.url : null;
   const avatarRight = (
     <div className="relative">
-      <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-white/40 shadow-lg bg-[#93c5fd] flex items-center justify-center">
+      <div 
+        className="w-10 h-10 rounded-full overflow-hidden border-2 border-white/40 shadow-lg bg-[#93c5fd] flex items-center justify-center relative"
+      >
         {pictureUrl ? (
           <img src={pictureUrl} alt={firstName} className="w-full h-full object-cover"
             onError={e => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
@@ -52,7 +56,7 @@ export default function ProfileLayout() {
           <span className="text-blue-800 font-bold text-sm">{initials}</span>
         )}
       </div>
-      <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-400 rounded-full border-2 border-[#2e5bf0]" />
+      <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-400 rounded-full border-2 border-[#2e5bf0] pointer-events-none" />
     </div>
   );
 

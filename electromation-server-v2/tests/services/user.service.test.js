@@ -153,10 +153,14 @@ describe('user service with isolated database', () => {
       password: 'orbital-math',
     });
 
-    expect(await userService.addSecondaryEmail(created.id, 'alt@example.com')).toEqual(['alt@example.com']);
+    expect(await userService.addSecondaryEmail(created.id, 'alt@example.com')).toEqual([]);
+
+    const userRepo = await import('../../src/repositories/user.repository.js');
+    const dbUser = await userRepo.findEmailsById(created.id);
+    expect(dbUser.pending_secondary_emails).toEqual('["alt@example.com"]');
 
     await expect(userService.addSecondaryEmail(created.id, 'ALT@example.com')).rejects.toThrow(
-      'Email already added',
+      'Email already pending approval',
     );
     await expect(userService.addSecondaryEmail(created.id, 'katherine@example.com')).rejects.toThrow(
       'This is already your primary email',

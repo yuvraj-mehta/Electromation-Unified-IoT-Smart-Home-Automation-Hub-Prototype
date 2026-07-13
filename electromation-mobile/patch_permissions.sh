@@ -1,0 +1,1 @@
+sed -i '' 's/promise.resolve(result)/if (denied.isNotEmpty()) {\n                ActivityCompat.requestPermissions(activity, denied.toTypedArray(), 1)\n            }\n            promise.resolve(result)/' modules/matter-commissioner/android/src/main/java/com/electromation/mattercommissioner/MatterCommissionerModule.kt

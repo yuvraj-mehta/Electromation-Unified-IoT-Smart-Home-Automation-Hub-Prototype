@@ -128,7 +128,7 @@ const authSlice = createSlice({
       const { access_token, refresh_token, ...user } = a.payload;
       state.user = user;
       state.isAuthenticated = true;
-      tokenStore.setTokens(access_token, refresh_token);
+      console.log("LOGIN PAYLOAD:", a.payload); tokenStore.setTokens(access_token, refresh_token); console.log("STORED TOKEN:", tokenStore.getAccess());
       localStorage.setItem('elec_user', JSON.stringify(user));
       localStorage.setItem('elec_auth', 'true');
       wsClient.connect();
@@ -145,7 +145,7 @@ const authSlice = createSlice({
       const { access_token, refresh_token, ...user } = a.payload;
       state.user = user;
       state.isAuthenticated = true;
-      tokenStore.setTokens(access_token, refresh_token);
+      console.log("LOGIN PAYLOAD:", a.payload); tokenStore.setTokens(access_token, refresh_token); console.log("STORED TOKEN:", tokenStore.getAccess());
       localStorage.setItem('elec_user', JSON.stringify(user));
       localStorage.setItem('elec_auth', 'true');
       wsClient.connect();

@@ -17,8 +17,9 @@ model User {
   role             String         @default("admin")
   language         String         @default("en")
   birthdate        String?
-  profile_picture  String?
-  secondary_emails String         @default("[]")
+  profile_picture          String?
+  secondary_emails         String         @default("[]")
+  pending_secondary_emails String         @default("[]")
   created_at       String
   updated_at       String
   sessions         Session[]

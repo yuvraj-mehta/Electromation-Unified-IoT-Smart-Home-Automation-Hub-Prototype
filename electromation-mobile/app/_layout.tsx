@@ -6,6 +6,7 @@ import { useAppDispatch, useAppSelector } from '../src/store/hooks';
 import { hydrateAuth } from '../src/store/authSlice';
 import { View, ActivityIndicator } from 'react-native';
 import '../global.css';
+import { ErrorBoundary } from '../src/components/ErrorBoundary';
 
 import { fetchRooms } from '../src/store/roomSlice';
 import { fetchSchedules, scheduleFired } from '../src/store/automationSlice';
@@ -78,8 +79,10 @@ function AuthGate() {
 
 export default function RootLayout() {
   return (
-    <Provider store={store}>
-      <AuthGate />
-    </Provider>
+    <ErrorBoundary>
+      <Provider store={store}>
+        <AuthGate />
+      </Provider>
+    </ErrorBoundary>
   );
 }

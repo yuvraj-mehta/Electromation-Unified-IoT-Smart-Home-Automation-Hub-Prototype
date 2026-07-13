@@ -1,1 +1,1 @@
-export { commissionDevice, requestBlePermissions } from './src/MatterCommissioner';
+export { provisionDevice, requestBlePermissions } from './src/MatterCommissioner';

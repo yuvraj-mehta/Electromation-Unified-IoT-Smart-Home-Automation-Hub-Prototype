@@ -37,12 +37,12 @@ export async function updateProfile(userId, { firstname, lastname, language, bir
   if (!user) throw new NotFoundError('User not found');
 
   await UserRepository.updateProfile(
-    firstname ?? user.firstname,
-    lastname ?? user.lastname,
-    language ?? user.language,
-    birthdate ?? user.birthdate,
+    firstname !== undefined ? firstname : user.firstname,
+    lastname !== undefined ? lastname : user.lastname,
+    language !== undefined ? language : user.language,
+    birthdate !== undefined ? birthdate : user.birthdate,
     new Date().toISOString(),
-    userId
+    userId,
   );
 
   return safeUser(await UserRepository.findById(userId));
@@ -144,12 +144,23 @@ export async function addSecondaryEmail(userId, email) {
     emails = [];
   }
 
+  let pendingEmails;
+  try {
+    pendingEmails = JSON.parse(user.pending_secondary_emails || '[]');
+  } catch {
+    pendingEmails = [];
+  }
+
   const normalized = email.toLowerCase().trim();
+  if (emails.length + pendingEmails.length >= 5) throw new ConflictError('Maximum of 5 secondary emails allowed');
   if (emails.includes(normalized)) throw new ConflictError('Email already added');
+  if (pendingEmails.includes(normalized)) throw new ConflictError('Email already pending approval');
   if (user.email === normalized)   throw new ConflictError('This is already your primary email');
 
-  emails.push(normalized);
-  await UserRepository.updateEmails(JSON.stringify(emails), new Date().toISOString(), userId);
+  pendingEmails.push(normalized);
+  await UserRepository.updatePendingEmails(JSON.stringify(pendingEmails), new Date().toISOString(), userId);
+  
+  // Return the active emails, as the new one is pending
   return emails;
 }
 
@@ -199,10 +210,10 @@ export const setProfilePicture = uploadProfilePicture;
 
 export async function validateAndSetPicture(userId, file) {
   try {
-    validateUploadedImage(file);
+    await validateUploadedImage(file);
+    return await uploadProfilePicture(userId, file.filename);
   } catch (e) {
     removeUploadFileIfPresent(file.filename);
     throw e;
   }
-  return await uploadProfilePicture(userId, file.filename);
 }

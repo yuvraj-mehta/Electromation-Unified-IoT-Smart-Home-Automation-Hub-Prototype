@@ -1,10 +1,10 @@
 import { z } from 'zod';
 
 export const updateMeSchema = z.object({
-  firstname: z.string().optional(),
-  lastname: z.string().optional(),
-  birthdate: z.string().optional(),
-  language: z.string().optional(),
+  firstname: z.string().min(1, 'firstname cannot be empty').optional(),
+  lastname: z.string().nullable().optional(),
+  birthdate: z.string().nullable().optional(),
+  language: z.string().nullable().optional(),
 });
 
 export const changePasswordSchema = z.object({

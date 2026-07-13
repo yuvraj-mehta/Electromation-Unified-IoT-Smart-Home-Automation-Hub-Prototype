@@ -13,15 +13,19 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 
+import { Platform } from 'react-native';
+
 // In development, automatically extract the machine's local IP from the Expo manifest.
 // This prevents having to manually update the IP every time you switch networks.
-let devIp = '10.141.101.127'; // Fallback
-if (__DEV__ && Constants.expoConfig?.hostUri) {
+let devIp = '10.132.102.127'; // Fallback
+if (Platform.OS === 'web' && typeof window !== 'undefined') {
+  devIp = window.location.hostname;
+} else if (__DEV__ && Constants.expoConfig?.hostUri) {
   devIp = Constants.expoConfig.hostUri.split(':')[0];
 }
 
-export const API_BASE = process.env.EXPO_PUBLIC_API_URL ?? `http://${devIp}:5002/api/v1`;
-export const WS_URL   = process.env.EXPO_PUBLIC_WS_URL  ?? `ws://${devIp}:5002/ws`;
+export const API_BASE = process.env.EXPO_PUBLIC_API_URL ?? `http://${devIp}:5003/api/v1`;
+export const WS_URL   = process.env.EXPO_PUBLIC_WS_URL  ?? `ws://${devIp}:5003/ws`;
 
 // ─── Token storage ─────────────────────────────────────────────────────────
 const KEYS = {
@@ -29,14 +33,29 @@ const KEYS = {
   refresh: 'elec_refresh_token',
 };
 
+let memAccess = '';
+let memRefresh = '';
+
 export const tokenStore = {
-  getAccess:    async () => (await AsyncStorage.getItem(KEYS.access))  ?? '',
-  getRefresh:   async () => (await AsyncStorage.getItem(KEYS.refresh)) ?? '',
+  getAccess:    async () => {
+    if (memAccess) return memAccess;
+    memAccess = (await AsyncStorage.getItem(KEYS.access)) || '';
+    return memAccess;
+  },
+  getRefresh:   async () => {
+    if (memRefresh) return memRefresh;
+    memRefresh = (await AsyncStorage.getItem(KEYS.refresh)) || '';
+    return memRefresh;
+  },
   setTokens:    async (a: string, r: string) => {
+    memAccess = a;
+    memRefresh = r;
     await AsyncStorage.setItem(KEYS.access,  a);
     await AsyncStorage.setItem(KEYS.refresh, r);
   },
   clear: async () => {
+    memAccess = '';
+    memRefresh = '';
     await AsyncStorage.multiRemove([KEYS.access, KEYS.refresh, 'elec_auth', 'elec_user']);
   },
 };
@@ -123,7 +142,8 @@ async function request<T>(
 
   // 204 No Content
   if (res.status === 204) return undefined as T;
-  return res.json() as Promise<T>;
+  const body = await res.json();
+  return (body?.data !== undefined ? body.data : body) as T;
 }
 
 // ─── Public helpers ────────────────────────────────────────────────────────

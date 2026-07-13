@@ -142,6 +142,16 @@ export const markOnline = async (updatedAt, id) => {
   });
 };
 
+export const markOffline = async (id) => {
+  return await prisma.device.update({
+    where: { id },
+    data: {
+      is_online: 0,
+      updated_at: new Date().toISOString()
+    }
+  });
+};
+
 export const markAllOffline = async () => {
   return await prisma.device.updateMany({
     data: {

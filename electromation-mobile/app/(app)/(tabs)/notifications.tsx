@@ -73,7 +73,7 @@ export default function NotificationsScreen() {
   }, [user?.profile_picture]);
 
   const initials = user
-    ? (user.firstname[0] + (user.lastname?.[0] ?? '')).toUpperCase()
+    ? ((user.firstname?.[0] || '') + (user.lastname?.[0] || '')).toUpperCase() || '?'
     : '?';
 
   const safeNotifications = Array.isArray(notifications) ? notifications : [];

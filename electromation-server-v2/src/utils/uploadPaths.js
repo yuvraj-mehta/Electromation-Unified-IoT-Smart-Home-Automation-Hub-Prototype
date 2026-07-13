@@ -96,11 +96,16 @@ function detectImageMime(buffer) {
  * @returns {void}
  * @throws {ValidationError} If the file magic number does not match its extension or the reported mimetype.
  */
-export function validateUploadedImage(file) {
+export async function validateUploadedImage(file) {
   const filePath = resolveUploadFile(file.filename);
   const ext = path.extname(file.filename).toLowerCase();
   const expectedMime = MIME_BY_EXTENSION[ext];
-  const header = fs.readFileSync(filePath).subarray(0, 16);
+  
+  const handle = await fs.promises.open(filePath, 'r');
+  const header = Buffer.alloc(16);
+  await handle.read(header, 0, 16, 0);
+  await handle.close();
+  
   const detectedMime = detectImageMime(header);
 
   if (!expectedMime || !detectedMime || expectedMime !== detectedMime || file.mimetype !== detectedMime) {

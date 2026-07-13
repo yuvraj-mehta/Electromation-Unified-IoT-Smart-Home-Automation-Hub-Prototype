@@ -6,6 +6,8 @@ import { Router } from 'express';
 import * as UserController from '../controllers/user.controller.js';
 import authMiddleware from '../middlewares/auth.middleware.js';
 import { uploadPicture } from '../middlewares/upload.middleware.js';
+import { validate } from '../middlewares/validate.js';
+import { updateMeSchema, changePasswordSchema, addEmailSchema } from '../schemas/user.schema.js';
 
 const router = Router();
 
@@ -13,12 +15,12 @@ const router = Router();
 router.use(authMiddleware);
 
 router.get('/',                  UserController.getMe);
-router.patch('/',                UserController.updateMe);
-router.patch('/password',        UserController.changePassword);
+router.patch('/',                validate(updateMeSchema), UserController.updateMe);
+router.patch('/password',        validate(changePasswordSchema), UserController.changePassword);
 router.get('/picture',           UserController.getPicture);
 router.patch('/picture',         uploadPicture, UserController.uploadPicture);
 router.get('/emails',            UserController.getSecondaryEmails);
-router.post('/emails',           UserController.addSecondaryEmail);
+router.post('/emails',           validate(addEmailSchema), UserController.addSecondaryEmail);
 router.delete('/emails/:email',  UserController.removeSecondaryEmail);
 
 export default router;

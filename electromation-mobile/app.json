@@ -60,6 +60,7 @@
           "launchMode": "most-recent"
         }
       ],
+      "@orbital-systems/react-native-esp-idf-provisioning",
       "./plugins/withMatterAndroid"
     ],
     "experiments": {

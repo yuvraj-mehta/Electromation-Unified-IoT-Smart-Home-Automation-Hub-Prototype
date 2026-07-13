@@ -23,7 +23,7 @@ export default function AddScreen() {
   }, [user?.profile_picture]);
 
   const initials = user
-    ? (user.firstname[0] + (user.lastname?.[0] ?? '')).toUpperCase()
+    ? ((user.firstname?.[0] || '') + (user.lastname?.[0] || '')).toUpperCase() || '?'
     : '?';
 
   return (

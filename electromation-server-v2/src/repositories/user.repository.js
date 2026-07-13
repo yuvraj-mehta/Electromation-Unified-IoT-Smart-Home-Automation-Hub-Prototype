@@ -16,7 +16,7 @@ export const findPictureById = async (id) => {
 export const findEmailsById = async (id) => {
   return await prisma.user.findUnique({
     where: { id },
-    select: { secondary_emails: true }
+    select: { secondary_emails: true, pending_secondary_emails: true }
   });
 };
 
@@ -58,6 +58,16 @@ export const updateEmails = async (emailsJson, updatedAt, id) => {
     where: { id },
     data: {
       secondary_emails: emailsJson,
+      updated_at: updatedAt
+    }
+  });
+};
+
+export const updatePendingEmails = async (emailsJson, updatedAt, id) => {
+  return await prisma.user.update({
+    where: { id },
+    data: {
+      pending_secondary_emails: emailsJson,
       updated_at: updatedAt
     }
   });

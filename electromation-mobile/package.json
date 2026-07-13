@@ -10,6 +10,7 @@
     "lint": "eslint ."
   },
   "dependencies": {
+    "@orbital-systems/react-native-esp-idf-provisioning": "^0.5.5",
     "@react-native-async-storage/async-storage": "^2.1.2",
     "@reduxjs/toolkit": "^2.5.1",
     "expo": "~54.0.0",

@@ -22,6 +22,7 @@ export function initSchema(db) {
       birthdate        TEXT,
       profile_picture  TEXT,
       secondary_emails TEXT DEFAULT '[]',
+      pending_secondary_emails TEXT DEFAULT '[]',
       created_at       TEXT NOT NULL,
       updated_at       TEXT NOT NULL
     );
