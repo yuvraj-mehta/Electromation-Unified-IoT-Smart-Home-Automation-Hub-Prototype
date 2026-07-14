@@ -98,9 +98,11 @@ export async function handleNode(nodeDetail, { rethrow = false } = {}) {
  * @param {string} pairingCode - The manual pairing code from the device.
  * @param {object} [options={}] - Options for commissioning.
  * @param {boolean} [options.enableBle=false] - Whether to use BLE for discovery and setup.
+ * @param {string} [options.wifiSsid] - Wi-Fi SSID to provision the device onto. Falls back to WIFI_SSID env.
+ * @param {string} [options.wifiPassword] - Wi-Fi password. Falls back to WIFI_PASSWORD env.
  * @returns {Promise<string>} The stringified nodeId of the commissioned device.
  */
-export async function commissionDevice(pairingCode, { enableBle = false } = {}) {
+export async function commissionDevice(pairingCode, { enableBle = false, wifiSsid, wifiPassword } = {}) {
   await loadMatterModules();
 
   const pairingCodeCodec = ManualPairingCodeCodec.decode(pairingCode);
@@ -109,11 +111,17 @@ export async function commissionDevice(pairingCode, { enableBle = false } = {}) 
   const isQrCode = pairingCode.trim().startsWith('MT:');
 
   const buildCommissionOptions = (useBle) => {
+    // Use caller-supplied credentials; fall back to .env values for server-initiated commissioning
+    const ssid = wifiSsid || WIFI_SSID;
+    const pass = wifiPassword || WIFI_PASSWORD;
+
     const opts = {
       commissioning: {
         regulatoryLocation: 0,
         regulatoryCountryCode: 'XX',
         regulatoryLocationType: 0,
+        wifiSsid: ssid,
+        wifiPassword: pass,
       },
       discovery: {
         identifierData: isQrCode
@@ -126,11 +134,6 @@ export async function commissionDevice(pairingCode, { enableBle = false } = {}) 
       commissioningAttempts: 4,
       commissioningRetryDelayMs: 1000,
     };
-
-    if (useBle) {
-      opts.commissioning.wifiSsid = WIFI_SSID;
-      opts.commissioning.wifiPassword = WIFI_PASSWORD;
-    }
 
     return opts;
   };

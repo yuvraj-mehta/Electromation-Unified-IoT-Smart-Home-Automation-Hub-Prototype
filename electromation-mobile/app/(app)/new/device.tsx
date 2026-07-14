@@ -25,7 +25,6 @@ import {
   Thermometer,
   Droplets,
   CheckCircle2,
-  Scan,
 } from 'lucide-react-native';
 import { useAppDispatch, useAppSelector } from '../../../src/store/hooks';
 import { createDevice, updateDeviceRecord } from '../../../src/store/deviceApiSlice';
@@ -178,16 +177,29 @@ export default function AddDeviceScreen() {
       try {
         await provisionDevice(wifiSsid, wifiPassword, 'PROV_', 'electromation');
       } catch (nativeError: any) {
-        console.warn("BLE Provisioning failed:", nativeError.message);
-        throw new Error(`BLE Error: ${nativeError.message}`);
+        console.warn('BLE Provisioning failed:', nativeError.message);
+        const bleMsg = nativeError.message || '';
+        let friendlyMsg: string;
+        if (bleMsg.includes('No ESP-BLE-Prov devices found') || bleMsg.includes('not found')) {
+          friendlyMsg = 'No provisioning device found nearby. Make sure the device is powered on and in BLE mode (LED blinking).';
+        } else if (bleMsg.includes('auth') || bleMsg.includes('pop') || bleMsg.includes('proof')) {
+          friendlyMsg = 'BLE authentication failed. The device may have a different security key.';
+        } else if (bleMsg.includes('timeout')) {
+          friendlyMsg = 'BLE connection timed out. Move closer to the device and try again.';
+        } else {
+          friendlyMsg = `BLE provisioning failed: ${bleMsg}`;
+        }
+        throw new Error(friendlyMsg);
       }
 
-      // Step 3: Commission it over IP via the Server API
+      // Step 3: Commission over IP via the Server API (BLE provisioning already done above)
       let finalNodeId = '';
       const serverResult = await matterApi.commission({
         pairingCode: codeToUse,
         name: deviceName || 'New Device',
-      }); // Note: The API SDK needs to point to /commission-on-network ideally, or server handles it
+        wifiSsid,
+        wifiPassword,
+      });
       
       if (serverResult?.device?.matter_node_id || serverResult?.device?.nodeId) {
         finalNodeId = serverResult.device.matter_node_id || serverResult.device.nodeId;
@@ -196,10 +208,10 @@ export default function AddDeviceScreen() {
         }
         setMatterNodeId(finalNodeId);
         setCommissionState('probing');
-        // Give the server 6 s to probe clusters (10×500 ms + buffer)
+        // TODO: Replace with server polling once GET /matter/nodes/:nodeId/ready is added
         setTimeout(() => {
           setCommissionState('success');
-        }, 6000);
+        }, 10000);
       } else {
          throw new Error(serverResult?.message ?? 'Commissioning failed — device not found.');
       }
@@ -446,21 +458,7 @@ export default function AddDeviceScreen() {
                   </Text>
                 </View>
 
-                <View className="flex-row items-center my-4">
-                  <View className="flex-1 h-[1px] bg-gray-200" />
-                  <Text className="text-gray-400 font-semibold text-xs mx-4 uppercase">OR</Text>
-                  <View className="flex-1 h-[1px] bg-gray-200" />
-                </View>
 
-                <Pressable
-                  onPress={async () => {
-                    Alert.alert('Camera Disabled', 'Please enter the 11-digit manual pairing code instead.');
-                  }}
-                  className="bg-white border-2 border-[#2e5bf0] rounded-[16px] py-4 items-center justify-center flex-row gap-2 mb-4"
-                >
-                  <Scan size={18} color="#2e5bf0" />
-                  <Text className="text-[#2e5bf0] font-bold text-sm">Scan QR Code</Text>
-                </Pressable>
 
                 <Pressable
                   disabled={pairingCode.length < 8 || !wifiSsid || !wifiPassword || commissionState === 'commissioning'}
@@ -475,7 +473,7 @@ export default function AddDeviceScreen() {
                     <>
                       <Loader2 size={18} color="white" className="animate-spin" />
                       <Text className="text-white font-bold text-sm">
-                        {commissionState === 'probing' ? 'Detecting capabilities...' : 'Commissioning...'}
+                        {commissionState === 'probing' ? 'Connecting to Matter network... (up to 15s)' : 'Commissioning...'}
                       </Text>
                     </>
                   ) : (

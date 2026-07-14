@@ -1,6 +1,6 @@
 /**
  * src/api/matter.api.ts
- * Verbatim from web dashboard — no changes needed.
+ * Mobile matter commissioning API client.
  */
 import { api } from './client';
 
@@ -30,6 +30,8 @@ export interface CommissionRequest {
   pairingCode: string;
   name: string;
   type?: string;
+  wifiSsid: string;
+  wifiPassword: string;
 }
 
 export interface AdoptNodeRequest {
@@ -45,7 +47,7 @@ export interface AdoptNodeResponse {
 
 export const matterApi = {
   commission: (data: CommissionRequest) =>
-    api.post<CommissionResponse>('/matter/commission', data),
+    api.post<CommissionResponse>('/matter/commission-on-network', data),
 
   adoptNode: (data: AdoptNodeRequest) =>
     api.post<AdoptNodeResponse>('/matter/adopt-node', data),

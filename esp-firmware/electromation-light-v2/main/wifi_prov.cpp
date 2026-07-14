@@ -17,6 +17,9 @@ static const char *TAG = "app_wifi_prov";
 static const int WIFI_CONNECTED_EVENT = BIT0;
 static EventGroupHandle_t wifi_event_group;
 
+static int s_reconnect_attempts = 0;
+static const int MAX_RECONNECT_ATTEMPTS = 5;
+
 static void event_handler(void* arg, esp_event_base_t event_base,
                           int32_t event_id, void* event_data)
 {
@@ -27,9 +30,8 @@ static void event_handler(void* arg, esp_event_base_t event_base,
                 break;
             case WIFI_PROV_CRED_RECV: {
                 wifi_sta_config_t *wifi_sta_cfg = (wifi_sta_config_t *)event_data;
-                ESP_LOGI(TAG, "Received Wi-Fi credentials\n\tSSID     : %s\n\tPassword : %s",
-                         (const char *) wifi_sta_cfg->ssid,
-                         (const char *) wifi_sta_cfg->password);
+                ESP_LOGI(TAG, "Received Wi-Fi credentials\n\tSSID     : %s\n\tPassword : [REDACTED]",
+                         (const char *) wifi_sta_cfg->ssid);
                 break;
             }
             case WIFI_PROV_CRED_FAIL: {
@@ -37,6 +39,9 @@ static void event_handler(void* arg, esp_event_base_t event_base,
                 ESP_LOGE(TAG, "Provisioning failed!\n\tReason : %s",
                          (*reason == WIFI_PROV_STA_AUTH_ERROR) ? "Wi-Fi station authentication failed" : "Wi-Fi access-point not found");
                 wifi_prov_mgr_reset_provisioning();
+                ESP_LOGI(TAG, "Restarting in 3 seconds to re-enter provisioning mode...");
+                vTaskDelay(pdMS_TO_TICKS(3000));
+                esp_restart();
                 break;
             }
             case WIFI_PROV_CRED_SUCCESS:
@@ -52,12 +57,22 @@ static void event_handler(void* arg, esp_event_base_t event_base,
     } else if (event_base == WIFI_EVENT && event_id == WIFI_EVENT_STA_START) {
         esp_wifi_connect();
     } else if (event_base == IP_EVENT && event_id == IP_EVENT_STA_GOT_IP) {
+        s_reconnect_attempts = 0;
         ip_event_got_ip_t* event = (ip_event_got_ip_t*) event_data;
         ESP_LOGI(TAG, "Connected with IP Address:" IPSTR, IP2STR(&event->ip_info.ip));
         xEventGroupSetBits(wifi_event_group, WIFI_CONNECTED_EVENT);
     } else if (event_base == WIFI_EVENT && event_id == WIFI_EVENT_STA_DISCONNECTED) {
-        ESP_LOGI(TAG, "Disconnected. Connecting to the AP again...");
-        esp_wifi_connect();
+        s_reconnect_attempts++;
+        if (s_reconnect_attempts <= MAX_RECONNECT_ATTEMPTS) {
+            ESP_LOGI(TAG, "Disconnected. Reconnecting... (attempt %d/%d)",
+                     s_reconnect_attempts, MAX_RECONNECT_ATTEMPTS);
+            esp_wifi_connect();
+        } else {
+            ESP_LOGE(TAG, "Max reconnect attempts reached. Resetting provisioning and restarting.");
+            wifi_prov_mgr_reset_provisioning();
+            vTaskDelay(pdMS_TO_TICKS(1000));
+            esp_restart();
+        }
     }
 }
 
@@ -87,6 +102,9 @@ esp_err_t app_wifi_prov_start(void)
         .scheme_event_handler = WIFI_PROV_EVENT_HANDLER_NONE
     };
 
+    // Use default service UUID for BLE (expected by the React Native library)
+    wifi_prov_scheme_ble_set_service_uuid(NULL);
+
     ESP_ERROR_CHECK(wifi_prov_mgr_init(config));
 
     bool provisioned = false;
@@ -99,9 +117,6 @@ esp_err_t app_wifi_prov_start(void)
         const char *pop = "electromation";       // Our optional pop
 
         wifi_prov_security_t security = WIFI_PROV_SECURITY_1;
-        
-        // Use default service UUID for BLE (expected by the React Native library)
-        wifi_prov_scheme_ble_set_service_uuid(NULL);
         
         ESP_ERROR_CHECK(wifi_prov_mgr_start_provisioning(security, (const void *) pop, service_name, NULL));
     } else {

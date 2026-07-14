@@ -1,4 +1,5 @@
 import bcrypt from 'bcryptjs';
+import crypto from 'crypto';
 import { safeUser } from '../utils/safeUser.js';
 import { removeUploadFileIfPresent, resolveUploadFile, validateUploadedImage } from '../utils/uploadPaths.js';
 import {
@@ -215,5 +216,23 @@ export async function validateAndSetPicture(userId, file) {
   } catch (e) {
     removeUploadFileIfPresent(file.filename);
     throw e;
+  }
+}
+
+export async function registerPushToken(userId, token, platform = 'expo') {
+  return await UserRepository.upsertPushToken(
+    crypto.randomUUID(),
+    userId,
+    token,
+    platform,
+    new Date().toISOString()
+  );
+}
+
+export async function removePushToken(token) {
+  try {
+    await UserRepository.deletePushToken(token);
+  } catch (e) {
+    // Ignore if not found
   }
 }

@@ -124,3 +124,15 @@ export const removeSecondaryEmail = asyncHandler(async (req, res, next) => {
   );
   sendSuccess(res, emails);
 });
+
+export const registerPushToken = asyncHandler(async (req, res, next) => {
+  const { token, platform } = req.body;
+  if (!token) throw badRequest('Push token is required');
+  const result = await UserService.registerPushToken(req.user.userId, token, platform);
+  sendSuccess(res, result, 201, 'Registered');
+});
+
+export const removePushToken = asyncHandler(async (req, res, next) => {
+  await UserService.removePushToken(decodeURIComponent(req.params.token));
+  sendSuccess(res, { success: true });
+});

@@ -60,6 +60,11 @@ function timeAgo(iso: string | null): string {
   return `${days}d ago`;
 }
 
+function wasRecentlyFired(last_fired_at: string | null): boolean {
+  if (!last_fired_at) return false;
+  return Date.now() - new Date(last_fired_at).getTime() < 60_000;
+}
+
 function getRecurrenceLabel(schedule: Schedule): string {
   if (schedule.type === 'timer') return 'Once';
   if (schedule.is_one_off) return 'Once';
@@ -90,9 +95,8 @@ export default function AutomationsScreen() {
   const [selectedDays, setSelectedDays] = useState<number[]>([1, 2, 3, 4, 5]);
 
   // Target Action fields
-  const [targetDeviceId, setTargetDeviceId] = useState('');
-  const [targetFeatureId, setTargetFeatureId] = useState('');
-  const [targetValue, setTargetValue] = useState('ON');
+  type ActionDef = { device_id: string; feature_id: string; value: string };
+  const [actions, setActions] = useState<ActionDef[]>([]);
 
   useEffect(() => {
     dispatch(fetchSchedules());
@@ -107,12 +111,8 @@ export default function AutomationsScreen() {
       setIsOneOff(Boolean(schedule.is_one_off));
       setSelectedDays(schedule.days_of_week || []);
 
-      const action = schedule.actions?.[0];
-      if (action) {
-        setTargetDeviceId(action.device_id);
-        setTargetFeatureId(action.feature_id);
-        setTargetValue(action.value);
-      }
+      const parsedActions = typeof schedule.actions === 'string' ? JSON.parse(schedule.actions) : (schedule.actions || []);
+      setActions(parsedActions);
     } else {
       setScheduleToEdit(null);
       setName('');
@@ -123,36 +123,64 @@ export default function AutomationsScreen() {
 
       if (devices.length > 0) {
         const dev = devices[0];
-        setTargetDeviceId(dev.id);
         const feat = dev.features.find((f) => !f.read_only);
         if (feat) {
-          setTargetFeatureId(feat.id);
-          setTargetValue(feat.type === 'power' ? 'ON' : '50');
+          setActions([{ device_id: dev.id, feature_id: feat.id, value: feat.type === 'power' ? 'ON' : '50' }]);
+        } else {
+          setActions([]);
         }
+      } else {
+        setActions([]);
       }
     }
     setModalOpen(true);
   };
 
-  const handleDeviceChange = (devId: string) => {
-    setTargetDeviceId(devId);
+  const handleDeviceChange = (index: number, devId: string) => {
     const dev = devicesMap[devId];
-    if (dev) {
+    if (!dev) return;
+    const feat = dev.features.find((f) => !f.read_only);
+    if (!feat) return;
+    setActions(prev => {
+      const copy = [...prev];
+      copy[index] = { device_id: devId, feature_id: feat.id, value: feat.type === 'power' ? 'ON' : '50' };
+      return copy;
+    });
+  };
+
+  const handleFeatureChange = (index: number, featId: string) => {
+    setActions(prev => {
+      const copy = [...prev];
+      const act = copy[index];
+      const dev = devicesMap[act.device_id];
+      const feat = dev?.features.find((f) => f.id === featId);
+      if (feat) {
+        copy[index] = { ...act, feature_id: featId, value: feat.type === 'power' ? 'ON' : '50' };
+      }
+      return copy;
+    });
+  };
+
+  const handleValueChange = (index: number, value: string) => {
+    setActions(prev => {
+      const copy = [...prev];
+      copy[index] = { ...copy[index], value };
+      return copy;
+    });
+  };
+
+  const addAction = () => {
+    if (devices.length > 0) {
+      const dev = devices[0];
       const feat = dev.features.find((f) => !f.read_only);
       if (feat) {
-        setTargetFeatureId(feat.id);
-        setTargetValue(feat.type === 'power' ? 'ON' : '50');
+        setActions(prev => [...prev, { device_id: dev.id, feature_id: feat.id, value: feat.type === 'power' ? 'ON' : '50' }]);
       }
     }
   };
 
-  const handleFeatureChange = (featId: string) => {
-    setTargetFeatureId(featId);
-    const dev = devicesMap[targetDeviceId];
-    const feat = dev?.features.find((f) => f.id === featId);
-    if (feat) {
-      setTargetValue(feat.type === 'power' ? 'ON' : '50');
-    }
+  const removeAction = (index: number) => {
+    setActions(prev => prev.filter((_, i) => i !== index));
   };
 
   const handleSave = async () => {
@@ -160,8 +188,8 @@ export default function AutomationsScreen() {
       Alert.alert('Validation Error', 'Please enter a name for the schedule.');
       return;
     }
-    if (!targetDeviceId || !targetFeatureId) {
-      Alert.alert('Validation Error', 'Please select a device and capability.');
+    if (actions.length === 0) {
+      Alert.alert('Validation Error', 'Please add at least one action.');
       return;
     }
 
@@ -172,14 +200,8 @@ export default function AutomationsScreen() {
       days_of_week: isOneOff ? [] : selectedDays,
       time_of_day: timeValue,
       is_one_off: isOneOff,
-      device_id: targetDeviceId,
-      actions: [
-        {
-          device_id: targetDeviceId,
-          feature_id: targetFeatureId,
-          value: targetValue,
-        },
-      ],
+      device_id: actions[0].device_id, // fallback for schema
+      actions: actions,
     };
 
     try {
@@ -321,19 +343,28 @@ export default function AutomationsScreen() {
                       </View>
                     </View>
 
-                    <View className="flex-row items-center gap-1.5">
-                      <Switch
-                        value={enabled}
-                        onValueChange={(val) => handleToggle(schedule.id, val)}
-                        trackColor={{ false: '#e2e8f0', true: '#93c5fd' }}
-                        thumbColor={enabled ? '#2e5bf0' : '#cbd5e1'}
-                      />
-                      <Pressable onPress={() => openCreateModal(schedule)} className="p-1">
-                        <Edit2 size={16} color="#9ca3af" />
-                      </Pressable>
-                      <Pressable onPress={() => handleDelete(schedule.id)} className="p-1">
-                        <Trash2 size={16} color="#f87171" />
-                      </Pressable>
+                    <View className="items-end gap-2">
+                      <View className="flex-row items-center gap-1.5">
+                        <Switch
+                          value={enabled}
+                          onValueChange={(val) => handleToggle(schedule.id, val)}
+                          trackColor={{ false: '#e2e8f0', true: '#93c5fd' }}
+                          thumbColor={enabled ? '#2e5bf0' : '#cbd5e1'}
+                        />
+                        <Pressable onPress={() => openCreateModal(schedule)} className="p-1">
+                          <Edit2 size={16} color="#9ca3af" />
+                        </Pressable>
+                        <Pressable onPress={() => handleDelete(schedule.id)} className="p-1">
+                          <Trash2 size={16} color="#f87171" />
+                        </Pressable>
+                      </View>
+                      
+                      {wasRecentlyFired(schedule.last_fired_at) && (
+                        <View className="bg-green-50 border border-green-100 px-2 py-0.5 rounded-full flex-row items-center gap-1">
+                          <Zap size={10} color="#16a34a" />
+                          <Text className="text-[9px] font-bold text-green-600 uppercase tracking-widest">Just Fired</Text>
+                        </View>
+                      )}
                     </View>
                   </div>
 
@@ -470,90 +501,109 @@ export default function AutomationsScreen() {
                 )}
               </View>
 
-              {/* Target Device */}
-              <View>
-                <Text className="text-gray-500 text-xs font-semibold mb-1.5">Target Device *</Text>
-                <View className="gap-2">
-                  {devices.map((d) => {
-                    const isSelected = targetDeviceId === d.id;
-                    return (
-                      <Pressable
-                        key={d.id}
-                        onPress={() => handleDeviceChange(d.id)}
-                        className={`flex-row items-center gap-3 p-3 rounded-xl border ${
-                          isSelected ? 'border-[#2e5bf0] bg-blue-50/50' : 'border-gray-200 bg-white'
-                        }`}
-                      >
-                        <View className="w-8 h-8 rounded-lg bg-gray-100 items-center justify-center">
-                          <Zap size={16} color="#6b7280" />
-                        </View>
-                        <Text className="text-gray-800 text-xs font-semibold">{d.name}</Text>
-                        {isSelected && <Check size={16} color="#2e5bf0" className="ml-auto" />}
-                      </Pressable>
-                    );
-                  })}
+              {/* Target Actions */}
+              <View className="mb-8">
+                <View className="flex-row justify-between items-center mb-2">
+                  <Text className="text-gray-500 text-xs font-semibold">Target Actions *</Text>
+                  <Pressable onPress={addAction} className="px-3 py-1.5 bg-[#2e5bf0] rounded-lg flex-row items-center gap-1">
+                    <Plus size={12} color="#fff" />
+                    <Text className="text-white text-[10px] font-bold">Add Action</Text>
+                  </Pressable>
                 </View>
-              </View>
 
-              {/* Target Feature */}
-              {activeFeatures.length > 0 && (
-                <View>
-                  <Text className="text-gray-500 text-xs font-semibold mb-1.5">Device Attribute *</Text>
-                  <View className="flex-row flex-wrap gap-2">
-                    {activeFeatures.map((feat) => {
-                      const isSelected = targetFeatureId === feat.id;
-                      return (
-                        <Pressable
-                          key={feat.id}
-                          onPress={() => handleFeatureChange(feat.id)}
-                          className={`px-3 py-2 rounded-xl border ${
-                            isSelected ? 'border-[#2e5bf0] bg-blue-50/50' : 'border-gray-200 bg-white'
-                          }`}
-                        >
-                          <Text className={`text-xs font-semibold ${isSelected ? 'text-[#2e5bf0]' : 'text-gray-600'}`}>
-                            {feat.name}
-                          </Text>
+                {actions.map((act, index) => {
+                  const activeDevice = devicesMap[act.device_id];
+                  const activeFeatures = activeDevice?.features.filter((f) => !f.read_only) || [];
+                  const selectedFeature = activeDevice?.features.find((f) => f.id === act.feature_id);
+
+                  return (
+                    <View key={index} className="bg-white border border-gray-100 rounded-xl p-4 mb-3 shadow-sm">
+                      <View className="flex-row justify-between items-center mb-3">
+                        <Text className="text-gray-800 font-bold text-xs">Action {index + 1}</Text>
+                        <Pressable onPress={() => removeAction(index)} className="w-6 h-6 items-center justify-center rounded-full bg-red-50">
+                          <X size={14} color="#ef4444" />
                         </Pressable>
-                      );
-                    })}
-                  </View>
-                </View>
-              )}
+                      </View>
 
-              {/* Target Value */}
-              {selectedFeature && (
-                <View className="mb-8">
-                  <Text className="text-gray-500 text-xs font-semibold mb-2">Set Value</Text>
-                  {selectedFeature.type === 'power' ? (
-                    <View className="flex-row justify-between gap-3">
-                      {['ON', 'OFF'].map((v) => {
-                        const isSelected = targetValue === v;
-                        return (
-                          <Pressable
-                            key={v}
-                            onPress={() => setTargetValue(v)}
-                            className={`flex-1 py-3 rounded-xl border items-center justify-center ${
-                              isSelected ? 'bg-[#2e5bf0] border-[#2e5bf0]' : 'border-gray-200'
-                            }`}
-                          >
-                            <Text className={`text-xs font-bold ${isSelected ? 'text-white' : 'text-gray-500'}`}>
-                              {v}
-                            </Text>
-                          </Pressable>
-                        );
-                      })}
+                      {/* Device Selection (Horizontal Scroll) */}
+                      <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-3">
+                        {devices.map((d) => {
+                          const isSelected = act.device_id === d.id;
+                          return (
+                            <Pressable
+                              key={d.id}
+                              onPress={() => handleDeviceChange(index, d.id)}
+                              className={`mr-2 px-3 py-2 rounded-xl border ${
+                                isSelected ? 'border-[#2e5bf0] bg-blue-50/50' : 'border-gray-200 bg-white'
+                              }`}
+                            >
+                              <Text className={`text-xs font-semibold ${isSelected ? 'text-[#2e5bf0]' : 'text-gray-600'}`}>
+                                {d.name}
+                              </Text>
+                            </Pressable>
+                          );
+                        })}
+                      </ScrollView>
+
+                      {/* Feature Selection (Horizontal Scroll) */}
+                      {activeFeatures.length > 0 && (
+                        <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-3">
+                          {activeFeatures.map((feat) => {
+                            const isSelected = act.feature_id === feat.id;
+                            return (
+                              <Pressable
+                                key={feat.id}
+                                onPress={() => handleFeatureChange(index, feat.id)}
+                                className={`mr-2 px-3 py-2 rounded-xl border ${
+                                  isSelected ? 'border-[#2e5bf0] bg-blue-50/50' : 'border-gray-200 bg-white'
+                                }`}
+                              >
+                                <Text className={`text-xs font-semibold ${isSelected ? 'text-[#2e5bf0]' : 'text-gray-600'}`}>
+                                  {feat.name}
+                                </Text>
+                              </Pressable>
+                            );
+                          })}
+                        </ScrollView>
+                      )}
+
+                      {/* Value Selection */}
+                      {selectedFeature && (
+                        <View>
+                          {selectedFeature.type === 'power' ? (
+                            <View className="flex-row gap-3">
+                              {['ON', 'OFF'].map((v) => {
+                                const isSelected = act.value === v;
+                                return (
+                                  <Pressable
+                                    key={v}
+                                    onPress={() => handleValueChange(index, v)}
+                                    className={`flex-1 py-2.5 rounded-xl border items-center justify-center ${
+                                      isSelected ? 'bg-[#2e5bf0] border-[#2e5bf0]' : 'border-gray-200 bg-gray-50'
+                                    }`}
+                                  >
+                                    <Text className={`text-xs font-bold ${isSelected ? 'text-white' : 'text-gray-500'}`}>
+                                      {v}
+                                    </Text>
+                                  </Pressable>
+                                );
+                              })}
+                            </View>
+                          ) : (
+                            <TextInput
+                              value={act.value}
+                              onChangeText={(v) => handleValueChange(index, v)}
+                              placeholder="e.g., 80"
+                              keyboardType="numeric"
+                              className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-gray-900 text-sm font-medium focus:border-[#2e5bf0]"
+                            />
+                          )}
+                        </View>
+                      )}
                     </View>
-                  ) : (
-                    <TextInput
-                      value={targetValue}
-                      onChangeText={setTargetValue}
-                      placeholder="e.g., 80"
-                      keyboardType="numeric"
-                      className="bg-gray-50 border border-gray-200 rounded-[14px] px-4 py-3 text-gray-900 text-sm font-medium focus:border-[#2e5bf0]"
-                    />
-                  )}
-                </View>
-              )}
+                  );
+                })}
+              </View>
             </ScrollView>
           </View>
         </View>

@@ -26,6 +26,7 @@ model User {
   rooms            Room[]
   notifications    Notification[]
   schedules        Schedule[]
+  push_tokens      PushToken[]
 
   @@map("users")
 }
@@ -152,3 +153,15 @@ model JobQueue {
 
   @@map("job_queue")
 }
+
+model PushToken {
+  id         String @id
+  user_id    String
+  token      String @unique
+  platform   String @default("expo")
+  created_at String
+  user       User   @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("push_tokens")
+}
+

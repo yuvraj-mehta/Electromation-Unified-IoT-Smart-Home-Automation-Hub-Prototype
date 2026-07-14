@@ -185,6 +185,7 @@ export default function HomeScreen() {
                   <Pressable
                     key={room.id}
                     onPress={() => setActiveTab(room.name)}
+                    onLongPress={() => router.push('/rooms' as any)}
                     className="pb-2 relative"
                   >
                     <Text className={`text-sm font-bold tracking-wide ${isActive ? 'text-[#2e5bf0]' : 'text-gray-400'}`}>
@@ -197,6 +198,9 @@ export default function HomeScreen() {
                 );
               })}
             </ScrollView>
+            <Text className="text-center text-[9px] font-semibold text-gray-400 mt-2">
+              ✏️ Long-press a room to manage
+            </Text>
           </View>
         )}
 

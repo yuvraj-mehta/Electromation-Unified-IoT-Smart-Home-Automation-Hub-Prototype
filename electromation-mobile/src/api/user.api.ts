@@ -69,5 +69,11 @@ export const userApi = {
     api.post<string[]>('/me/emails', { email }),
 
   removeSecondaryEmail: (email: string) =>
-    api.delete<string[]>(`/me/emails/${encodeURIComponent(email)}`),
+    api.delete<{ secondary_emails: string; pending_secondary_emails: string }>(`/me/emails/${encodeURIComponent(email)}`),
+
+  registerPushToken: (token: string, platform: string = 'expo') =>
+    api.post<{ success: boolean }>('/me/push-token', { token, platform }),
+
+  removePushToken: (token: string) =>
+    api.delete<{ success: boolean }>(`/me/push-token/${encodeURIComponent(token)}`),
 };

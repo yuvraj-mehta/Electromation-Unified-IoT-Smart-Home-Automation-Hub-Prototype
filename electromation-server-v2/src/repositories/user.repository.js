@@ -72,3 +72,23 @@ export const updatePendingEmails = async (emailsJson, updatedAt, id) => {
     }
   });
 };
+
+export const upsertPushToken = async (id, userId, token, platform, createdAt) => {
+  return await prisma.pushToken.upsert({
+    where: { token },
+    update: { user_id: userId, platform },
+    create: {
+      id,
+      user_id: userId,
+      token,
+      platform,
+      created_at: createdAt
+    }
+  });
+};
+
+export const deletePushToken = async (token) => {
+  return await prisma.pushToken.delete({
+    where: { token }
+  });
+};

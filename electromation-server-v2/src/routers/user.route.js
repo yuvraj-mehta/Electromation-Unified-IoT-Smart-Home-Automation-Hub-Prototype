@@ -23,4 +23,7 @@ router.get('/emails',            UserController.getSecondaryEmails);
 router.post('/emails',           validate(addEmailSchema), UserController.addSecondaryEmail);
 router.delete('/emails/:email',  UserController.removeSecondaryEmail);
 
+router.post('/push-token',       UserController.registerPushToken);
+router.delete('/push-token/:token', UserController.removePushToken);
+
 export default router;

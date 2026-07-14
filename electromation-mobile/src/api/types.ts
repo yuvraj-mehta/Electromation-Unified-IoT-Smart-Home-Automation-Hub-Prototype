@@ -149,6 +149,7 @@ export type WsEventType =
 export interface WsEvent {
   type: WsEventType;
   message?: string;
+  is_online?: number;
   deviceId?: string;
   featureId?: string;
   value?: string;

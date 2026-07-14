@@ -57,6 +57,7 @@ export async function provisionDevice(
   const device = devices[0];
   await device.connect(pop);
   await device.provision(wifiSsid, wifiPassword);
-  // Wait a moment for the device to connect to Wi-Fi and disconnect from BLE
-  await new Promise(resolve => setTimeout(resolve, 3000));
+  // Wait for ESP32 to connect to Wi-Fi, obtain IP, and start mDNS advertising.
+  // 8s covers DHCP + Matter stack startup time on most home networks.
+  await new Promise(resolve => setTimeout(resolve, 8000));
 }

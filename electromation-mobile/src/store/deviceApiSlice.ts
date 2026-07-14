@@ -97,12 +97,12 @@ const deviceApiSlice = createSlice({
   reducers: {
     wsUpdateDevice: (
       state,
-      action: PayloadAction<{ deviceId: string; features: DeviceFeature[] }>,
+      action: PayloadAction<{ deviceId: string; features: DeviceFeature[]; is_online?: number }>,
     ) => {
       const dev = state.devices[action.payload.deviceId];
       if (dev) {
         dev.features = action.payload.features;
-        dev.is_online = 1;
+        dev.is_online = action.payload.is_online ?? 1;
       }
     },
     setWsConnected: (state, a: PayloadAction<boolean>) => {
@@ -147,6 +147,9 @@ const deviceApiSlice = createSlice({
     });
     b.addCase(setFeatureValue.fulfilled, (state, a) => {
       state.devices[a.payload.id] = a.payload;
+    });
+    b.addCase(setFeatureValue.rejected, (state, a) => {
+      state.error = (a.payload as string) || a.error.message || 'Failed to update device';
     });
     b.addCase(deleteDeviceRecord.fulfilled, (state, a) => {
       delete state.devices[a.payload];

@@ -622,7 +622,7 @@ export async function setFeatureValue(deviceId, featureId, rawValue, userId = nu
   const updated = await attachFeatures(await DeviceRepository.findById(deviceId));
 
   // ── WebSocket broadcast ────────────────────────────────────────────────
-  broadcast({ type: 'DEVICE_STATE_CHANGED', deviceId, features: updated.features });
+  broadcast({ type: 'DEVICE_STATE_CHANGED', deviceId, features: updated.features, is_online: 1 });
 
   return updated;
 }

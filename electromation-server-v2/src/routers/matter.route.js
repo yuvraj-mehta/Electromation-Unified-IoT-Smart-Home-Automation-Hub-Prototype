@@ -47,7 +47,7 @@ router.post('/commission', async (req, res, next) => {
 });
 
 // Commission a Matter device over IP only (On-Network Commissioning)
-// Body: { pairingCode, name }
+// Body: { pairingCode, name, wifiSsid, wifiPassword }
 // Used when the mobile app has already provisioned Wi-Fi via BLE — no BLE attempted server-side.
 router.post('/commission-on-network', async (req, res, next) => {
   try {
@@ -55,13 +55,20 @@ router.post('/commission-on-network', async (req, res, next) => {
       return res.status(503).json({ message: 'Matter stack is still initialising. Please retry in a moment.' });
     }
 
-    const { pairingCode, name } = req.body;
+    const { pairingCode, name, wifiSsid, wifiPassword } = req.body;
     if (!pairingCode) {
       throw new AppError('Pairing code is required', 400);
     }
+    if (!wifiSsid) {
+      throw new AppError('wifiSsid is required', 400);
+    }
+    if (!wifiPassword) {
+      throw new AppError('wifiPassword is required', 400);
+    }
 
     // Explicitly IP-only: BLE provisioning was already handled by the mobile app.
-    const nodeId = await commissionDevice(pairingCode, { enableBle: false });
+    // Pass user-supplied Wi-Fi credentials so the server commissions to the correct network.
+    const nodeId = await commissionDevice(pairingCode, { enableBle: false, wifiSsid, wifiPassword });
     const matter_node_id = nodeId.toString();
 
     const device = await DeviceService.createDevice({
